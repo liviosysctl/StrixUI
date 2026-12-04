@@ -17,7 +17,7 @@ T.Button {
     readonly property bool primary: variant === "primary"
     readonly property bool quiet: variant === "quiet"
     readonly property bool danger: variant === "danger"
-    readonly property color ink: primary ? Theme.onAccent : danger ? Theme.error : quiet && !hovered ? Theme.textMuted : Theme.text
+    readonly property color ink: primary ? Theme.inkOnAccent : danger ? Theme.error : quiet && !hovered ? Theme.textMuted : Theme.text
 
     implicitHeight: Theme.control
     implicitWidth: Math.max(implicitHeight, implicitContentWidth + leftPadding + rightPadding)

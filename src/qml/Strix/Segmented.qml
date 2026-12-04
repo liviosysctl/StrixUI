@@ -66,7 +66,7 @@ Rectangle {
                         text: seg.e.text
                         textStyle: "caption"
                         font.weight: Font.Medium
-                        color: seg.selected ? Theme.onAccent : seg.hovered ? Theme.text : Theme.textMuted
+                        color: seg.selected ? Theme.inkOnAccent : seg.hovered ? Theme.text : Theme.textMuted
                         anchors.verticalCenter: parent.verticalCenter
                         Behavior on color { ColorAnimation { duration: Theme.durBase } }
                     }

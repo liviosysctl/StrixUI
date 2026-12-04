@@ -55,7 +55,7 @@ Item {
                         Icon {
                             anchors.centerIn: parent
                             name: modelData[0]
-                            color: hh.hovered ? (modelData[1] === "close" ? Theme.onAccent : Theme.text) : Theme.textMuted
+                            color: hh.hovered ? (modelData[1] === "close" ? Theme.inkOnAccent : Theme.text) : Theme.textMuted
                         }
                     }
                 }

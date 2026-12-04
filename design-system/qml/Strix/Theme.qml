@@ -104,7 +104,7 @@ QtObject {
     readonly property color accentPressed: css(c["accent-pressed"])
     readonly property color accentSoft: css(c["accent-soft"])
     readonly property color accentText: css(c["accent-text"])
-    readonly property color onAccent: css(c["on-accent"])
+    readonly property color inkOnAccent: css(c["on-accent"])
     readonly property color focus: css(c["focus"])
     readonly property color error: css(c["error"])
     readonly property color warning: css(c["warning"])

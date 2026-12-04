@@ -8,7 +8,7 @@ Rectangle {
     property string kind: "default"
     property string iconName
 
-    readonly property color ink: kind === "accent" || kind === "count" ? Theme.onAccent : kind === "error" ? Theme.error : Theme.textMuted
+    readonly property color ink: kind === "accent" || kind === "count" ? Theme.inkOnAccent : kind === "error" ? Theme.error : Theme.textMuted
 
     implicitWidth: Math.max(Theme.mark, row.implicitWidth + 2 * Theme.space1)
     implicitHeight: Theme.mark

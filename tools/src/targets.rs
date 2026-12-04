@@ -198,7 +198,15 @@ fn snake(name: &str) -> String {
         .collect()
 }
 
+/// `surface-raised` as QML writes a name: `surfaceRaised`. A name that begins with `on` would read
+/// as the handler of a signal there (`onAccent` beside `accent`) and leave the property unset, so
+/// `on-accent` becomes `inkOnAccent`.
 pub fn camel(name: &str) -> String {
+    let name = if name.starts_with("on-") {
+        format!("ink-{name}")
+    } else {
+        name.to_string()
+    };
     let parts: Vec<&str> = name.split(|c: char| !c.is_ascii_alphanumeric()).collect();
     let mut out = parts[0].to_string();
     for p in &parts[1..] {

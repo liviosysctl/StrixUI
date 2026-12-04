@@ -33,7 +33,7 @@ T.Switch {
             width: control.down ? knob + Theme.space1 : knob
             height: knob
             radius: knob / 2
-            color: control.checked ? Theme.onAccent : Theme.textMuted
+            color: control.checked ? Theme.inkOnAccent : Theme.textMuted
             Behavior on x { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeSpring } }
             Behavior on width { NumberAnimation { duration: Theme.durFast } }
         }

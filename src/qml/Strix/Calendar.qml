@@ -59,7 +59,7 @@ Column {
                     text: modelData.getDate()
                     textStyle: "caption"
                     font.weight: cell.isToday ? Font.DemiBold : Font.Normal
-                    color: cell.isToday ? Theme.onAccent : cell.out ? Theme.textFaint : tap.hovered ? Theme.text : Theme.textMuted
+                    color: cell.isToday ? Theme.inkOnAccent : cell.out ? Theme.textFaint : tap.hovered ? Theme.text : Theme.textMuted
                 }
             }
         }
