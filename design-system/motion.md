@@ -52,6 +52,8 @@ Every window of the shell is a stage (`Stage`, or a `Surface` with `stage: true`
 | Strike (`KeyCaps.strike`) | Keys go down one after the other, as fingers press them, the last one longest. | A row of the cheat sheet under the pointer, the chosen hit of Search |
 | Roll (`Ticker`) | A figure rolls to its new value. | The meters, the clocks |
 
+What it costs: the cut of Engrave is a shader on the graphics card (`engrave.frag`, compiled to `engrave.frag.qsb` with `qsb --qt6`), so nothing is painted for it beforehand, and its layer exists only while it runs. A stage hands the pointer on once a frame, however often the mouse reports, so what follows it does its work once a frame at most.
+
 ## Rules
 
 - Arriving is slower than leaving. Closing uses the same motion in reverse, one duration step faster, with `ease-in`.

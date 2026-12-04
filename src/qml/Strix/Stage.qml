@@ -36,13 +36,30 @@ Item {
         root.wave(c.x, c.y, kind)
     }
 
+    // A mouse reports far more often than the screen is drawn: what follows the pointer reads it
+    // once a frame, so every movement costs one round of work per frame at most
+    QtObject {
+        id: raw
+        property real x: -10000
+        property real y: -10000
+        property bool fresh: false
+    }
     HoverHandler {
         enabled: root.strixStage
         onPointChanged: {
-            root.pointer.x = point.position.x
-            root.pointer.y = point.position.y
+            raw.x = point.position.x
+            raw.y = point.position.y
+            raw.fresh = true
         }
         onHoveredChanged: root.pointer.over = hovered
+    }
+    FrameAnimation {
+        running: raw.fresh
+        onTriggered: {
+            root.pointer.x = raw.x
+            root.pointer.y = raw.y
+            raw.fresh = false
+        }
     }
     PointHandler {
         enabled: root.strixStage

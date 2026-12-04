@@ -1,6 +1,7 @@
 // Something cut into place like an engraving: hatched lines, finest in their middles, are cut from
-// where you acted outwards and widen until they close into the thing itself. It is the mask of its
-// parent's layer while it runs, and nothing at all after:
+// where you acted outwards and widen until they close into the thing itself. It is the effect of
+// its parent's layer while it runs, a shader on the graphics card (engrave.frag), and nothing at
+// all after:
 //   Surface { layer.enabled: cut.running; layer.effect: cut.effect; Engrave { id: cut } }
 //   Column { id: col; layer.enabled: cut.running; layer.effect: cut.effect }  Engrave { id: cut; target: col }
 // In a Column or a Row it stands beside the thing (target), so the positioner does not lay it out.
@@ -10,7 +11,6 @@
 //   cut.out(x, y)     the same backwards: the lines narrow back to the point and the thing is gone
 // The lines nearest the point come first. Under reduced motion the thing is simply there.
 import QtQuick
-import QtQuick.Effects
 
 Item {
     id: root
@@ -50,7 +50,6 @@ Item {
         const p = at()
         originX = p.x
         originY = p.y
-        field.requestPaint()
         progress = 0
         cut.restart()
     }
@@ -62,17 +61,18 @@ Item {
         cut.stop()
         originX = x === undefined ? width / 2 : x
         originY = y === undefined ? height / 2 : y
-        field.requestPaint()
         out_.restart()
     }
 
+    // The cut runs on the graphics card (engrave.frag): nothing is painted for it beforehand
     readonly property Component effect: Component {
-        MultiEffect {
-            maskEnabled: true
-            maskSource: field
-            maskThresholdMin: 1 - root.progress
-            maskSpreadAtMin: 0.1
-            brightness: root.glow
+        ShaderEffect {
+            readonly property real progress: root.progress
+            readonly property real pitch: Theme.hatch
+            readonly property real glow: root.glow
+            readonly property point origin: Qt.point(root.originX, root.originY)
+            readonly property size size: Qt.size(Math.max(1, root.width), Math.max(1, root.height))
+            fragmentShader: Qt.resolvedUrl("engrave.frag.qsb")
         }
     }
 
@@ -103,56 +103,5 @@ Item {
         easing.type: Easing.BezierSpline
         easing.bezierCurve: Theme.easeIn
         onFinished: root.done()
-    }
-
-    Canvas {
-        id: field
-        anchors.fill: parent
-        visible: false
-        layer.enabled: true
-        renderTarget: Canvas.Image
-        // Painted for a cut only: a panel that changes its size would otherwise paint every frame
-        onWidthChanged: if (root.running) requestPaint()
-        onHeightChanged: if (root.running) requestPaint()
-        onPaint: {
-            const g = getContext("2d")
-            const w = width, h = height, ox = root.originX, oy = root.originY
-            g.clearRect(0, 0, w, h)
-            const far = Math.max(1, Math.hypot(Math.max(ox, w - ox), Math.max(oy, h - oy)))
-            const weight = d => Math.max(0.02, 1 - 0.8 * d / far)
-            // A faint ground, so the last gaps close before the cut is over
-            const ground = g.createRadialGradient(ox, oy, 0, ox, oy, far)
-            ground.addColorStop(0, Qt.rgba(1, 1, 1, 0.3))
-            ground.addColorStop(1, Qt.rgba(1, 1, 1, 0.02))
-            g.fillStyle = ground
-            g.fillRect(0, 0, w, h)
-            // Lines at 45 degrees, as the hatching of a copper engraving: x - y = c
-            const step = Theme.hatch * Math.SQRT2
-            g.lineCap = "round"
-            for (let c = -h; c < w + step; c += step) {
-                const x0 = Math.max(0, c), y0 = x0 - c
-                const x1 = Math.min(w, c + h), y1 = x1 - c
-                if (x1 <= x0) continue
-                // The point of the line nearest the origin, as a share of its length
-                const len = Math.hypot(x1 - x0, y1 - y0)
-                const t = Math.max(0, Math.min(1, ((ox - x0) + (oy - y0)) / (2 * len / Math.SQRT2)))
-                const nx = x0 + (x1 - x0) * t, ny = y0 + (y1 - y0) * t
-                const line = g.createLinearGradient(x0, y0, x1, y1)
-                line.addColorStop(0, Qt.rgba(1, 1, 1, weight(Math.hypot(x0 - ox, y0 - oy))))
-                line.addColorStop(t, Qt.rgba(1, 1, 1, weight(Math.hypot(nx - ox, ny - oy))))
-                line.addColorStop(1, Qt.rgba(1, 1, 1, weight(Math.hypot(x1 - ox, y1 - oy))))
-                g.strokeStyle = line
-                // Wide and faint, then narrow and bright: the middle of a line is cut first
-                for (const [width, a] of [[Theme.hatch * 1.1, 0.45], [Theme.hatch * 0.6, 0.75], [Theme.hatch * 0.22, 1]]) {
-                    g.globalAlpha = a
-                    g.lineWidth = width
-                    g.beginPath()
-                    g.moveTo(x0, y0)
-                    g.lineTo(x1, y1)
-                    g.stroke()
-                }
-            }
-            g.globalAlpha = 1
-        }
     }
 }
