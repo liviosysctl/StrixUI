@@ -1,5 +1,6 @@
 // The one way to trigger an action. variant: "primary" at most once per view, "default" for the
 // secondary action, "quiet" for cancel and dismiss, "danger" for actions that destroy data.
+// It leans toward the pointer as it comes near (Lift) and a press of it travels over its stage.
 import QtQuick
 import QtQuick.Templates as T
 
@@ -26,7 +27,11 @@ T.Button {
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
     opacity: enabled ? 1 : Theme.dimDisabled
-    transform: Translate { y: control.down ? 1 : 0 }
+    scale: down ? 0.96 : 1
+    Behavior on scale { NumberAnimation { duration: control.down ? Theme.durInstant : Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
+    transform: Translate { x: lean.dx; y: lean.dy + (control.down ? 1 : 0) }
+
+    Lift { id: lean; kind: "lean"; target: control; active: control.enabled }
 
     contentItem: Row {
         spacing: Theme.space2

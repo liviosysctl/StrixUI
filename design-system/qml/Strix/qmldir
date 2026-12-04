@@ -49,3 +49,8 @@ EdgeDock 1.0 EdgeDock.qml
 SlantCard 1.0 SlantCard.qml
 SearchHit 1.0 SearchHit.qml
 HotkeyRow 1.0 HotkeyRow.qml
+Stage 1.0 Stage.qml
+Lift 1.0 Lift.qml
+Engrave 1.0 Engrave.qml
+Turn 1.0 Turn.qml
+Echo 1.0 Echo.qml

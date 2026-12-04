@@ -81,6 +81,11 @@ QtObject {
     function smoke(c) { return alpha(c, glass) }
     /// A colour of the tokens as QML reads it: CSS writes the opacity last (#rrggbbaa), QML first
     /// (#aarrggbb), so the scrim would turn into a clear blue.
+    /// The Stage an item stands on (the surface it moves with), or null
+    function stageOf(item) {
+        for (let p = item ? item.parent : null; p; p = p.parent) if (p.strixStage === true) return p
+        return null
+    }
     function css(v) { return typeof v === "string" && v.length === 9 ? "#" + v.slice(7) + v.slice(1, 7) : v }
 
     readonly property var c: live || themes[current] || themes["saturnus"]
@@ -174,6 +179,9 @@ QtObject {
     readonly property int durBase: reducedMotion ? 1 : 220  // Switch, segmented thumb, tab change, dialogs, list items entering.
     readonly property int durSlow: reducedMotion ? 1 : 360  // Panel growing out of the pill, carousel, windows opening and moving, window focus, workspace change, rolling numbers.
     readonly property int durReveal: reducedMotion ? 1 : 640  // Circular reveal of a new theme, unlocking, ring gauges filling.
+    readonly property int durFlip: reducedMotion ? 1 : 460  // Something turning over: a figure like a flap of a departure board, a page of Settings, a card of the theme picker. Half of it to the edge, half to its other face.
+    readonly property int durResolve: reducedMotion ? 1 : 760  // Something engraved into place: the lines of an engraving grow from where you acted until they close (a panel, a notification, a dialog).
+    readonly property int durRift: reducedMotion ? 1 : 380  // Something going: it folds into a hair line of light and the line goes out (a notification sent away, the volume mark).
     readonly property int durLoop: reducedMotion ? 1 : 1400  // One pass of an indeterminate progress line.
     readonly property int themeCycle: 600000  // How often the theme of the desktop changes by itself to another god, unless kept in the theme picker.
     readonly property int stagger: reducedMotion ? 1 : 30  // Delay between neighbours when a list enters.
@@ -191,6 +199,18 @@ QtObject {
     readonly property real glassLine: 0.14  // The hair line around smoked glass: the text colour at this opacity, so the edge reads on the dark and on the lit part of a plate.
     /// The hair line around smoked glass
     readonly property color glassEdge: alpha(text, glassLine)
+
+    // ------------------------------------------------------------ motion
+    // Direct manipulation (motion.md): how far the pointer reaches and what follows it, on the one
+    // spring of the system, and the speed of every wave
+    readonly property real reach: 260  // How far the pointer reaches. Within it buttons lean and small things give way; a plate lifts within a quarter of it.
+    readonly property real lift: 3  // How far a card or a plate that can be pressed rises under the pointer; its shadow grows with it.
+    readonly property real lean: 2  // How far a button, a chip or a symbol of the dock leans towards the pointer.
+    readonly property real give: 4  // How far a small thing right beside the pointer (a dot of the workspaces) moves out of its way.
+    readonly property real wave: 1.8  // The speed of every wave, in px per ms: a press runs out from where it happened, and every row, card and chip it reaches answers when it arrives.
+    readonly property real spring: 3.6  // The one spring (SpringAnimation.spring): everything that follows the pointer moves on it and settles with it.
+    readonly property real damping: 0.3  // The damping of the one spring: a small overshoot, then rest.
+    readonly property real hatch: 6  // The pitch of the engraved lines something is cut in from.
 
     // ------------------------------------------------------------ type
     readonly property string sans: "Hanken Grotesk"

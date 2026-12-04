@@ -2,6 +2,8 @@
 
 Everything that can move, moves. Nothing invents its own timing: every transition uses a duration and a curve from the tokens, and every moving thing is listed in the catalogue below. If it is not in the catalogue, it does not move; if it is in the catalogue, it must not appear or change without its motion.
 
+The shell is moved by direct manipulation: it moves when you move. Everything that moves is made of the same few parts (below), so a button, a panel, a message and a page answer you in one language, the same as Desktop 0 in Aperture.
+
 ## Tokens
 
 | Duration | Value | For |
@@ -11,6 +13,9 @@ Everything that can move, moves. Nothing invents its own timing: every transitio
 | `dur-base` | 220ms | Switch, segmented thumb, tabs, dialogs, list rows |
 | `dur-slow` | 360ms | Panel out of the dock, carousel, windows, workspaces, rolling numbers |
 | `dur-reveal` | 640ms | Theme reveal, unlock, ring gauges |
+| `dur-flip` | 460ms | Something turning over: a quick panel turning into the next one. Half to its edge, half to its other face |
+| `dur-resolve` | 760ms | Something cut in like an engraving: a panel, a message, the volume mark |
+| `dur-rift` | 380ms | Something going: a message folds into a hair line of light |
 | `dur-loop` | 1400ms | One pass of an indeterminate line |
 | `stagger` | 30ms | Delay between neighbours entering |
 
@@ -21,6 +26,32 @@ Everything that can move, moves. Nothing invents its own timing: every transitio
 | `ease-in-out` | cubic-bezier(0.65, 0, 0.35, 1) | Travelling from one place to another |
 | `ease-spring` | cubic-bezier(0.3, 1.4, 0.5, 1) | A small overshoot on small parts |
 
+| Motion | Value | For |
+|---|---|---|
+| `reach` | 260px | How far the pointer reaches: within it buttons lean; a card rises within a quarter of it, a small thing gives way within a fifth |
+| `lift` | 3px | How far a card, a message or a workspace of the overview rises under the pointer |
+| `lean` | 2px | How far a button, a chip or a symbol of the dock leans towards the pointer |
+| `give` | 4px | How far a dot of the workspaces right beside the pointer moves out of its way |
+| `wave` | 1.8px/ms | The speed of every wave: what it reaches answers when it arrives |
+| `spring` | 3.6 | The one spring: everything that follows the pointer moves and settles on it |
+| `damping` | 0.3 | Its damping: a small overshoot, then rest |
+| `hatch` | 6px | The pitch of the engraved lines something is cut in from |
+
+## Direct manipulation
+
+Every window of the shell is a stage (`Stage`, or a `Surface` with `stage: true`): it knows where the pointer is and sends a wave from every press. Every part below is the same wherever it is used.
+
+| Part | What it does | Used by |
+|---|---|---|
+| Lift (`Lift`) | Follows the pointer on the one spring, within `reach`: a card rises by `lift` and a band of light follows the pointer across it, a button leans by `lean` towards it, a small thing gives way by `give`. | Button, IconButton, Chip, Card, Notification, the dots of the workspaces, the workspaces of the overview |
+| Wave (`Stage.wave`) | Runs out from a press at `wave` px per ms. What it reaches answers when it arrives there, so a press is seen to travel. | Every press on a stage |
+| Echo (`Echo`) | The answer to a wave: a row or a card lights up for a moment as the wave passes, fainter the farther away. | ListRow, SearchHit, MenuItem, HotkeyRow, Card, Chip, the pages of Settings |
+| Engrave (`Engrave`, `Surface.engrave`) | Something is cut in like a copper engraving: hatched lines at 45 degrees, finest in their middles, are cut from where it was opened and widen until they close into the thing itself. `dur-resolve`, `ease-out`, after `dur-fast` for a window to be on the screen. | Quick panels, the calendar, Search, the cheat sheet, the clipboard, the switcher, the tray, the question for a password, the volume mark, the player of the dock, the foot of the theme picker, the lock screen, a page of Settings, a message |
+| Turn (`Turn`) | Turns over like a card: half `dur-flip` to its edge with `ease-in`, the other face from it with `ease-spring`. | One quick panel turning into another |
+| Fold | Something goes by folding into a hair line of light that goes out: `dur-rift` with `ease-in`. | A message sent away |
+| Strike (`KeyCaps.strike`) | Keys go down one after the other, as fingers press them, the last one longest. | A row of the cheat sheet under the pointer, the chosen hit of Search |
+| Roll (`Ticker`) | A figure rolls to its new value. | The meters, the clocks |
+
 ## Rules
 
 - Arriving is slower than leaving. Closing uses the same motion in reverse, one duration step faster, with `ease-in`.
@@ -28,14 +59,16 @@ Everything that can move, moves. Nothing invents its own timing: every transitio
 - Every motion can be interrupted: a new trigger starts from the current position, never from the start.
 - Things grow from where they were triggered: a panel from its dock symbol, a menu from the pointer, the theme reveal from the click.
 - Lists enter row by row, `stagger` apart, at most eight rows; later rows appear with the eighth.
-- Reduced motion: movement and scaling are removed, and what remains is a fade of at most `dur-fast`. Loops stop. The visualizer stands still.
+- Reduced motion: movement and scaling are removed, and what remains is a fade of at most `dur-fast`. Loops stop. The visualizer stands still. Nothing follows the pointer, no wave runs, nothing is cut in.
+- Nothing moves by itself to look alive. A motion answers you, an app or the clock; the loops are the waits and the recording dot.
 
 ## Catalogue
 
 | Element | Trigger | Property | Duration | Curve | If interrupted |
 |---|---|---|---|---|---|
 | Button, IconButton | hover, focus | background, border, colour | `dur-fast` | `ease-out` | reverses |
-| Button, IconButton | press | scale to 0.985 (0.92 for icons), 1px down | `dur-instant` | `ease-out` | reverses |
+| Button, IconButton, Chip | the pointer is near | leans by `lean` towards it | the spring | the spring | follows |
+| Button, IconButton | press | scale to 0.96 (0.92 for icons), 1px down | `dur-instant` | `ease-out` | reverses |
 | Button | loading | a 28% piece runs along the bottom edge | `dur-loop`, repeating | `ease-in-out` | stops with the state |
 | TextField | focus | border colour, ring | `dur-fast` | `ease-out` | reverses |
 | TextField | wrong input | shake, 8px, four swings | `dur-slow` | `ease-out` | restarts |
@@ -51,42 +84,48 @@ Everything that can move, moves. Nothing invents its own timing: every transitio
 | Rolling number | value | each digit column slides | `dur-slow` | `ease-in-out` | retargets |
 | List row | hover, select | background; the accent line on its left edge grows in | `dur-fast` | `ease-out` | reverses |
 | List row | enter | 6px rise and fade, staggered | `dur-base` + `stagger` | `ease-out` | finishes |
+| List row, card, chip | a press nearby | lights up for a moment when the wave reaches it, fainter the farther | `dur-fast` up, `dur-slow` back | `ease-out`, `ease-in` | restarts |
 | List row | remove | fade and collapse | `dur-base` | `ease-in` | finishes |
-| Card | hover | border colour, 2px lift | `dur-fast` | `ease-out` | reverses |
+| Card | hover | border colour; it rises by `lift` toward the pointer and a band of light follows the pointer across it | `dur-fast`, rise the spring | `ease-out`, the spring | follows |
 | Tooltip | hover after `dur-slow`, focus | fade and 4px rise | `dur-fast` | `ease-out` | hides at once |
 | ContextMenu | open | pop from its top left corner | `dur-fast` | `ease-out` | closes |
 | Dialog | open | scrim fades; dialog rises 8px from 97% | `dur-base` | `ease-out` | closes |
 | Dialog | close | reverse | `dur-fast` | `ease-in` | finishes |
-| Notification | arrive | slides 32px in from the right, fades | `dur-slow` | `ease-out` | finishes |
-| Notification | dismiss, expire | slides out right; the stack closes the gap | `dur-base` | `ease-in`; gap `ease-in-out` | finishes |
+| Notification | arrive | slides 32px in from the right, fades, and is cut in from its right edge | `dur-slow`, cut `dur-resolve` | `ease-out` | finishes |
+| Notification | dismiss, expire | folds into a hair line of light that goes out; the stack closes the gap | `dur-rift`, then `dur-fast` | `ease-in`; gap `ease-in-out` | finishes |
+| Notification | the pointer is on it | rises by `lift` | the spring | the spring | follows |
 | Notification, critical | shown | a line drains over its lifetime | 8s | linear | pauses on hover |
 | OSD | key press | line width; number | `dur-fast` | `ease-out` | retargets |
-| OSD | show, hide | fade and 8px rise | `dur-base` | `ease-out`, `ease-in` | stays while keys repeat |
+| OSD | show, hide | fade and 8px rise; showing, it is cut in from its symbol | `dur-base`, cut `dur-resolve` | `ease-out`, `ease-in` | stays while keys repeat |
 | Top bar meter | new value | bar height; digits roll | `dur-slow` | `ease-out` | retargets |
 | Workspace dots | switch | active pill moves by changing widths | `dur-base` | `ease-in-out` | retargets |
 | Workspace dot | hover | stretches from 5px to 9px | `dur-base` | `ease-in-out` | reverses |
+| Workspace dot | the pointer is beside it | gives way by `give` | the spring | the spring | follows |
+| Quick panel of the bar | open | drops 8px and fades in, cut in from the button that opened it | `dur-base`, cut `dur-resolve` | `ease-out` | closes from position |
+| Quick panel of the bar | another button while one is open | the panel turns over to the other one | `dur-flip` | `ease-in`, then `ease-spring` | the newer panel wins |
 | Top bar track | new title | old fades out, new fades in | `dur-base` | `ease-out` | new title wins |
 | Dock | pointer reaches the bottom edge | rises from `dock-rest` to `dock-height` and widens; content fades in `dur-fast` later | height `dur-base`, width `dur-slow` | `ease-out` | reverses from position |
 | Dock | pointer leaves, after 420ms | content fades, then it sinks and narrows | `dur-base`, `dur-slow` | `ease-out` | rises again |
-| Dock panel | open | scales up from the symbol that opened it; content fades in `dur-fast` later | `dur-slow` | `ease-out` | reverses from position |
+| Dock panel | open | scales up from the symbol that opened it and is cut in from there; content fades in `dur-fast` later | `dur-slow`, cut `dur-resolve` | `ease-out` | reverses from position |
 | Dock panel | close | reverse | `dur-base` | `ease-in` | reverses |
 | Dock symbol | active | fills with the accent | `dur-fast` | `ease-out` | reverses |
 | Dock symbols | dock opens | each rises 4px into place, `stagger` apart after `dur-fast`, at most eight steps | `dur-base` | `ease-spring` | finishes |
-| Search | open (Super Space) | panel drops 8px and fades in; scrim fades | `dur-base` | `ease-out` | closes from position |
+| Search | open (Super Space) | panel drops 8px and fades in, cut in from the top (from the rail when it stands at the side); scrim fades | `dur-base`, cut `dur-resolve` | `ease-out` | closes from position |
 | Search | close | reverse | `dur-fast` | `ease-in` | finishes |
 | Search | enter a group, go back | the list slides 12px in from the right, going back from the left | `dur-base` | `ease-out` | the newer level wins |
-| Cheat sheet | open (Super K) | panel drops 8px and fades in; scrim fades | `dur-base` | `ease-out` | closes from position |
+| Cheat sheet | open (Super K) | panel drops 8px and fades in, cut in from the top; scrim fades | `dur-base`, cut `dur-resolve` | `ease-out` | closes from position |
+| Cheat sheet | the pointer on a row | its keys go down one after the other | `dur-instant` each, `stagger` × 2 apart, back `dur-slow` | `ease-out`, back `ease-spring` | restarts |
 | Cheat sheet | close | reverse | `dur-fast` | `ease-in` | finishes |
-| Clipboard | open (Super V), close | like the cheat sheet | `dur-base`, `dur-fast` | `ease-out`, `ease-in` | reverses from position |
+| Clipboard, switcher, tray, password question | open, close | like the cheat sheet, cut in from where they come from (the switcher and the question from their middle, the tray from its symbol) | `dur-base`, `dur-fast` | `ease-out`, `ease-in` | reverses from position |
 | Cheat sheet | edit a row | the sheet closes, Settings opens at the row; the row is marked in `accent-soft` and fades back | `dur-slow` | `ease-out` | finishes |
 | Hotkeys | record keys | the key field turns to the accent and its prompt pulses until keys are pressed | `0.9s` per pulse | `ease-in-out` | Esc cancels |
-| Search | typing | results update in place, no motion; the accent line follows the chosen row | none | none | none |
+| Search | typing | results update in place, no motion; the accent line follows the chosen row, and its keys go down one after the other | none | none | none |
 | Carousel | browse | row slides; old middle narrows, new one widens; name rises in | `dur-slow` | `ease-in-out` | retargets |
 | Theme card | hover | brightness | `dur-fast` | `ease-out` | reverses |
-| Theme picker | open, close | fades; the plates rise 12px into place | `dur-base` | `ease-out`, `ease-in` | reverses from position |
+| Theme picker | open, close | fades; the plates rise into place in a wave that runs out from the chosen one, the plate below is cut in from its top | `dur-base`, plates `dur-slow` each | `ease-out`, `ease-in` | reverses from position |
 | Theme | apply | new wallpaper grows as a circle from the click point; then the picker fades | `dur-reveal`, then `dur-base` | `ease-in-out`, `ease-in` | finishes |
 | Wallpaper | the theme changes by itself (the cycle, a command) | the new engraving grows as a circle from the middle of the screen, the caption fades over; while the lock screen or the picker covers the desktop it changes at once | `dur-reveal`; caption `dur-fast` out, `dur-base` in | `ease-in-out` | finishes, the next change waits |
-| Lock screen | lock | another god theme, plate and colours; wallpaper dims and softens; column slides in from the left | `dur-reveal`, `dur-slow` | `ease-out` | finishes |
+| Lock screen | lock | another god theme, plate and colours; wallpaper dims and softens; the column is cut in from the owl while its parts rise in turn | `dur-reveal`, `dur-slow` | `ease-out` | finishes |
 | Lock screen | unlock | column fades and moves 24px left; wallpaper sharpens | `dur-slow`, `dur-reveal` | `ease-in`, `ease-out` | finishes |
 | Lock screen | wrong password | field shakes; message appears | `dur-slow` | `ease-out` | restarts |
 | Owl on the lock screen | after the column arrives, then every 6 to 12 s, and at a wrong password | blinks: half closed, closed, half closed | 40ms, `dur-instant` + 40ms, 40ms | steps | finishes |
@@ -96,6 +135,9 @@ Everything that can move, moves. Nothing invents its own timing: every transitio
 | Symbol | name changes in place (play to pause, copy to check) | pops from 60% and fades in | `dur-base` | `ease-spring` | restarts |
 | Notification symbol | arrived | plays its symbol motion once, after the slide | see Symbols | see Symbols | finishes |
 | Recording dot | recording | breathes between 100% and 35% | `dur-loop` | `ease-in-out` | stops with recording |
+| Overview | open (Super O) | the workspaces come in a wave that runs out from the one shown, each rising 12px from 92%; under the pointer one rises by `lift` | `dur-slow` each | `ease-out` | finishes |
+| Settings | another page | the page comes in 12px from its side in the list and is cut in from there | `dur-base`, cut `dur-reveal` | `ease-out` | the newer page wins |
+| Clock of the desktop | the minute changes | rolls to the new time | `dur-slow` | `ease-out` | the newer time wins |
 | Window | open | pops from 86% and fades in | `dur-slow` | `ease-out` | closes |
 | Window | close | shrinks to 86% and fades out | `dur-base` | `ease-in` | finishes |
 | Window | move, resize, retile | position and size | `dur-slow` | `ease-in-out` | retargets |

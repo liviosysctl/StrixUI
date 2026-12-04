@@ -59,6 +59,12 @@ pub const DUR_BASE: Duration = Duration::from_millis(220);
 pub const DUR_SLOW: Duration = Duration::from_millis(360);
 /// Circular reveal of a new theme, unlocking, ring gauges filling.
 pub const DUR_REVEAL: Duration = Duration::from_millis(640);
+/// Something turning over: a figure like a flap of a departure board, a page of Settings, a card of the theme picker. Half of it to the edge, half to its other face.
+pub const DUR_FLIP: Duration = Duration::from_millis(460);
+/// Something engraved into place: the lines of an engraving grow from where you acted until they close (a panel, a notification, a dialog).
+pub const DUR_RESOLVE: Duration = Duration::from_millis(760);
+/// Something going: it folds into a hair line of light and the line goes out (a notification sent away, the volume mark).
+pub const DUR_RIFT: Duration = Duration::from_millis(380);
 /// One pass of an indeterminate progress line.
 pub const DUR_LOOP: Duration = Duration::from_millis(1400);
 /// How often the theme of the desktop changes by itself to another god, unless kept in the theme picker.
@@ -89,6 +95,23 @@ pub const DIM_WALLPAPER: f32 = 0.55;
 pub const GLASS: f32 = 0.72;
 /// The hair line around smoked glass: the text colour at this opacity, so the edge reads on the dark and on the lit part of a plate.
 pub const GLASS_LINE: f32 = 0.14;
+
+/// How far the pointer reaches. Within it buttons lean and small things give way; a plate lifts within a quarter of it.
+pub const REACH: f32 = 260.0;
+/// How far a card or a plate that can be pressed rises under the pointer; its shadow grows with it.
+pub const LIFT: f32 = 3.0;
+/// How far a button, a chip or a symbol of the dock leans towards the pointer.
+pub const LEAN: f32 = 2.0;
+/// How far a small thing right beside the pointer (a dot of the workspaces) moves out of its way.
+pub const GIVE: f32 = 4.0;
+/// The speed of every wave, in px per ms: a press runs out from where it happened, and every row, card and chip it reaches answers when it arrives.
+pub const WAVE: f32 = 1.8;
+/// The one spring (SpringAnimation.spring): everything that follows the pointer moves on it and settles with it.
+pub const SPRING: f32 = 3.6;
+/// The damping of the one spring: a small overshoot, then rest.
+pub const DAMPING: f32 = 0.3;
+/// The pitch of the engraved lines something is cut in from.
+pub const HATCH: f32 = 6.0;
 
 /// A drop shadow: offset, blur radius and colour.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

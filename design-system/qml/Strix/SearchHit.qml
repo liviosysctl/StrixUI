@@ -22,6 +22,8 @@ T.ItemDelegate {
     property bool selected: highlighted
     /// The selected look comes from a Glide that moves between the rows
     property bool glide: false
+    // The chosen hit shows its keys being pressed
+    onSelectedChanged: if (selected) caps.strike()
 
     function marked(t, h) {
         const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;")
@@ -63,7 +65,7 @@ T.ItemDelegate {
             spacing: Theme.space2
             anchors.verticalCenter: parent.verticalCenter
             Label { visible: control.enterText !== "" && control.selected; text: control.enterText; textStyle: "micro"; color: Theme.textMuted; anchors.verticalCenter: parent.verticalCenter }
-            KeyCaps { keys: control.keys; ink: Theme.textFaint; anchors.verticalCenter: parent.verticalCenter }
+            KeyCaps { id: caps; keys: control.keys; ink: Theme.textFaint; anchors.verticalCenter: parent.verticalCenter }
         }
     }
 
@@ -71,6 +73,8 @@ T.ItemDelegate {
         radius: Theme.radiusMd
         color: control.hovered && !(control.glide && control.selected) || control.selected && !control.glide ? Theme.surfaceRaised : "transparent"
         Behavior on color { ColorAnimation { duration: Theme.durFast } }
+        // A press nearby runs past it
+        Echo { radius: parent.radius }
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             width: Theme.lineBold

@@ -100,6 +100,7 @@ pub fn tokens(design: &Value, palette: &Palette, gods: &Gods) -> Value {
     );
     for key in [
         "type", "spacing", "radius", "shadow", "line", "size", "duration", "easing", "opacity",
+        "motion",
     ] {
         let mut v = design[key].clone();
         if key == "shadow" {
@@ -149,7 +150,7 @@ pub fn css(t: &Value, title: &str) -> String {
     }
     out.push(":root {".into());
     for fam in [
-        "spacing", "radius", "line", "size", "duration", "easing", "opacity",
+        "spacing", "radius", "line", "size", "duration", "easing", "opacity", "motion",
     ] {
         for x in t[fam]["tokens"].as_array().expect("tokens") {
             out.push(format!("  --{}: {};", s(&x["name"]), s(&x["value"])));

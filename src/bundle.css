@@ -34,10 +34,10 @@ body { margin: 0; background: var(--background); color: var(--text); font-family
 
 /* Button */
 .k-btn { font: 500 13px/16px var(--font-sans); height: var(--control); padding: 0 var(--space-3); display: inline-flex; align-items: center; gap: 6px; border-radius: var(--radius-md); border: var(--line-hair) solid var(--border-strong); background: transparent; color: var(--text); cursor: pointer; white-space: nowrap; max-width: 100%; position: relative; overflow: hidden;
-  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform var(--dur-instant) var(--ease-out); }
+  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform var(--dur-instant) var(--ease-out), translate var(--dur-slow) var(--ease-spring); }
 .k-btn > span { overflow: hidden; text-overflow: ellipsis; }
 .k-btn:hover { background: var(--surface-raised); border-color: var(--text-muted); }
-.k-btn:active { transform: translateY(1px); }
+.k-btn:active { transform: translateY(1px) scale(0.96); }
 .k-btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .k-btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
 .k-btn-primary:active { background: var(--accent-pressed); border-color: var(--accent-pressed); }
@@ -51,7 +51,7 @@ body { margin: 0; background: var(--background); color: var(--text); font-family
 
 /* Icon button */
 .k-iconbtn { width: var(--control); height: var(--control); display: inline-grid; place-items: center; border-radius: var(--radius-md); border: var(--line-hair) solid transparent; background: transparent; color: var(--text-muted); cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform var(--dur-instant) var(--ease-out); }
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform var(--dur-instant) var(--ease-out), translate var(--dur-slow) var(--ease-spring); }
 .k-iconbtn:hover { background: var(--surface-raised); color: var(--text); }
 .k-iconbtn:active { transform: scale(0.92); }
 .k-iconbtn[aria-pressed="true"] { color: var(--accent-text); }
@@ -1121,3 +1121,21 @@ svg[data-icon] { transition: color var(--dur-fast) var(--ease-out); }
 
 /* The one title of a surface carries the colour of the god; headings inside it stay in the text colour */
 .k-dialog h3, .k-wordmark, .k-slant > .k-slant-name, .k-cheat-head .title, .k-settings-main header h2 { color: var(--accent-text); }
+
+/* Direct manipulation (motion.md). Buttons lean toward the pointer within reach: bundle.js sets
+   --k-lean-x and --k-lean-y. A press lights the rows and cards it runs past (.k-echo). A panel, a
+   plate or a message with .k-cut is cut in like an engraving from --k-ox, --k-oy: hatched lines at
+   45 degrees widen from thin while the front spreads from the point (K.engrave). */
+.k-btn, .k-iconbtn, .k-chip { translate: var(--k-lean-x, 0px) var(--k-lean-y, 0px); }
+@property --k-cut-r { syntax: '<percentage>'; inherits: false; initial-value: 150%; }
+@property --k-cut-w { syntax: '<length>'; inherits: false; initial-value: 6px; }
+.k-cut {
+  -webkit-mask-image: repeating-linear-gradient(45deg, #000 0 var(--k-cut-w), transparent var(--k-cut-w) var(--hatch)), radial-gradient(circle at var(--k-ox, 50%) var(--k-oy, 0%), #000 calc(var(--k-cut-r) - 30%), transparent var(--k-cut-r));
+  -webkit-mask-composite: source-in;
+  mask-image: repeating-linear-gradient(45deg, #000 0 var(--k-cut-w), transparent var(--k-cut-w) var(--hatch)), radial-gradient(circle at var(--k-ox, 50%) var(--k-oy, 0%), #000 calc(var(--k-cut-r) - 30%), transparent var(--k-cut-r));
+  mask-composite: intersect;
+  animation: k-cut var(--dur-resolve) var(--ease-out) both;
+}
+@keyframes k-cut { from { --k-cut-r: 0%; --k-cut-w: 0.6px; filter: brightness(1.2); } to { --k-cut-r: 150%; --k-cut-w: var(--hatch); filter: none; } }
+.k-echo { animation: k-echo var(--dur-slow) var(--ease-in) var(--k-echo-delay, 0ms) both; }
+@keyframes k-echo { 0% { background-image: none; } 30% { background-image: linear-gradient(rgb(from var(--text) r g b / 0.06), rgb(from var(--text) r g b / 0.06)); } 100% { background-image: none; } }

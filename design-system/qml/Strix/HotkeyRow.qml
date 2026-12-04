@@ -26,7 +26,10 @@ Item {
         anchors.fill: parent
         color: root.marked ? Theme.accentSoft : "transparent"
         Behavior on color { ColorAnimation { duration: Theme.durSlow } }
+        Echo {}
     }
+    // Under the pointer its keys go down one after the other, as they are pressed
+    HoverHandler { onHoveredChanged: if (hovered && !root.recording) k.strike() }
 
     Column {
         anchors.verticalCenter: parent.verticalCenter

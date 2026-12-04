@@ -36,5 +36,6 @@ T.MenuItem {
         radius: Theme.radiusMd
         color: control.highlighted || control.hovered ? Theme.surfaceRaised : "transparent"
         Behavior on color { ColorAnimation { duration: Theme.durInstant } }
+        Echo { radius: parent.radius }
     }
 }

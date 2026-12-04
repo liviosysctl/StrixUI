@@ -2,6 +2,9 @@
 // urgency "critical": the frame turns to the accent and a hair line drains along the bottom.
 // A click anywhere on it, except on one of its actions, sends it away (dismissed); under the pointer the
 // name of the app gives way to an x that says so.
+// It arrives on its own: it slides in from the edge and is cut in from there like an engraving
+// (Engrave). leave(done) folds it into a hair line of light that goes out, then calls done. Under
+// the pointer it rises a little toward it (Lift).
 import QtQuick
 
 Surface {
@@ -19,6 +22,44 @@ Surface {
 
     signal action(int index)
     signal dismissed()
+
+    /// 1 outside at the edge, 0 standing
+    property real away: 1
+    /// Folding into the line of light: 0 standing, 1 a line
+    property real rift: 0
+    /// Arrive as soon as it is made; arrive() comes in again
+    property bool auto: true
+
+    function arrive() {
+        out.stop()
+        rift = 0
+        if (Theme.reducedMotion) { away = 0; return }
+        coming.restart()
+        root.engrave(width, height / 2)
+    }
+    /// Folds into a line of light, then done() (removing it is the caller's)
+    function leave(done) {
+        if (out.running) return
+        out.done = done || null
+        out.restart()
+    }
+
+    opacity: 1 - away
+    transform: [
+        Scale { origin.y: root.height / 2; yScale: 1 - 0.97 * root.rift },
+        Translate { x: root.away * Theme.space6 + lift.dx; y: lift.dy }
+    ]
+    Component.onCompleted: if (auto) arrive()
+
+    Lift { id: lift; kind: "lift"; target: root; active: root.away === 0 && root.rift === 0 }
+    NumberAnimation { id: coming; target: root; property: "away"; to: 0; duration: Theme.durSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut }
+    SequentialAnimation {
+        id: out
+        property var done: null
+        NumberAnimation { target: root; property: "rift"; to: 1; duration: Theme.durRift; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeIn }
+        NumberAnimation { target: root; property: "away"; to: 1; duration: Theme.durFast }
+        ScriptAction { script: { if (out.done) out.done(); out.done = null } }
+    }
 
     implicitWidth: 320
     implicitHeight: col.implicitHeight + 2 * Theme.space3
@@ -85,6 +126,16 @@ Surface {
         opacity: here.hovered ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Theme.durFast } }
     }
+
+    // The line of light it folds into
+    Rectangle {
+        anchors.fill: parent
+        radius: root.radius
+        color: Theme.text
+        opacity: Math.min(1, root.rift * 1.4) * 0.8
+        visible: opacity > 0.01
+    }
+    Echo { radius: root.radius }
 
     Rectangle {
         visible: root.urgency === "critical"

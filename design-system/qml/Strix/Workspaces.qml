@@ -1,7 +1,8 @@
 // The workspaces in the top bar, on a plate of smoked glass as high as every control: small dots,
 // used ones lighter, the current one a short accent bar. With `current` outside the dots (a desktop
 // that is none of them) the bar fades and the dots stand in the middle.
-// The bar moves elastically: its leading edge runs ahead and the trailing edge catches up.
+// The bar moves elastically: its leading edge runs ahead and the trailing edge catches up. The dots
+// beside the pointer part for it (Lift).
 // With Quickshell bind count, current and used to Hyprland.workspaces (Quickshell.Hyprland).
 import QtQuick
 
@@ -56,6 +57,9 @@ Item {
             height: root.dot
             radius: root.dot / 2
             scale: hh.hovered && !here ? 1.6 : 1
+            // The dots beside the pointer part for it
+            transform: Translate { x: part.dx; y: part.dy }
+            Lift { id: part; kind: "give"; active: !hh.hovered }
             color: hh.hovered ? Theme.text : root.used.indexOf(index) >= 0 ? Theme.textMuted : Theme.borderStrong
             Behavior on x { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeInOut } }
             Behavior on color { ColorAnimation { duration: Theme.durBase } }

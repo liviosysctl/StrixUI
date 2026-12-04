@@ -19,7 +19,10 @@ T.Button {
     focusPolicy: Qt.StrongFocus
     opacity: enabled ? 1 : Theme.dimDisabled
     scale: down ? 0.92 : 1
-    Behavior on scale { NumberAnimation { duration: Theme.durInstant; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
+    Behavior on scale { NumberAnimation { duration: control.down ? Theme.durInstant : Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
+    // It leans toward the pointer as it comes near
+    transform: Translate { x: lean.dx; y: lean.dy }
+    Lift { id: lean; kind: "lean"; target: control; active: control.enabled }
 
     contentItem: Item {
         Icon {

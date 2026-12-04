@@ -74,6 +74,11 @@ QtObject {
     function smoke(c) { return alpha(c, glass) }
     /// A colour of the tokens as QML reads it: CSS writes the opacity last (#rrggbbaa), QML first
     /// (#aarrggbb), so the scrim would turn into a clear blue.
+    /// The Stage an item stands on (the surface it moves with), or null
+    function stageOf(item) {
+        for (let p = item ? item.parent : null; p; p = p.parent) if (p.strixStage === true) return p
+        return null
+    }
     function css(v) { return typeof v === "string" && v.length === 9 ? "#" + v.slice(7) + v.slice(1, 7) : v }
 
     readonly property var c: live || themes[current] || themes["{{default}}"]
@@ -99,6 +104,11 @@ QtObject {
 {{opac}}
     /// The hair line around smoked glass
     readonly property color glassEdge: alpha(text, glassLine)
+
+    // ------------------------------------------------------------ motion
+    // Direct manipulation (motion.md): how far the pointer reaches and what follows it, on the one
+    // spring of the system, and the speed of every wave
+{{motion}}
 
     // ------------------------------------------------------------ type
     readonly property string sans: "{{sans}}"

@@ -10,6 +10,7 @@ This system is the single source for that look on every surface: the desktop she
 - One plate. Whatever floats stands on smoked glass: the surface colour at `glass`, a little light on its upper edge, a hair line in the text colour at `glass-line`, and the compositor blurs what lies behind. Panels, dialogs, menus, windows of the shell and every button of the top bar are this plate; nothing gets a ground of another kind.
 - Lines, not fills. State is shown with a line, a border or a word before it is shown with a filled box.
 - Everything that can move, moves, and every motion uses the tokens in the Motion section.
+- It moves when you move (direct manipulation): buttons lean toward the pointer, cards rise under it, a press runs across the window and lights what it passes, and what opens is cut in like a copper engraving from where it was opened. Every motion is made of the same parts (motion.md), so all of them belong together, and they are those of Desktop 0 in Aperture.
 
 ## Content
 
@@ -133,3 +134,4 @@ Strix has a theme for each of eight Roman gods; Saturnus is the default. A theme
 - Read a component's README before using it. Do not restyle a component from outside and do not add colours, radii, durations or curves that are not tokens.
 - Hyprland, Ghostty, the splash and the installer take their values from `tokens.json` or from the theme engine; Surfaces says which.
 - To reduce motion, set `Theme.reducedMotion` in QML or `data-motion="reduced"` on the root element in HTML; in HTML the system setting is respected without it.
+- In QML make every window a stage (`Stage`, or `Surface { stage: true }`) and cut a panel in with `panel.engrave(x, y)` or `panel.engraveFrom(0.5, 0)` as it opens. In HTML the bundle lets buttons lean and presses light the rows by itself; cut a panel in with `Kit.engrave(el, x, y)`.

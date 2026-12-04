@@ -277,6 +277,11 @@ fn bezier(v: &str) -> Vec<f64> {
         .collect()
 }
 
+/// A token of motion as a number: "260px" is 260, "1.8" is 1.8
+fn motion_number(v: &str) -> f64 {
+    v.trim_end_matches("px").parse().expect("a number")
+}
+
 fn duration_ms(v: &str) -> i64 {
     if v.ends_with('s') && !v.ends_with("ms") {
         v[..v.len() - 1].parse::<i64>().expect("seconds") * 1000
@@ -345,6 +350,15 @@ fn rust_tokens(t: &Value) -> String {
             "pub const {}: f32 = {};",
             ident(&name),
             py::repr(s(&value).parse().expect("a number"))
+        ));
+    }
+    o.push(String::new());
+    for (name, value, usage) in tok(t, "motion") {
+        o.push(doc(&usage));
+        o.push(format!(
+            "pub const {}: f32 = {};",
+            ident(&name),
+            py::repr(motion_number(&s(&value)))
         ));
     }
     o.extend(
@@ -1128,6 +1142,16 @@ fn theme_qml(
             )
         })
         .collect();
+    let motion: Vec<String> = tok(t, "motion")
+        .into_iter()
+        .map(|(n, v, u)| {
+            format!(
+                "    readonly property real {}: {}  // {u}",
+                camel(&n),
+                py::g(motion_number(&s(&v)))
+            )
+        })
+        .collect();
     let family = |f: &str| FAMILY.iter().find(|(k, _)| *k == f).expect("a family").1;
     let styles: Vec<String> = text_styles(t)
         .iter()
@@ -1172,6 +1196,7 @@ fn theme_qml(
         ("durs", durs.join("\n")),
         ("eases", eases.join("\n")),
         ("opac", opac.join("\n")),
+        ("motion", motion.join("\n")),
         ("styles", styles.join(",\n")),
         ("palette", py::json(&Value::Array(palette), None)),
         ("default", gods.gods[0].id.clone()),

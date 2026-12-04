@@ -55,6 +55,8 @@ T.ItemDelegate {
         radius: Theme.radiusMd
         color: control.hovered && !(control.glide && control.selected) || control.selected && !control.glide ? Theme.surfaceRaised : "transparent"
         Behavior on color { ColorAnimation { duration: Theme.durFast } }
+        // A press nearby runs past it
+        Echo { radius: parent.radius }
 
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
