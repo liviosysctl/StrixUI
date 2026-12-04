@@ -33,7 +33,8 @@ Item {
     onCurrentChanged: {
         const forward = current > previous
         previous = current
-        if (!lit) return
+        // Asked here, not from `lit`: that binding may still hold the value from before
+        if (current < 0 || current >= count) return
         const l = slotX(current)
         leftEdge.to = l
         rightEdge.to = l + wide
