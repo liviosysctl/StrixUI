@@ -1,5 +1,6 @@
 // The workspaces in the top bar, on a plate of smoked glass as high as every control: small dots,
-// used ones lighter, the current one a short accent bar.
+// used ones lighter, the current one a short accent bar. With `current` outside the dots (a desktop
+// that is none of them) the bar fades and the dots stand in the middle.
 // The bar moves elastically: its leading edge runs ahead and the trailing edge catches up.
 // With Quickshell bind count, current and used to Hyprland.workspaces (Quickshell.Hyprland).
 import QtQuick
@@ -19,6 +20,8 @@ Item {
     readonly property int gap: dot
     readonly property int pad: Theme.space3
     property int previous: current
+    /// One of the dots is the current one
+    readonly property bool lit: current >= 0 && current < count
 
     function slotX(i) { return pad + i * (dot + gap) }
 
@@ -30,6 +33,7 @@ Item {
     onCurrentChanged: {
         const forward = current > previous
         previous = current
+        if (!lit) return
         const l = slotX(current)
         leftEdge.to = l
         rightEdge.to = l + wide
@@ -45,7 +49,7 @@ Item {
         model: root.count
         Rectangle {
             readonly property bool here: index === root.current
-            x: root.slotX(index) + (index > root.current ? root.wide - root.dot : 0)
+            x: root.slotX(index) + (!root.lit ? (root.wide - root.dot) / 2 : index > root.current ? root.wide - root.dot : 0)
             y: (root.height - height) / 2
             width: root.dot
             height: root.dot
@@ -65,7 +69,9 @@ Item {
         // the two edges, moved by leftEdge and rightEdge
         property real l: root.pad
         property real r: root.pad + root.wide
-        Component.onCompleted: { l = root.slotX(root.current); r = l + root.wide }
+        Component.onCompleted: { l = root.slotX(root.lit ? root.current : 0); r = l + root.wide }
+        opacity: root.lit ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Theme.durFast } }
         x: l
         y: (root.height - height) / 2
         width: Math.max(root.dot, r - l)
