@@ -885,7 +885,7 @@ fn write_theme_toml(src: &Src, out: &Path, tables: &[(String, Table)], gods: &Go
 pub fn svg_to_path(inner: &str) -> String {
     let shape = Regex::new(r"<(path|circle|line|polyline|polygon|rect|ellipse)\b([^>]*)/?>")
         .expect("regex");
-    let attr = Regex::new(r#"([a-z-]+)="([^"]*)""#).expect("regex");
+    let attr = Regex::new(r#"([a-z][a-z0-9-]*)="([^"]*)""#).expect("regex");
     let rel = Regex::new(r"(?s)^m\s*(-?(?:\d+\.?\d*|\.\d+))[\s,]*(-?(?:\d+\.?\d*|\.\d+))\s*(.*)$")
         .expect("regex");
     let nums = Regex::new(r"-?[\d.]+").expect("regex");
