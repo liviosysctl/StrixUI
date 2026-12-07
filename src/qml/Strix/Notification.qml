@@ -3,8 +3,7 @@
 // A click anywhere on it, except on one of its actions, sends it away (dismissed); under the pointer the
 // name of the app gives way to an x that says so.
 // It arrives on its own: it slides in from the edge and is cut in from there like an engraving
-// (Engrave). leave(done) folds it into a hair line of light that goes out, then calls done. Under
-// the pointer it rises a little toward it (Lift).
+// (Engrave). leave(done) folds it into a hair line of light that goes out, then calls done.
 import QtQuick
 
 Surface {
@@ -47,11 +46,10 @@ Surface {
     opacity: 1 - away
     transform: [
         Scale { origin.y: root.height / 2; yScale: 1 - 0.97 * root.rift },
-        Translate { x: root.away * Theme.space6 + lift.dx; y: lift.dy }
+        Translate { x: root.away * Theme.space6 }
     ]
     Component.onCompleted: if (auto) arrive()
 
-    Lift { id: lift; kind: "lift"; target: root; active: root.away === 0 && root.rift === 0 }
     NumberAnimation { id: coming; target: root; property: "away"; to: 0; duration: Theme.durSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut }
     SequentialAnimation {
         id: out

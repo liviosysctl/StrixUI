@@ -2,8 +2,8 @@
 // shadow. Panels, cards that float, dialogs, menus and the buttons of the top bar stand on it.
 // A plate that holds controls near its edge names that distance as `inset`: its corners then round
 // by radius-md plus the inset and run parallel to the corners of the controls inside.
-// A panel is a stage of its own (`stage`): what stands on it leans toward the pointer and answers
-// a press that runs across it. engrave(x, y) cuts it in from there as it opens (motion.md).
+// A panel is a stage of its own (`stage`): what stands on it answers the pointer and a press that
+// runs across it. engrave(x, y) cuts it in from there as it opens (motion.md).
 //   Surface { elevation: "pop"; ... }
 //   Surface { inset: Theme.space2; ListRow { x: Theme.space2; y: Theme.space2 } }
 //   Surface { stage: true; Connections { target: presence; function onOpenChanged() { panel.engrave(0, 0) } } }
@@ -22,7 +22,7 @@ Item {
     property color tint: Theme.surface
     property color borderColor: Theme.glassEdge
     default property alias content: inner.data
-    /// What stands on it follows the pointer and answers presses (Stage)
+    /// What stands on it answers the pointer and presses (Stage)
     property bool stage: false
     /// The stage it holds, for a wave from outside: panel.waves.waveFrom(button, "pulse")
     readonly property alias waves: inner

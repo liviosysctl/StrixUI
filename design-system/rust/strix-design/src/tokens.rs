@@ -96,17 +96,11 @@ pub const GLASS: f32 = 0.72;
 /// The hair line around smoked glass: the text colour at this opacity, so the edge reads on the dark and on the lit part of a plate.
 pub const GLASS_LINE: f32 = 0.14;
 
-/// How far the pointer reaches. Within it buttons lean and small things give way; a plate lifts within a quarter of it.
+/// How far the pointer reaches. A card under it catches its light within a quarter of it, and a press reaches rows, cards and chips within 1.6 times it. What the pointer is on answers where it stands and never moves.
 pub const REACH: f32 = 260.0;
-/// How far a card or a plate that can be pressed rises under the pointer; its shadow grows with it.
-pub const LIFT: f32 = 3.0;
-/// How far a button, a chip or a symbol of the dock leans towards the pointer.
-pub const LEAN: f32 = 2.0;
-/// How far a small thing right beside the pointer (a dot of the workspaces) moves out of its way.
-pub const GIVE: f32 = 4.0;
 /// The speed of every wave, in px per ms: a press runs out from where it happened, and every row, card and chip it reaches answers when it arrives.
 pub const WAVE: f32 = 1.8;
-/// The one spring (SpringAnimation.spring): everything that follows the pointer moves on it and settles with it.
+/// The one spring (SpringAnimation.spring): everything that answers the pointer settles on it.
 pub const SPRING: f32 = 3.6;
 /// The damping of the one spring: a small overshoot, then rest.
 pub const DAMPING: f32 = 0.3;

@@ -436,25 +436,11 @@
     });
   }
 
-  // Direct manipulation (motion.md): buttons lean toward the pointer within reach, a press lights the
-  // rows and cards it runs past, a panel is cut in like an engraving with K.engrave(el, x, y).
-  var REACH = 260, LEAN = 2, WAVE = 1.8;
-  function lean(root) {
+  // Direct manipulation (motion.md): what the pointer is on answers where it stands, a press lights
+  // the rows and cards it runs past, a panel is cut in like an engraving with K.engrave(el, x, y).
+  var REACH = 260, WAVE = 1.8;
+  function echoes(root) {
     var doc = root.nodeType === 9 ? root : root.ownerDocument;
-    var raf = 0, px = -1e4, py = -1e4;
-    function place() {
-      raf = 0;
-      each(root, '.k-btn, .k-iconbtn, .k-chip', function (b) {
-        var r = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-        var ex = Math.max(0, Math.abs(px - cx) - r.width / 2), ey = Math.max(0, Math.abs(py - cy) - r.height / 2);
-        var near = K.reduced() ? 0 : Math.max(0, 1 - Math.hypot(ex, ey) / REACH);
-        var d = Math.max(1, Math.hypot(px - cx, py - cy));
-        b.style.setProperty('--k-lean-x', ((px - cx) / d * LEAN * near).toFixed(2) + 'px');
-        b.style.setProperty('--k-lean-y', ((py - cy) / d * LEAN * near).toFixed(2) + 'px');
-      });
-    }
-    doc.addEventListener('pointermove', function (e) { px = e.clientX; py = e.clientY; if (!raf) raf = requestAnimationFrame(place); });
-    doc.addEventListener('pointerleave', function () { px = py = -1e4; if (!raf) raf = requestAnimationFrame(place); });
     doc.addEventListener('pointerdown', function (e) {
       if (K.reduced()) return;
       each(root, '.k-row, .k-hit, .k-card, .k-chip', function (el) {
@@ -490,7 +476,7 @@
     each(root, '.k-carousel', K.carousel);
     each(root, '.k-dock', K.dock);
     if (!root.__kFollow) { root.__kFollow = true; follow(root); }
-    if (!root.__kLean) { root.__kLean = true; lean(root); }
+    if (!root.__kEcho) { root.__kEcho = true; echoes(root); }
     if (!root.__kSwap) { root.__kSwap = true; swaps(root); }
   };
 

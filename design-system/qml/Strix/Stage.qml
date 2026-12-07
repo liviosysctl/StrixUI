@@ -1,5 +1,5 @@
 // Where the pointer is on one surface of the shell, and the waves that run across it. Everything on
-// it that follows the pointer (Lift) or answers a press (a row, a card, a chip) finds it by walking
+// it that answers the pointer (Lift) or a press (a row, a card, a chip) finds it by walking
 // up (Theme.stageOf). Put one at the root of every window, or let the panel be one:
 //   PanelWindow { Stage { anchors.fill: parent; Surface { ... } } }
 //   Surface { stage: true; ... }

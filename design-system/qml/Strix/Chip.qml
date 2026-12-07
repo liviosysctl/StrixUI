@@ -38,15 +38,12 @@ T.AbstractButton {
     // Pressing is quick, letting go a little slower
     scale: down ? 0.97 : 1
     Behavior on scale { NumberAnimation { duration: control.down ? Theme.durInstant : Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
-    // What it holds leans toward the pointer as it comes near; the plate stays where it is
-    Lift { id: lean; kind: "lean"; target: control; active: control.enabled }
 
     contentItem: Item {
         Row {
             id: row
             anchors.centerIn: parent
             spacing: Theme.space2
-            transform: Translate { x: lean.dx; y: lean.dy }
             Icon {
                 visible: control.iconName !== ""
                 name: control.iconName

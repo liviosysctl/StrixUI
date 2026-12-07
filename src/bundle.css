@@ -186,7 +186,7 @@ body { margin: 0; background: var(--background); color: var(--text); font-family
 /* Card */
 .k-card { padding: var(--space-3) var(--space-4); border: var(--line-hair) solid var(--border); border-radius: var(--radius-md); background: var(--surface); width: 240px; max-width: 100%; transition: border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
 .k-card[data-interactive] { cursor: pointer; }
-.k-card[data-interactive]:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+.k-card[data-interactive]:hover { border-color: var(--border-strong); }
 .k-card h3 { margin: 0 0 2px; font: 500 22px/25px var(--font-serif); }
 .k-card p { margin: 0; font: 400 12px/16px var(--font-sans); color: var(--text-muted); }
 
@@ -1122,11 +1122,10 @@ svg[data-icon] { transition: color var(--dur-fast) var(--ease-out); }
 /* The one title of a surface carries the colour of the god; headings inside it stay in the text colour */
 .k-dialog h3, .k-wordmark, .k-slant > .k-slant-name, .k-cheat-head .title, .k-settings-main header h2 { color: var(--accent-text); }
 
-/* Direct manipulation (motion.md). Buttons lean toward the pointer within reach: bundle.js sets
-   --k-lean-x and --k-lean-y. A press lights the rows and cards it runs past (.k-echo). A panel, a
-   plate or a message with .k-cut is cut in like an engraving from --k-ox, --k-oy: hatched lines at
-   45 degrees widen from thin while the front spreads from the point (K.engrave). */
-.k-btn, .k-iconbtn, .k-chip { translate: var(--k-lean-x, 0px) var(--k-lean-y, 0px); }
+/* Direct manipulation (motion.md). What the pointer is on answers where it stands, it never moves.
+   A press lights the rows and cards it runs past (.k-echo). A panel, a plate or a message with
+   .k-cut is cut in like an engraving from --k-ox, --k-oy: hatched lines at 45 degrees widen from
+   thin while the front spreads from the point (K.engrave). */
 @property --k-cut-r { syntax: '<percentage>'; inherits: false; initial-value: 150%; }
 @property --k-cut-w { syntax: '<length>'; inherits: false; initial-value: 6px; }
 .k-cut {

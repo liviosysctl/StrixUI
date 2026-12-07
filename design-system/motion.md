@@ -2,7 +2,7 @@
 
 Everything that can move, moves. Nothing invents its own timing: every transition uses a duration and a curve from the tokens, and every moving thing is listed in the catalogue below. If it is not in the catalogue, it does not move; if it is in the catalogue, it must not appear or change without its motion.
 
-The shell is moved by direct manipulation: it moves when you move. Everything that moves is made of the same few parts (below), so a button, a panel, a message and a page answer you in one language, the same as Desktop 0 in Aperture.
+The shell is moved by direct manipulation: it answers when you move, and what the pointer is on answers where it stands. Everything that moves is made of the same few parts (below), so a button, a panel, a message and a page answer you in one language, the same as Desktop 0 in Aperture.
 
 ## Tokens
 
@@ -28,12 +28,9 @@ The shell is moved by direct manipulation: it moves when you move. Everything th
 
 | Motion | Value | For |
 |---|---|---|
-| `reach` | 260px | How far the pointer reaches: within it buttons lean; a card rises within a quarter of it, a small thing gives way within a fifth |
-| `lift` | 3px | How far a card, a message or a workspace of the overview rises under the pointer |
-| `lean` | 2px | How far a button, a chip or a symbol of the dock leans towards the pointer |
-| `give` | 4px | How far a dot of the workspaces right beside the pointer moves out of its way |
+| `reach` | 260px | How far the pointer reaches: a card catches its light within a quarter of it, a press reaches rows, cards and chips within 1.6 times it |
 | `wave` | 1.8px/ms | The speed of every wave: what it reaches answers when it arrives |
-| `spring` | 3.6 | The one spring: everything that follows the pointer moves and settles on it |
+| `spring` | 3.6 | The one spring: everything that answers the pointer settles on it |
 | `damping` | 0.3 | Its damping: a small overshoot, then rest |
 | `hatch` | 6px | The pitch of the engraved lines something is cut in from |
 
@@ -43,7 +40,7 @@ Every window of the shell is a stage (`Stage`, or a `Surface` with `stage: true`
 
 | Part | What it does | Used by |
 |---|---|---|
-| Lift (`Lift`) | Follows the pointer on the one spring, within `reach`: a card rises by `lift` and a band of light follows the pointer across it, a button leans by `lean` towards it, a small thing gives way by `give`. | Button, IconButton, Chip, Card, Notification, the dots of the workspaces, the workspaces of the overview |
+| Lift (`Lift`) | Answers the pointer on the one spring, in place: a card under the pointer rises without leaving its place, and a band of light follows the pointer across it. Nothing the pointer is on moves; buttons, chips, messages and the workspaces answer with their colours. | Card |
 | Wave (`Stage.wave`) | Runs out from a press at `wave` px per ms. What it reaches answers when it arrives there, so a press is seen to travel. | Every press on a stage |
 | Echo (`Echo`) | The answer to a wave: a row or a card lights up for a moment as the wave passes, fainter the farther away. | ListRow, SearchHit, MenuItem, HotkeyRow, Card, Chip, the pages of Settings |
 | Engrave (`Engrave`, `Surface.engrave`) | Something is cut in like a copper engraving: hatched lines at 45 degrees, finest in their middles, are cut from where it was opened and widen until they close into the thing itself. `dur-resolve`, `ease-out`, after `dur-fast` for a window to be on the screen. | Quick panels, the calendar, Search, the cheat sheet, the clipboard, the switcher, the tray, the question for a password, the volume mark, the player of the dock, the foot of the theme picker, the lock screen, a page of Settings, a message |
@@ -69,7 +66,6 @@ What it costs: the cut of Engrave is a shader on the graphics card (`engrave.fra
 | Element | Trigger | Property | Duration | Curve | If interrupted |
 |---|---|---|---|---|---|
 | Button, IconButton | hover, focus | background, border, colour | `dur-fast` | `ease-out` | reverses |
-| Button, IconButton, Chip | the pointer is near | leans by `lean` towards it | the spring | the spring | follows |
 | Button, IconButton | press | scale to 0.96 (0.92 for icons), 1px down | `dur-instant` | `ease-out` | reverses |
 | Button | loading | a 28% piece runs along the bottom edge | `dur-loop`, repeating | `ease-in-out` | stops with the state |
 | TextField | focus | border colour, ring | `dur-fast` | `ease-out` | reverses |
@@ -88,21 +84,19 @@ What it costs: the cut of Engrave is a shader on the graphics card (`engrave.fra
 | List row | enter | 6px rise and fade, staggered | `dur-base` + `stagger` | `ease-out` | finishes |
 | List row, card, chip | a press nearby | lights up for a moment when the wave reaches it, fainter the farther | `dur-fast` up, `dur-slow` back | `ease-out`, `ease-in` | restarts |
 | List row | remove | fade and collapse | `dur-base` | `ease-in` | finishes |
-| Card | hover | border colour; it rises by `lift` toward the pointer and a band of light follows the pointer across it | `dur-fast`, rise the spring | `ease-out`, the spring | follows |
+| Card | hover | border colour; it stays where it is and a band of light follows the pointer across it | `dur-fast`, light the spring | `ease-out`, the spring | follows |
 | Tooltip | hover after `dur-slow`, focus | fade and 4px rise | `dur-fast` | `ease-out` | hides at once |
 | ContextMenu | open | pop from its top left corner | `dur-fast` | `ease-out` | closes |
 | Dialog | open | scrim fades; dialog rises 8px from 97% | `dur-base` | `ease-out` | closes |
 | Dialog | close | reverse | `dur-fast` | `ease-in` | finishes |
 | Notification | arrive | slides 32px in from the right, fades, and is cut in from its right edge | `dur-slow`, cut `dur-resolve` | `ease-out` | finishes |
 | Notification | dismiss, expire | folds into a hair line of light that goes out; the stack closes the gap | `dur-rift`, then `dur-fast` | `ease-in`; gap `ease-in-out` | finishes |
-| Notification | the pointer is on it | rises by `lift` | the spring | the spring | follows |
 | Notification, critical | shown | a line drains over its lifetime | 8s | linear | pauses on hover |
 | OSD | key press | line width; number | `dur-fast` | `ease-out` | retargets |
 | OSD | show, hide | fade and 8px rise; showing, it is cut in from its symbol | `dur-base`, cut `dur-resolve` | `ease-out`, `ease-in` | stays while keys repeat |
 | Top bar meter | new value | bar height; digits roll | `dur-slow` | `ease-out` | retargets |
 | Workspace dots | switch | active pill moves by changing widths | `dur-base` | `ease-in-out` | retargets |
 | Workspace dot | hover | stretches from 5px to 9px | `dur-base` | `ease-in-out` | reverses |
-| Workspace dot | the pointer is beside it | gives way by `give` | the spring | the spring | follows |
 | Quick panel of the bar | open | drops 8px and fades in, cut in from the button that opened it | `dur-base`, cut `dur-resolve` | `ease-out` | closes from position |
 | Quick panel of the bar | another button while one is open | the panel turns over to the other one | `dur-flip` | `ease-in`, then `ease-spring` | the newer panel wins |
 | Top bar track | new title | old fades out, new fades in | `dur-base` | `ease-out` | new title wins |
@@ -137,7 +131,7 @@ What it costs: the cut of Engrave is a shader on the graphics card (`engrave.fra
 | Symbol | name changes in place (play to pause, copy to check) | pops from 60% and fades in | `dur-base` | `ease-spring` | restarts |
 | Notification symbol | arrived | plays its symbol motion once, after the slide | see Symbols | see Symbols | finishes |
 | Recording dot | recording | breathes between 100% and 35% | `dur-loop` | `ease-in-out` | stops with recording |
-| Overview | open (Super O) | the workspaces come in a wave that runs out from the one shown, each rising 12px from 92%; under the pointer one rises by `lift` | `dur-slow` each | `ease-out` | finishes |
+| Overview | open (Super O) | the workspaces come in a wave that runs out from the one shown, each rising 12px from 92%; under the pointer one shows its border | `dur-slow` each | `ease-out` | finishes |
 | Settings | another page | the page comes in 12px from its side in the list and is cut in from there | `dur-base`, cut `dur-reveal` | `ease-out` | the newer page wins |
 | Clock of the desktop | the minute changes | rolls to the new time | `dur-slow` | `ease-out` | the newer time wins |
 | Window | open | pops from 86% and fades in | `dur-slow` | `ease-out` | closes |

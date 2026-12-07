@@ -203,12 +203,9 @@ QtObject {
     // ------------------------------------------------------------ motion
     // Direct manipulation (motion.md): how far the pointer reaches and what follows it, on the one
     // spring of the system, and the speed of every wave
-    readonly property real reach: 260  // How far the pointer reaches. Within it buttons lean and small things give way; a plate lifts within a quarter of it.
-    readonly property real lift: 3  // How far a card or a plate that can be pressed rises under the pointer; its shadow grows with it.
-    readonly property real lean: 2  // How far a button, a chip or a symbol of the dock leans towards the pointer.
-    readonly property real give: 4  // How far a small thing right beside the pointer (a dot of the workspaces) moves out of its way.
+    readonly property real reach: 260  // How far the pointer reaches. A card under it catches its light within a quarter of it, and a press reaches rows, cards and chips within 1.6 times it. What the pointer is on answers where it stands and never moves.
     readonly property real wave: 1.8  // The speed of every wave, in px per ms: a press runs out from where it happened, and every row, card and chip it reaches answers when it arrives.
-    readonly property real spring: 3.6  // The one spring (SpringAnimation.spring): everything that follows the pointer moves on it and settles with it.
+    readonly property real spring: 3.6  // The one spring (SpringAnimation.spring): everything that answers the pointer settles on it.
     readonly property real damping: 0.3  // The damping of the one spring: a small overshoot, then rest.
     readonly property real hatch: 6  // The pitch of the engraved lines something is cut in from.
 

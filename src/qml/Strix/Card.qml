@@ -1,6 +1,6 @@
 // A framed block with a serif title and one line of text. interactive: it lights up under the pointer
-// and rises toward it, a band of light following the pointer across it. It is a well on the plate
-// it stands on, not a plate of its own.
+// where it stands, a band of light following the pointer across it. It is a well on the plate it
+// stands on, not a plate of its own.
 import QtQuick
 
 Rectangle {
@@ -22,8 +22,7 @@ Rectangle {
     Behavior on color { ColorAnimation { duration: Theme.durFast } }
 
     HoverHandler { id: hover; enabled: root.interactive; cursorShape: Qt.PointingHandCursor }
-    transform: Translate { x: lift.dx; y: lift.dy }
-    Lift { id: lift; kind: "lift"; target: root; active: root.interactive }
+    Lift { id: lift; target: root; active: root.interactive }
     Echo { radius: root.radius }
     // The light of the pointer on the risen card
     Item {
