@@ -31,23 +31,37 @@ T.Button {
     Behavior on scale { NumberAnimation { duration: control.down ? Theme.durInstant : Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
     transform: Translate { y: control.down ? 1 : 0 }
 
-    contentItem: Row {
-        spacing: Theme.space2
-        Icon {
-            visible: control.iconName !== ""
-            name: control.iconName
-            color: control.ink
-            hovered: control.hovered
-            tinted: !control.primary
-            anchors.verticalCenter: parent.verticalCenter
-        }
-        Label {
-            text: control.text
-            color: control.ink
-            textStyle: "label"
-            elide: Text.ElideRight
-            anchors.verticalCenter: parent.verticalCenter
-            Behavior on color { ColorAnimation { duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
+    // The icon and the label sit in the middle of a button that is wider than they are
+    contentItem: Item {
+        id: box
+        readonly property real beside: icon.visible ? icon.width + (label.visible ? content.spacing : 0) : 0
+        implicitWidth: beside + (label.visible ? label.implicitWidth : 0)
+        implicitHeight: content.implicitHeight
+
+        Row {
+            id: content
+            anchors.centerIn: parent
+            spacing: Theme.space2
+            Icon {
+                id: icon
+                visible: control.iconName !== ""
+                name: control.iconName
+                color: control.ink
+                hovered: control.hovered
+                tinted: !control.primary
+                anchors.verticalCenter: parent.verticalCenter
+            }
+            Label {
+                id: label
+                visible: control.text !== ""
+                width: Math.min(implicitWidth, box.width - box.beside)
+                text: control.text
+                color: control.ink
+                textStyle: "label"
+                elide: Text.ElideRight
+                anchors.verticalCenter: parent.verticalCenter
+                Behavior on color { ColorAnimation { duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
+            }
         }
     }
 
