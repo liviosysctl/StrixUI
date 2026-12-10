@@ -1,0 +1,31 @@
+<!-- @dsCard group="Data" height=300 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Table — preview</title></head>
+<body>
+<div class="k-stage" style="align-items:flex-start">
+  <div class="k-table-wrap k-surface" style="width:680px;padding:var(--space-1) var(--space-2)">
+    <table class="k-table" aria-label="Instances">
+      <thead><tr>
+        <th aria-sort="ascending"><button>Instance<i class="k-icon" data-icon="chevron-up"></i></button></th>
+        <th class="k-fill"><button>Role<i class="k-icon" data-icon="chevron-up"></i></button></th>
+        <th>State</th>
+        <th class="k-num"><button>Memory<i class="k-icon" data-icon="chevron-up"></i></button></th>
+        <th class="k-num">Uptime</th>
+      </tr></thead>
+      <tbody>
+        <tr tabindex="0"><td class="k-mono">app-01</td><td class="k-fill">Back end of the Strix app</td><td class="k-quiet">Running</td><td class="k-num" data-sort="0.2">0.2 GiB</td><td class="k-num">12 d</td></tr>
+        <tr tabindex="0"><td class="k-mono">db-01</td><td class="k-fill">PostgreSQL</td><td class="k-quiet">Running</td><td class="k-num" data-sort="0.3">0.3 GiB</td><td class="k-num">12 d</td></tr>
+        <tr tabindex="0" aria-selected="true"><td class="k-mono">git-01</td><td class="k-fill">Forgejo with a push mirror to GitHub and a runner on the second host</td><td class="k-quiet">Running</td><td class="k-num" data-sort="0.4">0.4 GiB</td><td class="k-num">12 d</td></tr>
+        <tr tabindex="0"><td class="k-mono">mon-01</td><td class="k-fill">Beszel</td><td class="k-quiet">Running</td><td class="k-num" data-sort="0.1">0.1 GiB</td><td class="k-num">12 d</td></tr>
+        <tr tabindex="0"><td class="k-mono">game-02</td><td class="k-fill">valheim-world</td><td class="k-quiet">Stopped</td><td class="k-num" data-sort="0">0 GiB</td><td class="k-num">–</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<script>
+Kit.hydrate(document);
+
+</script>
+</body>
+</html>

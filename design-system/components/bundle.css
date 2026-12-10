@@ -1138,3 +1138,188 @@ svg[data-icon] { transition: color var(--dur-fast) var(--ease-out); }
 @keyframes k-cut { from { --k-cut-r: 0%; --k-cut-w: 0.6px; filter: brightness(1.2); } to { --k-cut-r: 150%; --k-cut-w: var(--hatch); filter: none; } }
 .k-echo { animation: k-echo var(--dur-slow) var(--ease-in) var(--k-echo-delay, 0ms) both; }
 @keyframes k-echo { 0% { background-image: none; } 30% { background-image: linear-gradient(rgb(from var(--text) r g b / 0.06), rgb(from var(--text) r g b / 0.06)); } 100% { background-image: none; } }
+
+/* ------------------------------------------------------------------ patterns
+   One component for each job of an app: records, facts, days, history, logs, numbers,
+   categories, links, people, decisions and the states of a view. A component is never
+   borrowed for a job it was not made for; when none fits, a new one comes into the system. */
+
+/* Table: records with columns. Hair lines between rows, never stripes; numbers right-aligned in mono */
+.k-table-wrap { max-width: 100%; overflow-x: auto; }
+.k-table { width: 100%; border-collapse: collapse; font: 400 13px/18px var(--font-sans); color: var(--text); }
+.k-table th { height: var(--control); padding: 0 var(--space-3); text-align: left; font: 500 12px/16px var(--font-sans); color: var(--text-muted); border-bottom: var(--line-hair) solid var(--border-strong); white-space: nowrap; position: sticky; top: 0; z-index: 1; background: var(--table-ground, var(--surface)); }
+.k-table td { height: var(--control); padding: 0 var(--space-3); border-bottom: var(--line-hair) solid var(--border); white-space: nowrap; }
+.k-table tr:last-child td { border-bottom: 0; }
+.k-table .k-fill { width: 100%; max-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.k-table .k-num { text-align: right; font: 400 12px/18px var(--font-mono); color: var(--text-muted); }
+.k-table .k-mono { font: 400 12px/18px var(--font-mono); }
+.k-table .k-quiet { color: var(--text-muted); }
+.k-table tbody tr { transition: background-color var(--dur-fast) var(--ease-out); }
+.k-table tbody tr:hover, .k-table tbody tr[aria-selected="true"] { background: var(--surface-raised); }
+.k-table tbody tr[aria-selected="true"] { box-shadow: inset var(--line-bold) 0 0 var(--accent); }
+.k-table tbody tr[tabindex] { cursor: pointer; }
+.k-table tbody tr:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus); }
+.k-table th button { all: unset; display: inline-flex; align-items: center; gap: var(--space-1); cursor: pointer; border-radius: var(--radius-sm); }
+.k-table th button:hover, .k-table th[aria-sort] { color: var(--text); }
+.k-table th button:focus-visible { box-shadow: var(--focus-ring); }
+.k-table th .k-icon { width: 12px; height: 12px; opacity: 0; transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-base) var(--ease-out); }
+.k-table th button:hover .k-icon { opacity: 0.5; }
+.k-table th[aria-sort] .k-icon { opacity: 1; }
+.k-table th[aria-sort="descending"] .k-icon { transform: rotate(180deg); }
+.k-table th.k-num { text-align: right; font-family: var(--font-sans); }
+
+/* Properties: the facts of one thing in a column that lines up. No frame; the column pairs label and value */
+.k-props { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--space-5); row-gap: 6px; margin: 0; font: 400 13px/18px var(--font-sans); }
+.k-props dt { color: var(--text-muted); }
+.k-props dd { margin: 0; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
+.k-props .k-mono { font: 400 12px/18px var(--font-mono); }
+.k-props h4 { grid-column: 1 / -1; margin: var(--space-3) 0 0; padding-bottom: var(--space-1); border-bottom: var(--line-hair) solid var(--border); font: 600 12px/16px var(--font-sans); color: var(--text-muted); }
+.k-props h4:first-child { margin-top: 0; }
+
+/* Agenda: what comes, day by day. The day in the serif, times in mono, now as one line in the accent */
+.k-agenda { display: flex; flex-direction: column; gap: var(--space-4); }
+.k-agenda h4 { display: flex; align-items: baseline; gap: var(--space-2); margin: 0 0 var(--space-1); padding: 0 var(--space-2); font: italic 500 22px/26px var(--font-serif); color: var(--text); }
+.k-agenda h4 small { font: 400 12px/16px var(--font-sans); font-style: normal; color: var(--text-faint); }
+.k-event { display: grid; grid-template-columns: 44px var(--line-bold) minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-2); min-height: var(--control); padding: 0 var(--space-2); border-radius: var(--radius-md); color: var(--text); text-decoration: none; transition: background-color var(--dur-fast) var(--ease-out); }
+a.k-event:hover, button.k-event:hover { background: var(--surface-raised); }
+button.k-event { all: unset; display: grid; grid-template-columns: 44px var(--line-bold) minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-2); min-height: var(--control); padding: 0 var(--space-2); border-radius: var(--radius-md); color: var(--text); cursor: pointer; transition: background-color var(--dur-fast) var(--ease-out); }
+.k-event:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.k-event > time { font: 400 12px/18px var(--font-mono); color: var(--text-muted); }
+.k-event > i { width: var(--line-bold); height: var(--icon); border-radius: var(--radius-pill); background: var(--cal, var(--text-muted)); }
+.k-event > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k-event > small { display: inline-flex; align-items: center; gap: var(--space-1); font: 400 12px/16px var(--font-sans); color: var(--text-faint); }
+.k-event > small .k-icon { width: 12px; height: 12px; }
+.k-event[data-past] > span, .k-event[data-past] > time { color: var(--text-faint); }
+.k-event[data-allday] > time { font: 400 12px/16px var(--font-sans); }
+.k-now { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; column-gap: var(--space-2); padding: 0 var(--space-2); height: var(--space-3); }
+.k-now > time { font: 500 11px/14px var(--font-mono); color: var(--accent-text); }
+.k-now > i { height: var(--line-hair); background: var(--accent); position: relative; }
+.k-now > i::before { content: ""; position: absolute; left: -3px; top: -2px; width: 5px; height: 5px; border-radius: var(--radius-pill); background: var(--accent); }
+
+/* Timeline: what happened to one thing, oldest first. A hair line joins the entries */
+.k-timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); position: relative; }
+.k-timeline::before { content: ""; position: absolute; left: 11px; top: 12px; bottom: 12px; width: var(--line-hair); background: var(--border); }
+.k-tl { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: var(--space-3); }
+.k-tl > i { width: 24px; height: 24px; display: grid; place-items: center; border-radius: var(--radius-pill); background: var(--timeline-ground, var(--surface)); color: var(--text-muted); }
+.k-tl > i .k-icon { width: 14px; height: 14px; }
+.k-tl > i > .k-avatar { width: 22px; height: 22px; }
+.k-tl > div { min-width: 0; }
+.k-tl header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--space-2); min-height: 24px; padding-top: 3px; font: 400 13px/18px var(--font-sans); color: var(--text-muted); }
+.k-tl header b { font-weight: 600; color: var(--text); }
+.k-tl header time { margin-left: auto; font: 400 12px/16px var(--font-mono); color: var(--text-faint); }
+.k-tl[data-kind="event"] header { font-size: 12px; line-height: 16px; }
+.k-tl blockquote { margin: var(--space-1) 0 0; padding: var(--space-2) var(--space-3); border: var(--line-hair) solid var(--border); border-radius: var(--radius-md); font: 400 13px/19px var(--font-sans); color: var(--text); }
+.k-tl blockquote p { margin: 0 0 var(--space-2); }
+.k-tl blockquote p:last-child { margin: 0; }
+.k-tl blockquote code { font: 400 12px/18px var(--font-mono); color: var(--text-muted); }
+.k-tl[data-kind="state"] > i { color: var(--text); box-shadow: inset 0 0 0 var(--line-hair) var(--border-strong); }
+
+/* Log stream: lines as they come, in mono. The level is a word; only warnings and errors carry a colour */
+.k-log { display: flex; flex-direction: column; position: relative; background: var(--term-background); border: var(--line-hair) solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
+.k-log > header { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control); padding: 0 var(--space-1) 0 var(--space-3); border-bottom: var(--line-hair) solid var(--border); font: 400 12px/16px var(--font-sans); color: var(--text-muted); }
+.k-log > header .k-input { height: 24px; margin-left: auto; width: 200px; }
+.k-log-lines { max-height: var(--log-height, 280px); overflow-y: auto; padding: var(--space-1) 0; font: 400 12px/18px var(--font-mono); color: var(--term-foreground); }
+.k-line { display: grid; grid-template-columns: 8ch 11ch 7ch minmax(0, 1fr); column-gap: var(--space-3); padding: 1px var(--space-3); }
+.k-line:hover { background: var(--surface); }
+.k-line[aria-selected="true"] { background: var(--surface-raised); box-shadow: inset var(--line-bold) 0 0 var(--accent); }
+.k-line > time { color: var(--text-faint); }
+.k-line > b { font-weight: 400; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k-line > em { font-style: normal; color: var(--text-faint); }
+.k-line[data-level="warning"] > em { color: var(--warning); }
+.k-line[data-level="error"] > em { color: var(--error); }
+.k-line > span { white-space: pre-wrap; overflow-wrap: anywhere; }
+.k-line mark { background: var(--term-selection); color: var(--text); }
+.k-line[hidden] { display: none; }
+.k-log > .k-btn { position: absolute; right: var(--space-3); bottom: var(--space-2); height: 24px; background: var(--surface); box-shadow: var(--shadow-pop); opacity: 0; transform: translateY(4px); pointer-events: none; transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-base) var(--ease-out); }
+.k-log[data-behind] > .k-btn { opacity: 1; transform: none; pointer-events: auto; }
+
+/* Metric: one number that matters, with its line over the last hour */
+.k-metric { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: var(--space-4); row-gap: 2px; min-width: 200px; }
+.k-metric > span { grid-column: 1 / -1; font: 400 12px/16px var(--font-sans); color: var(--text-muted); }
+.k-metric > b { font: 500 22px/26px var(--font-mono); color: var(--text); white-space: nowrap; }
+.k-metric > b small { margin-left: 3px; font: 400 12px/16px var(--font-mono); color: var(--text-muted); }
+.k-metric > svg { width: 104px; height: 26px; overflow: visible; }
+.k-metric polyline { fill: none; stroke: var(--text-muted); stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.k-metric line { stroke: var(--border-strong); stroke-width: 1; stroke-dasharray: 2 3; vector-effect: non-scaling-stroke; }
+.k-metric circle { fill: var(--text); }
+.k-metric > em { grid-column: 1 / -1; font: 400 12px/16px var(--font-sans); font-style: normal; color: var(--text-faint); }
+.k-metric[data-state="warning"] polyline, .k-metric[data-state="warning"] circle { stroke: var(--warning); }
+.k-metric[data-state="warning"] circle { fill: var(--warning); }
+.k-metric[data-state="warning"] > em { color: var(--warning); }
+
+/* Tag: a category someone gave a thing. A well with a #, so it never reads as a state (Badge) */
+.k-tag { display: inline-flex; align-items: center; gap: 2px; height: var(--mark); padding: 0 6px; border: 0; border-radius: var(--radius-sm); background: var(--surface-sunken); box-shadow: inset 0 0 0 var(--line-hair) var(--border); color: var(--text-muted); font: 400 11px/14px var(--font-sans); white-space: nowrap; }
+.k-tag::before { content: "#"; font-family: var(--font-mono); color: var(--text-faint); }
+button.k-tag { cursor: pointer; transition: color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
+button.k-tag:hover { color: var(--text); box-shadow: inset 0 0 0 var(--line-hair) var(--border-strong); }
+button.k-tag:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+/* Reference: a link to another thing, perhaps in another service. In text a word in accent-text with the symbol of its kind */
+.k-ref { display: inline-flex; align-items: baseline; gap: var(--space-1); color: var(--accent-text); text-decoration: none; border-radius: var(--radius-sm); cursor: pointer; transition: color var(--dur-fast) var(--ease-out); }
+.k-ref .k-icon { width: 12px; height: 12px; align-self: center; }
+.k-ref:hover { color: var(--text); }
+.k-ref:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+/* Under a thing, as rows: kind, name, where it lives, and the way out */
+.k-refs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.k-refs a { display: grid; grid-template-columns: var(--icon) minmax(0, 1fr) auto var(--icon); align-items: center; column-gap: var(--space-2); min-height: var(--control); padding: 0 var(--space-2); border-radius: var(--radius-md); color: var(--text); text-decoration: none; transition: background-color var(--dur-fast) var(--ease-out); }
+.k-refs a:hover { background: var(--surface-raised); }
+.k-refs a:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.k-refs a > .k-icon:first-child { color: var(--text-muted); }
+.k-refs a > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k-refs a > small { font: 400 12px/16px var(--font-sans); color: var(--text-faint); white-space: nowrap; }
+.k-refs a > .k-icon:last-child { color: var(--text-faint); opacity: 0; transform: translate(-3px, 3px); transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-base) var(--ease-spring); }
+.k-refs a:hover > .k-icon:last-child, .k-refs a:focus-visible > .k-icon:last-child { opacity: 1; transform: none; color: var(--text); }
+.k-refs a[data-stale] > small { color: var(--warning); }
+
+/* Person: who did it. A ring with the initial; a program is a square, so a person and a bot never look alike */
+.k-person { display: inline-flex; align-items: center; gap: var(--space-2); font: 400 13px/18px var(--font-sans); color: var(--text); }
+.k-avatar { width: 22px; height: 22px; flex: none; display: inline-grid; place-items: center; box-sizing: border-box; border-radius: var(--radius-pill); background: var(--surface-sunken); box-shadow: inset 0 0 0 var(--line-hair) var(--border-strong); color: var(--text-muted); font: 600 11px/1 var(--font-sans); text-transform: uppercase; }
+.k-avatar[data-bot] { border-radius: var(--radius-sm); }
+.k-avatar .k-icon { width: 12px; height: 12px; }
+.k-person small { font: 400 12px/16px var(--font-sans); color: var(--text-faint); }
+.k-people { display: inline-flex; align-items: center; }
+.k-people .k-avatar + .k-avatar { margin-left: -6px; box-shadow: inset 0 0 0 var(--line-hair) var(--border-strong), 0 0 0 2px var(--people-ground, var(--surface)); }
+.k-people small { margin-left: var(--space-2); font: 400 12px/16px var(--font-sans); color: var(--text-muted); }
+
+/* Approval: something waits for a yes. What, who asks, what follows; the button repeats the verb */
+.k-approval { display: flex; flex-direction: column; gap: var(--space-2); max-width: 520px; padding: var(--space-3) var(--space-4); position: relative; overflow: hidden; border: var(--line-hair) solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface); transition: border-color var(--dur-base) var(--ease-out); }
+.k-approval > header { display: flex; align-items: center; gap: var(--space-2); font: 400 12px/16px var(--font-sans); color: var(--text-muted); }
+.k-approval > header time { margin-left: auto; font: 400 12px/16px var(--font-mono); color: var(--text-muted); }
+.k-approval h3 { margin: 0; font: 600 14px/20px var(--font-sans); color: var(--text); }
+.k-approval p { margin: 0; font: 400 13px/18px var(--font-sans); color: var(--text-muted); }
+.k-approval > footer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); margin-top: var(--space-1); }
+.k-approval > footer output { display: none; align-items: center; gap: var(--space-1); font: 400 12px/16px var(--font-sans); color: var(--text-muted); }
+.k-approval::after { content: ""; position: absolute; left: 0; bottom: 0; height: var(--line-bold); width: var(--left, 100%); background: var(--accent); transition: width var(--dur-slow) linear; }
+.k-approval:not([data-state="pending"]) { border-color: var(--border); }
+.k-approval:not([data-state="pending"])::after { opacity: 0; }
+.k-approval:not([data-state="pending"]) > footer .k-btn { display: none; }
+.k-approval:not([data-state="pending"]) > footer output { display: inline-flex; }
+.k-approval[data-state="expired"] h3, .k-approval[data-state="denied"] h3 { color: var(--text-muted); }
+
+/* Empty state: a view with nothing in it yet. One calm sentence in the serif, what to do, at most one action */
+.k-emptystate { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); max-width: 420px; margin: 0 auto; padding: var(--space-6) var(--space-5); text-align: center; }
+.k-emptystate .k-rule { width: 96px; margin-bottom: var(--space-2); }
+.k-emptystate h3 { margin: 0; font: italic 500 22px/26px var(--font-serif); color: var(--text); }
+.k-emptystate p { margin: 0; font: 400 13px/18px var(--font-sans); color: var(--text-muted); }
+.k-emptystate .k-btn { margin-top: var(--space-2); }
+
+/* Notice: the state of a view in one line, not a box. Symbol and word first, then what it means and what to do */
+.k-notice { display: flex; flex-wrap: wrap; align-self: stretch; align-items: center; gap: var(--space-1) var(--space-2); min-height: var(--control); font: 400 13px/18px var(--font-sans); color: var(--text-muted); --notice: var(--info); }
+.k-notice > .k-icon { color: var(--notice); }
+.k-notice > b { font-weight: 600; color: var(--notice); }
+.k-notice > .k-btn { margin-left: auto; }
+.k-notice[data-kind="offline"] { --notice: var(--warning); }
+.k-notice[data-kind="error"] { --notice: var(--error); }
+.k-notice[data-kind="done"] { --notice: var(--success); }
+
+/* Source: where the data of a view comes from and how fresh it is */
+.k-source { display: inline-flex; align-items: center; gap: 6px; font: 400 12px/16px var(--font-sans); color: var(--text-muted); white-space: nowrap; }
+.k-source b { font-weight: 600; color: var(--text); }
+.k-source time { font: 400 12px/16px var(--font-mono); color: var(--text-faint); }
+.k-source > i { width: 5px; height: 5px; border-radius: var(--radius-pill); background: var(--text-muted); animation: k-pulse var(--dur-loop) var(--ease-in-out) infinite alternate; }
+.k-source[data-state="stale"] > i { background: transparent; box-shadow: inset 0 0 0 var(--line-hair) var(--text-faint); animation: none; }
+.k-source[data-state="offline"] > i { background: var(--warning); animation: none; }
+.k-source[data-state="offline"] { color: var(--warning); }
+.k-metric polyline { stroke-dasharray: 1; animation: k-draw var(--dur-reveal) var(--ease-out) both; }
+@keyframes k-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.k-metric circle { animation: k-enter var(--dur-base) var(--ease-out) var(--dur-slow) both; }

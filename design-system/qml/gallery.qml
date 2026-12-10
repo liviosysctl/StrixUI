@@ -9,7 +9,7 @@ Rectangle {
     id: board
 
     width: 1280
-    height: 1220
+    height: patterns.y + patterns.height + 40
     color: Theme.background
 
     Component.onCompleted: {
@@ -207,6 +207,141 @@ Rectangle {
                 SlantCard { source: Theme.wallpaper("mars"); name: "Mars" }
             }
             HotkeyRow { width: 480; action: "Theme picker"; target: "Themes and wallpapers"; keys: "Super G"; tail: "reset" }
+        }
+    }
+
+    // ------------------------------------------------------------ patterns: one component for each job of an app
+    Rectangle { x: 32; y: 1300; width: 1216; height: Theme.lineHair; color: Theme.border }
+    Column {
+        id: patterns
+        x: 32
+        y: 1324
+        spacing: 32
+
+        Row {
+            spacing: 40
+
+            Column {
+                spacing: 14
+                width: 520
+
+                Caption { text: "Table" }
+                Table {
+                    width: 520
+                    height: 6 * Theme.control
+                    columns: [{ title: "Instance", role: "id", mono: true, width: 130 }, { title: "Role", role: "role", fill: true },
+                              { title: "Host", role: "host", width: 110 }, { title: "Memory", role: "mem", numeric: true, sort: "gib", width: 90 }]
+                    model: [{ id: "git-01", role: "Forgejo", host: "hv-01", mem: "1.4 GiB", gib: 1.4 },
+                            { id: "bot-01", role: "GLaDOS", host: "hv-01", mem: "0.6 GiB", gib: 0.6 },
+                            { id: "mon-01", role: "Beszel, Gatus", host: "hv-02", mem: "0.3 GiB", gib: 0.3 },
+                            { id: "ai-01", role: "Local models", host: "hv-03", mem: "13.1 GiB", gib: 13.1 },
+                            { id: "game-01", role: "Minecraft", host: "hv-02", mem: "6.0 GiB", gib: 6 }]
+                    sortRole: "gib"
+                    descending: true
+                    currentIndex: 1
+                }
+                Caption { text: "Properties" }
+                Properties {
+                    width: 520
+                    model: [{ heading: "Instance" }, { label: "Role", value: "Forgejo, mirrors of GitHub" }, { label: "Address", value: "192.0.2.20", mono: true },
+                            { label: "Image", value: "strix-server 0.4", mono: true }, { heading: "Backup" }, { label: "Last", value: "Today 04:12, 3 of 9 volumes" }]
+                }
+                Caption { text: "Notice and source" }
+                Notice { width: 520; kind: "offline"; text: "Forgejo cannot be reached. Showing the state from 11:32."; action: "Retry" }
+                Notice { width: 520; kind: "done"; text: "The mirror of strix-plan is up to date." }
+                Row {
+                    spacing: 24
+                    Source { service: "Beszel" }
+                    Source { service: "Forgejo"; status: "stale"; time: "11:32" }
+                    Source { service: "Incus"; status: "offline"; time: "11:32" }
+                }
+                Caption { text: "Empty state" }
+                EmptyState { width: 520; title: "Nothing is broken."; text: "New tickets from Gatus and from you land here."; action: "New ticket" }
+            }
+
+            Column {
+                spacing: 14
+                width: 300
+
+                Caption { text: "Agenda" }
+                Agenda {
+                    width: 300
+                    now: "10:40"
+                    days: [{ title: "Today", note: "Thursday 10 December", events: [
+                               { time: "08:00", title: "Pitch rehearsal", note: "School", color: Theme.chart2, past: true, readOnly: true },
+                               { time: "13:30", title: "Backup check", note: "Homelab", color: Theme.chart3 },
+                               { time: "19:00", title: "Game night", note: "Friends", color: Theme.chart4 }] },
+                           { title: "Friday", note: "11 December", events: [
+                               { allDay: true, title: "Holiday plans", note: "Family", color: Theme.chart5 }] }]
+                }
+                Caption { text: "Metric" }
+                Metric { width: 300; label: "CPU, hv-01"; value: "8"; unit: "%"; values: [12, 9, 14, 8, 11, 7, 9, 8]; note: "Quiet for the last hour" }
+                Metric {
+                    width: 300; label: "Memory, ai-01"; value: "13.1"; unit: "GiB"
+                    values: [9.8, 10.2, 10.1, 11.0, 11.6, 12.4, 12.9, 13.1]; limit: 12
+                    warning: true; note: "Over 12 GiB for 9 minutes"
+                }
+                Caption { text: "Tags, references, people" }
+                Row { spacing: 6; Tag { text: "incident" } Tag { text: "backup"; interactive: true } }
+                Row {
+                    spacing: 4
+                    Label { text: "Fixed in"; color: Theme.textMuted }
+                    Reference { iconName: "ticket"; text: "#142" }
+                }
+                References {
+                    width: 300
+                    model: [{ iconName: "server", text: "git-01", note: "Incus" }, { iconName: "file-text", text: "Backups", note: "Docs" },
+                            { iconName: "ticket", text: "#12", note: "Forgejo", stale: true }]
+                }
+                Person { name: "Livio"; note: "owner" }
+                Person { name: "GLaDOS"; bot: true; note: "agent" }
+                People { model: [{ name: "Livio" }, { name: "Alex" }, { name: "Sam" }]; note: "3 playing" }
+            }
+
+            Column {
+                spacing: 14
+                width: 316
+
+                Caption { text: "Timeline" }
+                Timeline {
+                    width: 316
+                    model: [{ kind: "state", iconName: "circle-alert", who: "n8n", text: "opened this from the alert backup-failed", time: "04:12" },
+                            { kind: "event", iconName: "tag", who: "n8n", text: "added incident and backup", time: "04:12" },
+                            { kind: "comment", who: "GLaDOS", bot: true, text: "found the same fingerprint in #12", time: "04:13", body: "The upload stopped after 3 of 9 volumes. Last time it went through in parts." },
+                            { kind: "comment", who: "livio", time: "07:02", body: "Run it in parts again." },
+                            { kind: "state", iconName: "circle-check", who: "livio", text: "solved this", time: "Fri 08:14" }]
+                }
+                Caption { text: "Approval" }
+                Approval {
+                    width: 316
+                    asker: "GLaDOS"; bot: true; seconds: 300; verb: "Deploy"
+                    title: "Deploy Forgejo 13.0.2 to git-01"; text: "The instance restarts; pushes wait for about 20 seconds."
+                }
+                Approval {
+                    width: 316
+                    asker: "n8n"; bot: true; decision: "approved"
+                    title: "Delete 14 old snapshots on hv-02"; text: "Frees 38 GiB."
+                    outcomes: ({ approved: "Deleted at 09:12 by livio." })
+                }
+            }
+        }
+
+        Column {
+            spacing: 14
+            Caption { text: "Log stream" }
+            LogStream {
+                width: 1216
+                height: 200
+                title: "git-01, journal"
+                lines: ListModel {
+                    ListElement { time: "11:41:52"; host: "forgejo"; level: "info"; text: "Mirror of strix-plan updated, 3 commits" }
+                    ListElement { time: "11:41:58"; host: "caddy"; level: "info"; text: "GET /liviosysctl/StrixUI 200 in 41 ms" }
+                    ListElement { time: "11:42:03"; host: "forgejo"; level: "warning"; text: "Mirror of StrixOS took 14 s, limit is 10 s" }
+                    ListElement { time: "11:42:07"; host: "systemd"; level: "info"; text: "Started backup of /var/lib/forgejo" }
+                    ListElement { time: "11:42:31"; host: "restic"; level: "error"; text: "Upload to Proton Drive failed: 429 too many requests" }
+                    ListElement { time: "11:42:32"; host: "restic"; level: "info"; text: "Next try in 10 minutes" }
+                }
+            }
         }
     }
 }

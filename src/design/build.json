@@ -101,7 +101,23 @@
   "command",
   "volume-x",
   "battery-medium",
-  "battery-charging"
+  "battery-charging",
+  "chevron-up",
+  "chevron-down",
+  "ticket",
+  "file-text",
+  "server",
+  "gamepad-2",
+  "scroll-text",
+  "arrow-up-right",
+  "arrow-down",
+  "wifi-off",
+  "message-square",
+  "git-commit-horizontal",
+  "tag",
+  "circle-check",
+  "circle-x",
+  "bot"
  ],
  "stars": [
   [

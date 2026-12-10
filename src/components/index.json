@@ -96,6 +96,30 @@
   "height": 260
  },
  {
+  "name": "Approval",
+  "kind": "component",
+  "group": "Feedback",
+  "height": 230
+ },
+ {
+  "name": "EmptyState",
+  "kind": "component",
+  "group": "Feedback",
+  "height": 240
+ },
+ {
+  "name": "Notice",
+  "kind": "component",
+  "group": "Feedback",
+  "height": 210
+ },
+ {
+  "name": "Source",
+  "kind": "component",
+  "group": "Feedback",
+  "height": 130
+ },
+ {
   "name": "List",
   "kind": "component",
   "group": "Data",
@@ -130,6 +154,60 @@
   "kind": "component",
   "group": "Data",
   "height": 170
+ },
+ {
+  "name": "Table",
+  "kind": "component",
+  "group": "Data",
+  "height": 300
+ },
+ {
+  "name": "Properties",
+  "kind": "component",
+  "group": "Data",
+  "height": 300
+ },
+ {
+  "name": "Agenda",
+  "kind": "component",
+  "group": "Data",
+  "height": 380
+ },
+ {
+  "name": "Timeline",
+  "kind": "component",
+  "group": "Data",
+  "height": 380
+ },
+ {
+  "name": "LogStream",
+  "kind": "component",
+  "group": "Data",
+  "height": 220
+ },
+ {
+  "name": "Metric",
+  "kind": "component",
+  "group": "Data",
+  "height": 150
+ },
+ {
+  "name": "Tag",
+  "kind": "component",
+  "group": "Data",
+  "height": 80
+ },
+ {
+  "name": "Reference",
+  "kind": "component",
+  "group": "Data",
+  "height": 210
+ },
+ {
+  "name": "Person",
+  "kind": "component",
+  "group": "Data",
+  "height": 110
  },
  {
   "name": "Search",

@@ -19,7 +19,7 @@ The same system is published as a Claude Design System artifact, where every com
 | `design-system/motion.md` | Motion tokens, rules, the catalogue of every moving element, and the Hyprland animation block |
 | `design-system/surfaces.md` | Which surface uses which stack and takes what; how Quickshell front ends talk to Rust back ends; the HTML of the previews |
 | `design-system/tokens.json`, `tokens.css` | Every token: colours (with the terminal colours) in eight themes, one per god, type, spacing, radius, shadow, line, size, duration, easing, opacity |
-| `design-system/qml/` | QML module `Strix` for Quickshell (Theme, Icons and 48 components) and `Strix.Shell` (ThemeFile, Backend), the fonts, `gallery.qml` |
+| `design-system/qml/` | QML module `Strix` for Quickshell (Theme, Icons and 69 components) and `Strix.Shell` (ThemeFile, Backend), the fonts, `gallery.qml` |
 | `design-system/rust/strix-design/` | Rust crate for every back end: tokens, the eight themes, the theme cycle and lock rotation, the default hotkeys. No dependencies |
 | `design-system/themes/` | One `theme.toml` per god in format 1 of the StrixOS theme engine |
 | `design-system/components/` | For the previews and the artifact: `bundle.css` and `bundle.js` (plain HTML with `k-` classes and a small script, `window.Kit`), and for each component and screen a `README.md` (with its QML and HTML use) and a live `preview.html` |

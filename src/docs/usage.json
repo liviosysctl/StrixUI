@@ -115,6 +115,58 @@
   "WindowFrame": [
    "WindowFrame",
    "WindowFrame { title: \"Store\"; subtitle: \"Apps from nixpkgs\"; active: true; Label { text: \"Zen is installed.\" } }"
+  ],
+  "Table": [
+   "Table",
+   "Table {\n    columns: [{ title: \"Instance\", role: \"id\", mono: true, width: 120 }, { title: \"Role\", role: \"role\", fill: true },\n              { title: \"Memory\", role: \"mem\", numeric: true, sort: \"memGiB\", width: 90 }]\n    model: instances\n    onActivated: (row) => open(row.id)\n}"
+  ],
+  "Properties": [
+   "Properties",
+   "Properties {\n    width: 360\n    model: [{ heading: \"Instance\" }, { label: \"Role\", value: \"Forgejo\" }, { label: \"Address\", value: \"192.0.2.20\", mono: true }]\n}"
+  ],
+  "Agenda": [
+   "Agenda",
+   "Agenda {\n    now: \"10:40\"\n    days: [{ title: \"Today\", note: \"Thursday 10 December\", events: [\n        { time: \"08:00\", title: \"Pitch rehearsal\", note: \"School\", color: Theme.chart2, past: true },\n        { time: \"13:30\", title: \"Backup check\", note: \"Homelab\", color: Theme.chart3 }] }]\n    onActivated: (event) => open(event)\n}"
+  ],
+  "Timeline": [
+   "Timeline",
+   "Timeline {\n    model: [{ kind: \"state\", iconName: \"circle-alert\", who: \"n8n\", text: \"opened this\", time: \"04:12\" },\n            { kind: \"comment\", who: \"GLaDOS\", bot: true, text: \"found the same fingerprint in #12\", time: \"04:13\", body: \"The upload stopped after 3 of 9 volumes.\" }]\n}"
+  ],
+  "LogStream": [
+   "LogStream",
+   "LogStream { id: log; title: \"git-01, journal\"; height: 280 }\n// log.add({ time: \"11:42:07\", host: \"forgejo\", level: \"warning\", text: \"Mirror of strix-plan is slow\" })"
+  ],
+  "Metric": [
+   "Metric",
+   "Metric {\n    label: \"Memory, ai-01\"; value: \"13.1\"; unit: \"GiB\"\n    values: [9.8, 10.2, 11.0, 12.4, 13.1]; limit: 12\n    warning: true; note: \"Over 12 GiB for 9 minutes\"\n}"
+  ],
+  "Tag": [
+   "Tag",
+   "Tag { text: \"incident\"; interactive: true; onClicked: filterBy(\"incident\") }"
+  ],
+  "Reference": [
+   "Reference, References",
+   "Reference { iconName: \"ticket\"; text: \"#142\"; onClicked: open(142) }\nReferences { model: [{ iconName: \"server\", text: \"git-01\", note: \"Instance in Incus\" }]; onActivated: (ref) => open(ref) }"
+  ],
+  "Person": [
+   "Person, People",
+   "Person { name: \"Livio\"; note: \"owner\" }\nPerson { name: \"GLaDOS\"; bot: true }\nPeople { model: [{ name: \"Livio\" }, { name: \"Alex\" }]; note: \"2 playing\" }"
+  ],
+  "Approval": [
+   "Approval",
+   "Approval {\n    asker: \"GLaDOS\"; bot: true; seconds: 300; verb: \"Deploy\"\n    title: \"Deploy Forgejo 13.0.2 to git-01\"; text: \"The instance restarts; pushes wait for about 20 seconds.\"\n    outcomes: ({ approved: \"Deployed.\", denied: \"Declined. Nothing changed.\", expired: \"Expired. Nothing changed.\" })\n    onDecided: (answer) => backend.answer(request, answer)\n}"
+  ],
+  "EmptyState": [
+   "EmptyState",
+   "EmptyState { title: \"Nothing is broken.\"; text: \"New tickets from Gatus and from you land here.\"; action: \"New ticket\" }"
+  ],
+  "Notice": [
+   "Notice",
+   "Notice { kind: \"offline\"; text: \"Forgejo cannot be reached. Showing the state from 11:32.\"; action: \"Retry\"; onTriggered: reconnect() }"
+  ],
+  "Source": [
+   "Source",
+   "Source { service: \"Beszel\" }\nSource { service: \"Incus\"; status: \"offline\"; time: \"11:32\" }"
   ]
  },
  "screens": {
