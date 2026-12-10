@@ -9,6 +9,7 @@ This system is the single source for that look on every surface: the desktop she
 - Fine, not heavy. Text is 13px, everything that is pressed is 30px high, lines are one pixel, corners are 6px. When in doubt, make it thinner and leave more room around it.
 - One plate. Whatever floats stands on smoked glass: the surface colour at `glass`, a little light on its upper edge, a hair line in the text colour at `glass-line`, and the compositor blurs what lies behind. Panels, dialogs, menus, windows of the shell and every button of the top bar are this plate; nothing gets a ground of another kind.
 - Lines, not fills. State is shown with a line, a border or a word before it is shown with a filled box.
+- A component for its job. Each component is made for one job and does only that one. When none fits, a new one comes into the system; one that looks close is never borrowed for a job it was not made for, just to keep the line. The system holds together through its tokens and its rules, not through parts bent into roles they do not fit (Patterns).
 - Everything that can move, moves, and every motion uses the tokens in the Motion section.
 - It answers when you move (direct manipulation): what the pointer is on answers where it stands and never moves, a press runs across the window and lights what it passes, and what opens is cut in like a copper engraving from where it was opened. Every motion is made of the same parts (motion.md), so all of them belong together, and they are those of Desktop 0 in Aperture.
 
@@ -18,7 +19,7 @@ This system is the single source for that look on every surface: the desktop she
 - Be plain and short. Say what happened, then what to do: "Wrong password", "Wrong passphrase. Try again.", "No network. The store needs a connection to load the app list."
 - Buttons are verbs: "Install", "Check", "Erase disk". A dialog's button repeats the verb of its title, never "OK".
 - Address the person as "you". The system does not say "I" or "we".
-- Pair a label with its value using `::` with a space on each side: `Kernel :: 6.18.2`. The label is bold (`label`), the value regular (`value`), the `::` is `text-faint`.
+- Pair a label with its value using `::` with a space on each side: `Kernel :: 6.18.2`. The label is bold (`label`), the value regular (`value`), the `::` is `text-faint`. In a column of facts (Properties) the alignment pairs them: there the label is `text-muted` and the `::` is left out.
 - Numbers carry their unit with a space, in binary units for storage: `7.4 GiB`, `162 GiB of 952 GiB`. Percent has no space: `17%`. Time is 24-hour by default: `21:04`.
 - Dates read "Tuesday, 10 November"; short form "Tue 10 Nov".
 - Greetings and the motto are lowercase: "good evening, livio", "nocte vigilat".
@@ -124,6 +125,32 @@ Strix has a theme for each of eight Roman gods; Saturnus is the default. A theme
 - The clock, the bell and power exist only in the bar. Network, sound and updates exist only in the dock.
 - Notifications arrive top right under the bar. The OSD appears bottom centre.
 - The lock screen puts everything in one narrow column on the left, the wordmark bottom right, the plate caption bottom centre. The greeter uses the same parts, centred.
+
+## Patterns
+
+An app is made of a handful of jobs, and each job has its component. Pick by the job, not by what looks close: a component that is near a job but not made for it is the wrong one, however well it matches the rest of the view.
+
+| The job | The component | Not |
+| --- | --- | --- |
+| Records with columns, to compare, sort and open | Table | List, Card |
+| The facts of one thing | Properties | InfoBlock, which is only the about box of the system |
+| What comes, day by day | Agenda | Calendar, which is for picking a date |
+| What happened to one thing | Timeline | LogStream, a stack of Cards |
+| Lines from programs as they come | LogStream | List, Terminal |
+| One number over time, with its threshold | Metric | Progress, Ring, Meter |
+| A task that has an end | Progress, Ring | Metric |
+| A short state or a count beside a name | Badge | Tag, Reference |
+| A category someone gave a thing | Tag | Badge |
+| A link to another thing, often in another service | Reference | Badge, Button |
+| Who did it, a person or a program | Person | Badge, a photo |
+| Something that waits for a yes | Approval | Dialog, Notification |
+| The state of a view: offline, an error, done | Notice | Notification, a coloured box |
+| A view with nothing in it yet | EmptyState | Notice |
+| Where the data comes from and how fresh it is | Source | Badge |
+
+- The README of every component that can be mistaken for another ends with a "Not for" line that names the right one. Read it before using the component.
+- A view that needs something no component does gets a new component first: its README with its job and its "Not for" line, its preview in `src/components`, its QML type in `src/qml/Strix`, and its place in this table. Then the view uses it.
+- An app that shows the data of several services says where each part comes from (Source), says so when a service cannot be reached instead of showing nothing (Notice), and links into the other service where the thing lives (Reference). A program that acts is always named and looks like a program (Person with `bot`), so work by an agent and work by a person never look the same.
 
 ## Using the system in code
 
