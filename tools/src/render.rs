@@ -194,9 +194,11 @@ pub fn qml(src: &Src, gods: &crate::gods::Gods, themes: &[String], tokens: Optio
         write(&runner, &text);
         let _ = std::fs::remove_file(&out);
         let mut cmd = Command::new(&qml);
+        // Qt sends its messages to the journal when it is not run from a terminal; they are read from stderr below
         cmd.arg("-I")
             .arg(&module)
             .arg(&runner)
+            .env("QT_FORCE_STDERR_LOGGING", "1")
             .stdout(Stdio::null());
         // Effects need OpenGL; with no display Qt draws in software and shadows and blur are missing
         if std::env::var_os("DISPLAY").is_none() && std::env::var_os("WAYLAND_DISPLAY").is_none() {
