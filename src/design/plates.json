@@ -126,5 +126,39 @@
    660,
    330
   ]
+ },
+ "bubo": {
+  "short": "kenchoo, Sketchfab",
+  "caption": "Owl by kenchoo, a 3D model, its flight set in dots",
+  "credit": "Owl by kenchoo (sketchfab.com/kenchoo), animated 3D model, frames rendered and set in dots. CC BY-NC 4.0",
+  "licence": "CC BY-NC 4.0",
+  "source": "file:src/owls/bubo-light.jpg",
+  "crop": [
+   0.0,
+   0.0,
+   1.0
+  ],
+  "disc": [
+   1537,
+   852,
+   152
+  ]
+ },
+ "nebulosa": {
+  "short": "Pexels",
+  "caption": "A great grey owl, filmed and set in dots",
+  "credit": "Great grey owl, video from Pexels (pexels.com/video/7638202), frames set in dots. Pexels License",
+  "licence": "Pexels License",
+  "source": "file:src/owls/nebulosa-light.jpg",
+  "crop": [
+   0.0,
+   0.0,
+   1.0
+  ],
+  "disc": [
+   1416,
+   667,
+   645
+  ]
  }
 }

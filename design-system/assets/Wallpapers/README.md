@@ -10,6 +10,8 @@ The plates of the eight god themes: Roman gods, each an engraving in neutral ink
 - `neptunus.jpg` — Neptunus: accent `#546d85` on `#05080b`. Jacob Binck after Giovanni Jacopo Caraglio after Rosso Fiorentino, Neptunus, from the Gods in Niches, 1530. Rijksmuseum RP-P-1951-178E, public domain.
 - `pluto.jpg` — Pluto: accent `#746388` on `#08060a`. Jacob Binck after Giovanni Jacopo Caraglio after Rosso Fiorentino, Pluto, from the Gods in Niches, 1530. Rijksmuseum RP-P-1951-178G, public domain.
 - `bacchus.jpg` — Bacchus: accent `#93535e` on `#0b0607`. Jacob Binck after Giovanni Jacopo Caraglio after Rosso Fiorentino, Bacchus, from the Gods in Niches, 1530. Rijksmuseum RP-P-1951-178Q, public domain.
+- `bubo.jpg` — Bubo: accent `#df9b44` on `#0a0704`. Owl by kenchoo (sketchfab.com/kenchoo), animated 3D model, frames rendered and set in dots. CC BY-NC 4.0.
+- `nebulosa.jpg` — Nebulosa: accent `#d2c76f` on `#080704`. Great grey owl, video from Pexels (pexels.com/video/7638202), frames set in dots. Pexels License.
 - `star-chart.svg` — the plain fallback without a picture: cream lines and the disc. Own drawing. Colours are fixed in the file; `Kit.wallpaper()` gives the version that follows the tokens.
 
 Treatment of a plate: crop at 16:9 so the sheet fills the screen and its edge never shows; ink is near black and paper a neutral grey, so the only colour is the theme's. Dark: the plate is almost black, with a neutral glow around a fine ring in the `accent` on the head. Light: the plate is lit from the middle and falls off to black at the edges, and the paper inside the ring takes the `accent`. No grain, no second crop pasted in: the ring is a lens over the one picture.

@@ -48,6 +48,9 @@ Every window of the shell is a stage (`Stage`, or a `Surface` with `stage: true`
 | Fold | Something goes by folding into a hair line of light that goes out: `dur-rift` with `ease-in`. | A message sent away |
 | Strike (`KeyCaps.strike`) | Keys go down one after the other, as fingers press them, the last one longest. | A row of the cheat sheet under the pointer, the chosen hit of Search |
 | Roll (`Ticker`) | A figure rolls to its new value. | The meters, the clocks |
+| Dots (`DotOwl`) | The owl of a theme that moves instead of a still plate, set in dots that grow with its light: Bubo flies on and on, Nebulosa turns its head to you while the pointer moves over the desktop and looks away four seconds after it stopped. Dots near the pointer grow, a press runs out as a wave, and when the theme comes its dots are set from the top, each first a square pixel. | The desktop of Bubo and Nebulosa |
+
+What the owls cost: their dots are a shader too (`dotowl.frag`), drawn about 30 times a second instead of at the rate of the screen; the frames are two atlases per owl, the light as a JPEG and the region as a PNG, so nothing is decoded while it plays.
 
 What it costs: the cut of Engrave is a shader on the graphics card (`engrave.frag`, compiled to `engrave.frag.qsb` with `qsb --qt6`), so nothing is painted for it beforehand, and its layer exists only while it runs. A stage hands the pointer on once a frame, however often the mouse reports, so what follows it does its work once a frame at most.
 
@@ -59,7 +62,7 @@ What it costs: the cut of Engrave is a shader on the graphics card (`engrave.fra
 - Things grow from where they were triggered: a panel from its dock symbol, a menu from the pointer, the theme reveal from the click.
 - Lists enter row by row, `stagger` apart, at most eight rows; later rows appear with the eighth.
 - Reduced motion: movement and scaling are removed, and what remains is a fade of at most `dur-fast`. Loops stop. The visualizer stands still. Nothing follows the pointer, no wave runs, nothing is cut in.
-- Nothing moves by itself to look alive. A motion answers you, an app or the clock; the loops are the waits and the recording dot.
+- Nothing moves by itself to look alive. A motion answers you, an app or the clock; the loops are the waits, the recording dot and the owls of Bubo and Nebulosa, whose themes are the motion.
 
 ## Catalogue
 

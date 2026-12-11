@@ -87,6 +87,16 @@
    "blob": "b8a75701dc1dcaa7f4471d710c8cb99c",
    "size": 6444,
    "type": "image/svg+xml"
+  },
+  "bubo.jpg": {
+   "blob": "f993b9166332d793aa936a0314d0761d",
+   "size": 634009,
+   "type": "image/jpeg"
+  },
+  "nebulosa.jpg": {
+   "blob": "d12fb61b0a8aa13a0be8fa698cba112d",
+   "size": 888170,
+   "type": "image/jpeg"
   }
  }
 }

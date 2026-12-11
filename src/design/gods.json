@@ -76,6 +76,91 @@
     10
    ],
    "description": "Claret, old wine."
+  },
+  {
+   "id": "bubo",
+   "name": "Bubo",
+   "accent": [
+    0.74,
+    0.13,
+    70
+   ],
+   "description": "Amber, the eyes of the great horned owl. It flies in dots across the night.",
+   "motion": {
+    "atlas": "bubo",
+    "frames": 48,
+    "cols": 8,
+    "rows": 6,
+    "cell": [
+     344,
+     300
+    ],
+    "fps": 20,
+    "mode": "loop",
+    "place": [
+     0.55,
+     -0.02,
+     0.95,
+     1.15
+    ],
+    "fade": [
+     0.02,
+     0.02,
+     0.02,
+     0.02
+    ],
+    "ring": [
+     0.568,
+     0.532,
+     0.08
+    ],
+    "rest": 16
+   }
+  },
+  {
+   "id": "nebulosa",
+   "name": "Nebulosa",
+   "accent": [
+    0.82,
+    0.11,
+    102
+   ],
+   "description": "Lemon, the eyes of the great grey owl. It turns its head to you.",
+   "motion": {
+    "atlas": "nebulosa",
+    "frames": 93,
+    "cols": 10,
+    "rows": 10,
+    "cell": [
+     376,
+     240
+    ],
+    "fps": 15,
+    "mode": "turn",
+    "turn": [
+     0.3,
+     1.95,
+     5.9
+    ],
+    "place": [
+     0.56,
+     0.07,
+     0.7,
+     0.86
+    ],
+    "fade": [
+     0.06,
+     0.06,
+     0.03,
+     0.16
+    ],
+    "ring": [
+     0.49,
+     0.495,
+     0.36
+    ],
+    "rest": 39
+   }
   }
  ],
  "base": {

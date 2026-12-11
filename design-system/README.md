@@ -57,11 +57,13 @@ Strix has a theme for each of eight Roman gods; Saturnus is the default. A theme
 | Neptunus | `#546d85` | `#05080b` | Deep water, slate and ink blue. |
 | Pluto | `#746388` | `#08060a` | Heather, faded plum. |
 | Bacchus | `#93535e` | `#0b0607` | Claret, old wine. |
+| Bubo | `#df9b44` | `#0a0704` | Amber, the eyes of the great horned owl. It flies in dots across the night. |
+| Nebulosa | `#d2c76f` | `#080704` | Lemon, the eyes of the great grey owl. It turns its head to you. |
 
 - A god theme sets only `background`, `surface`, `surface-raised`, `surface-sunken`, `border`, the accent family (`accent`, `accent-hover`, `accent-pressed`, `accent-soft`, `accent-text`, `on-accent`, `focus`, `border-active`) and `term-background`, `term-cursor`, `term-selection`. Grounds keep the default's lightness and take only a faint tint of the god's hue. Everything else is shared, so text, status and syntax read the same under every god.
 - The colours follow dark academia: deep, muted and warm, like leather, brass, ink and old bindings. Every accent but the default's has an OKLCH chroma between 0.05 and 0.11, so none is pure or bright; only the Strix red stays at full strength, as the colour of the brand.
 - The accent of each god is chosen by hand; the rest is derived in OKLCH by `cargo strixui build`, and `cargo strixui check` checks every pair: text 4.5:1 on all grounds, `accent-text` 4.5:1 on grounds and `accent-soft`, `on-accent` 4.5:1 on all three fills, `focus` and the accent fill 3:1.
-- Light accents (Janus, Apollo and Vulcanus) carry near-black text; dark ones (Saturnus, Mars, Neptunus, Pluto and Bacchus) carry white. Use `on-accent`, never a fixed white.
+- Light accents (Janus, Apollo, Vulcanus, Bubo and Nebulosa) carry near-black text; dark ones (Saturnus, Mars, Neptunus, Pluto and Bacchus) carry white. Use `on-accent`, never a fixed white.
 - `error` stays red under every god. Under Saturnus the error and the accent are both red; that is why status is always a word first.
 
 ## Type

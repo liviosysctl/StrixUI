@@ -52,6 +52,7 @@ HotkeyRow 1.0 HotkeyRow.qml
 Stage 1.0 Stage.qml
 Lift 1.0 Lift.qml
 Engrave 1.0 Engrave.qml
+DotOwl 1.0 DotOwl.qml
 Turn 1.0 Turn.qml
 Echo 1.0 Echo.qml
 Table 1.0 Table.qml
