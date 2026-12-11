@@ -22,6 +22,8 @@ QtObject {
     })
     /// Folder of the wallpapers, with a trailing slash. The shell may point it elsewhere.
     property url wallpapers: Qt.resolvedUrl("../../assets/Wallpapers/")
+    /// Folder of the frames of the owls that move in dots, with a trailing slash.
+    property url owls: Qt.resolvedUrl("../../assets/Owls/")
     /// A theme from a connected theme repository: id, name, description, dir (its folder), plate. Set by apply().
     property var external: null
     /// Name, description and plate of the theme in use, built in or external.
@@ -32,6 +34,15 @@ QtObject {
         if (gods[id]) return wallpapers + (variant === "light" ? gods[id].wallpaper.replace(".jpg", "-light.jpg") : gods[id].wallpaper)
         if (external && external.id === id) return "file://" + external.dir + "/wallpaper.jpg"
         return wallpapers + gods["{{default}}"].wallpaper
+    }
+
+    /// How the theme `id` (or the one in use) moves, for DotOwl: its owl's frames, their atlas
+    /// and how it moves, or null for a theme with a still plate.
+    function motion(id) {
+        const g = gods[id || current]
+        if (!g || !g.motion) return null
+        const m = g.motion
+        return Object.assign({ id: id || current, light: owls + m.atlas + "-light.jpg", shape: owls + m.atlas + "-shape.png" }, m)
     }
 
     /// Colours read from the engine's tokens.json; empty until apply() ran.

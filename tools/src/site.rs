@@ -227,6 +227,13 @@ pub fn build(b: &Build, gods: &Gods, palette: &tokens::Palette) {
             &wd.join("star-chart.svg"),
             &star_chart(false, palette, &meta["stars"]),
         );
+        // the frames of the owls that move in dots instead of a plate: the light, and the region
+        for f in sorted(&src.root.join("owls")) {
+            copy(
+                &src.root.join("owls").join(&f),
+                &out.join("assets/Owls").join(&f),
+            );
+        }
         // the owl, for documents, posters and pages outside the system
         for f in sorted(&src.root.join("logo")) {
             copy(

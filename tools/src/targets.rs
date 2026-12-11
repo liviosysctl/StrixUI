@@ -858,10 +858,10 @@ fn write_theme_toml(src: &Src, out: &Path, tables: &[(String, Table)], gods: &Go
         // The caption of the plate, for every theme that takes this one's picture (strix-theme complete)
         let p = &plates[&g.id];
         let credit = p["credit"].as_str().expect("credit");
-        let licence = if credit.ends_with("CC0") {
-            "CC0"
-        } else {
-            "public domain"
+        let licence = match p["licence"].as_str() {
+            Some(l) => l,
+            None if credit.ends_with("CC0") => "CC0",
+            None => "public domain",
         };
         write(
             &dir.join("wallpaper.toml"),
@@ -1067,13 +1067,18 @@ fn theme_qml(
                 .find(|(id, _)| *id == g.id)
                 .expect("a plate")
                 .1;
+            let motion = g
+                .motion
+                .as_ref()
+                .map_or("null".to_string(), |m| py::json(m, None));
             format!(
-                "        {}: {{ name: {}, description: {}, wallpaper: \"{}.jpg\", plate: {} }}",
+                "        {}: {{ name: {}, description: {}, wallpaper: \"{}.jpg\", plate: {}, motion: {} }}",
                 g.id,
                 py::quote(&g.name),
                 py::quote(&g.description),
                 g.id,
-                py::quote(plate)
+                py::quote(plate),
+                motion
             )
         })
         .collect();

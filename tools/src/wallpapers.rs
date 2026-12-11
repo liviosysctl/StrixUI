@@ -251,7 +251,12 @@ pub fn gods(src: &crate::Src, gods: &crate::gods::Gods, names: &[String]) {
     let plates = crate::read_json(&src.root.join("design/plates.json"));
     let cache = src.repo.join("build/engravings");
     let names: Vec<String> = if names.is_empty() {
-        gods.gods.iter().map(|g| g.id.clone()).collect()
+        // An owl that moves in dots has no engraving: its plates are stills of its frames
+        gods.gods
+            .iter()
+            .filter(|g| g.motion.is_none())
+            .map(|g| g.id.clone())
+            .collect()
     } else {
         names.to_vec()
     };

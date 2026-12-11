@@ -50,6 +50,8 @@ pub struct God {
     pub name: String,
     pub accent: String,
     pub description: String,
+    /// An owl in moving dots instead of a still plate: its atlas of frames and how it moves
+    pub motion: Option<Value>,
 }
 
 pub struct Gods {
@@ -77,6 +79,7 @@ impl Gods {
                     _ => panic!("accent"),
                 },
                 description: g["description"].as_str().expect("description").into(),
+                motion: g.get("motion").cloned(),
             })
             .collect();
         let base = data["base"]
