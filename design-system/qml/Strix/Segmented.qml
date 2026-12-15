@@ -29,7 +29,7 @@ Rectangle {
         y: root.inset
         width: at ? at.width : 0
         height: root.height - 2 * root.inset
-        radius: Theme.radiusSm
+        radius: Theme.radiusMd - root.inset
         color: Theme.accent
         Behavior on x { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeInOut } }
         Behavior on width { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeInOut } }

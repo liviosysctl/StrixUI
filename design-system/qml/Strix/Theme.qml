@@ -69,6 +69,12 @@ QtObject {
     property string plate: "battersea"
     /// The plate on the desktop, as the album lists it.
     readonly property var aboutPlate: plateOf(album, plate)
+    /// What the plate on the desktop shows and who made it, for a Plate.
+    readonly property string plateCaption: {
+        if (external && external.id === current) return external.plate
+        const x = aboutPlate
+        return !x ? "" : gods[x.id] && x.theme === x.id ? gods[x.id].plate : x.title + ". " + x.short
+    }
     /// The lens stands where the plate puts it instead of in the middle of the screen.
     property bool lensFollows: false
 
@@ -235,7 +241,7 @@ QtObject {
     readonly property int space8: 64  // Left inset of the lock screen column.
     readonly property int radiusSm: 6  // Marks: key caps, badges, the checkbox, a calendar day.
     readonly property int radiusMd: 8  // Every control, and every plate that holds controls at its edge: buttons, fields, list rows, wells, menus, tooltips, the plates of the top bar. Such a plate adds its inset.
-    readonly property int radiusLg: 16  // Plates that hold their content with padding: widgets, panels, dialogs, notifications, windows, the tray of the theme picker.
+    readonly property int radiusLg: 16  // Plates that hold their content with padding: widgets, panels, dialogs, notifications, the cards and the tray of the theme picker.
     readonly property int radiusPill: 999  // Switch, radio, count badges, progress.
     readonly property int lineHair: 1  // Every border and divider.
     readonly property int lineBold: 2  // The filled part of a progress line and of a ring. Tracks stay at one pixel.
@@ -259,7 +265,7 @@ QtObject {
     readonly property int durResolve: reducedMotion ? 1 : 760  // Something engraved into place: the lines of an engraving grow from where you acted until they close (a panel, a notification, a dialog).
     readonly property int durRift: reducedMotion ? 1 : 380  // Something going: it folds into a hair line of light and the line goes out (a notification sent away, the volume mark).
     readonly property int durLoop: reducedMotion ? 1 : 1400  // One pass of an indeterminate progress line.
-    readonly property int themeCycle: 600000  // How often the theme of the desktop changes by itself to another god, unless kept in the theme picker.
+    readonly property int themeCycle: 600000  // How often the desktop changes by itself to another plate of its album, unless the plate is kept in the theme picker.
     readonly property int stagger: reducedMotion ? 1 : 30  // Delay between neighbours when a list enters.
     // easing.bezierCurve for Easing.BezierSpline: x1, y1, x2, y2 and the end point
     readonly property var easeOut: [0.2, 0.8, 0.2, 1, 1, 1]  // Things arriving: open, enter, hover.

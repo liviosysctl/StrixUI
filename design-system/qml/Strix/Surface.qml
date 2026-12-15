@@ -19,6 +19,9 @@ Item {
     /// How far the controls inside stand from the edge, where they come close to it
     property real inset: 0
     property real radius: inset > 0 || elevation === "pop" ? Theme.radiusMd + inset : Theme.radiusLg
+    /// A top corner that joins another plate stays square: a panel under the plate of the top bar
+    property bool squareTopLeft: false
+    property bool squareTopRight: false
     /// The grain on the glass, 0 for none
     property real grain: Theme.grain
     /// The colour of the smoke: a control on glass of its own raises it under the pointer
@@ -55,6 +58,8 @@ Item {
         id: ground
         anchors.fill: parent
         radius: root.radius
+        topLeftRadius: root.squareTopLeft ? 0 : root.radius
+        topRightRadius: root.squareTopRight ? 0 : root.radius
         border.width: Theme.lineHair
         border.color: root.borderColor
         // A little light on the upper edge, as on glass that stands upright

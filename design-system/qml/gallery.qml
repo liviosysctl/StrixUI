@@ -9,7 +9,7 @@ Rectangle {
     id: board
 
     width: 1280
-    height: patterns.y + patterns.height + 40
+    height: picker.y + picker.height + 40
     color: Theme.background
 
     Component.onCompleted: {
@@ -24,7 +24,7 @@ Rectangle {
         x: 900; y: 20
         spacing: 6
         Wordmark { }
-        Plate { width: 360; wrapMode: Text.WordWrap; text: Theme.about.plate }
+        Plate { width: 360; wrapMode: Text.WordWrap; text: Theme.plateCaption }
     }
 
     Row {
@@ -141,8 +141,8 @@ Rectangle {
             Osd { value: 0.62 }
 
             Caption { text: "Info and settings" }
-            InfoBlock { title: "strix"; model: [["OS", "Strix 0.1"], ["Theme", Theme.about.name + ", dark"], ["Shell", "Quickshell"]] }
-            SettingRow { width: 400; title: "Change theme"; text: "Another god every 10 minutes"; Switch { checked: true } }
+            InfoBlock { title: "strix"; model: [["OS", "Strix 0.1"], ["Album", Theme.albums[Theme.album].name], ["Shell", "Quickshell"]] }
+            SettingRow { width: 400; title: "Change plate"; text: "Another plate of the album every 10 minutes"; Switch { checked: true } }
             SettingRow { width: 400; title: "Wallpaper"; text: "Lock screen"; last: true; Button { text: "Choose" } }
         }
     }
@@ -199,12 +199,19 @@ Rectangle {
 
         Column {
             spacing: 10
-            Caption { text: "Theme picker card" }
-            Row {
-                spacing: -37
-                SlantCard { source: Theme.wallpaper("janus"); name: "Janus" }
-                SlantCard { source: Theme.wallpaper(); name: Theme.about.name; caption: "dark"; selected: true }
-                SlantCard { source: Theme.wallpaper("mars"); name: "Mars" }
+            Caption { text: "Panel of the top bar" }
+            Panel {
+                width: 340
+                joins: "none"
+                reading: "62"
+                unit: "%"
+                caption: "Volume, speakers"
+                aside: Switch { checked: true }
+                PanelSection { title: "Output"; summary: "Speakers" }
+                PanelSection { title: "Input"; summary: "Built-in microphone"; open: true
+                    ListRow { width: parent.width; text: "Built-in microphone"; selected: true }
+                    ListRow { width: parent.width; text: "Headset" }
+                }
             }
             HotkeyRow { width: 480; action: "Theme picker"; target: "Themes and wallpapers"; keys: "Super G"; tail: "reset" }
         }
@@ -343,5 +350,76 @@ Rectangle {
                 }
             }
         }
+    }
+
+    // ------------------------------------------------------------ the desktop: plate, lens, widgets on their grid
+    Rectangle { x: 32; y: patterns.y + patterns.height + 28; width: 1216; height: Theme.lineHair; color: Theme.border }
+    Caption { x: 32; y: patterns.y + patterns.height + 44; text: "Desktop: the plate, the lens and the widgets on their grid, while they are arranged" }
+    Item {
+        id: desk
+        x: 32
+        y: patterns.y + patterns.height + 72
+        width: 1216
+        height: 696
+        clip: true
+        Wallpaper { id: wall; anchors.fill: parent }
+        Lens { area: wall; value: 0.51; title: "Updating"; text: "7 of 14 packages" }
+        Component {
+            id: todos
+            Widget {
+                title: "To-dos"
+                summary: "1 of 3"
+                Column {
+                    spacing: Theme.space2
+                    CheckBox { text: "Renew the certificate" }
+                    CheckBox { text: "Push the bar spacing fix"; checked: true }
+                    CheckBox { text: "Order thermal paste" }
+                }
+            }
+        }
+        Component {
+            id: focus
+            Widget {
+                title: "Focus"
+                summary: "25 minutes"
+                Row {
+                    spacing: Theme.space3
+                    Label { text: "25:00"; textStyle: "emblem" }
+                    Button { anchors.verticalCenter: parent.verticalCenter; text: "Start" }
+                }
+            }
+        }
+        Component {
+            id: playing
+            Widget {
+                title: "Now playing"
+                summary: "1:14 of 4:31"
+                Column {
+                    Label { text: "Nocturne in E-flat"; textStyle: "subtitle" }
+                    Label { text: "Chopin, op. 9 no. 2"; textStyle: "caption"; color: Theme.textMuted }
+                }
+            }
+        }
+        WidgetGrid {
+            anchors.fill: parent
+            anchors.margins: Theme.space4
+            arranging: true
+            types: ({ todos: { name: "To-dos", w: 4, h: 2, component: todos }, focus: { name: "Focus", w: 3, h: 2, component: focus },
+                      playing: { name: "Now playing", w: 4, h: 2, component: playing }, notes: { name: "Note", w: 4, h: 2, component: todos } })
+            layout: [{ id: "todos", type: "todos", col: 0, row: 0, w: 4, h: 2 }, { id: "focus", type: "focus", col: 10, row: 0, w: 3, h: 2 },
+                     { id: "playing", type: "playing", col: 9, row: 3, w: 4, h: 2, folded: true }]
+        }
+    }
+
+    // ------------------------------------------------------------ the theme picker over the dimmed desktop
+    Item {
+        id: picker
+        x: 32
+        y: desk.y + desk.height + 28
+        width: 1216
+        height: 660
+        clip: true
+        Wallpaper { anchors.fill: parent; dim: true }
+        AlbumPicker { anchors.fill: parent; nextIn: 462 }
     }
 }

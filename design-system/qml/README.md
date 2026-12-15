@@ -19,7 +19,7 @@ Add this folder to the import path: `QML_IMPORT_PATH=/path/to/design-system/qml`
 
 | Module | What |
 |---|---|
-| `Strix` | `Theme` (every token, the eight themes, `apply()` for the engine's tokens.json, `preview(id)`), `Icons`, and the components: Label, Icon, Surface, FocusRing, Button, IconButton, TextField, SearchField, Switch, CheckBox, RadioButton, Segmented, Slider, ProgressBar, Ring, Badge, Dot, ToolTip, KeyCaps, ListRow, Card, Menu, MenuItem, MenuSeparator, Dialog, SettingRow, InfoBlock, Notification, Osd, MediaPlayer, Visualizer, Calendar, Rule, Plate, Wordmark, WindowFrame, Wallpaper, Workspaces, Meter, EdgeDock, SlantCard, SearchHit, HotkeyRow; and the parts every motion is made of (motion.md): Stage (where the pointer is on a window, and the waves of its presses; a Surface with `stage: true` is one), Lift (answers the pointer in place on the one spring), Echo (answers a wave), Engrave (cuts a thing in like an engraving; `Surface.engrave(x, y)`), Turn (turns a thing over like a card), Ticker (rolls a figure), Entrance (lets a thing arrive) |
+| `Strix` | `Theme` (every token, the eight themes, the albums and their plates with `show(album, plate)`, `apply()` for the engine's tokens.json, `preview(id)`), `Icons`, and the components: Label, Icon, Surface, FocusRing, Button, IconButton, TextField, SearchField, Switch, CheckBox, RadioButton, Segmented, Slider, ProgressBar, Ring, Badge, Dot, ToolTip, KeyCaps, ListRow, Card, Menu, MenuItem, MenuSeparator, Dialog, SettingRow, InfoBlock, Notification, Osd, MediaPlayer, Visualizer, Calendar, Rule, Plate, Wordmark, WindowFrame, Wallpaper, Workspaces, Meter, EdgeDock, SlantCard, SearchHit, HotkeyRow; the desktop: Lens (the status line and the voice on the plate), Widget and WidgetGrid (widgets on whole cells; put on, taken off, moved and sized while `arranging`), Panel and PanelSection (the panel under a plate of the top bar), AlbumPicker with PlateThumb (the theme picker); and the parts every motion is made of (motion.md): Stage (where the pointer is on a window, and the waves of its presses; a Surface with `stage: true` is one), Lift (answers the pointer in place on the one spring), Echo (answers a wave), Engrave (cuts a thing in like an engraving; `Surface.engrave(x, y)`), Turn (turns a thing over like a card), Ticker (rolls a figure), Entrance (lets a thing arrive) |
 | `Strix.Shell` | `ThemeFile` (watches the engine's tokens.json), `Backend` (the socket to a Rust back end, one JSON object per line) |
 
 Each component's README in `components/` has its QML example. `gallery.qml` shows them all:
@@ -28,3 +28,16 @@ Each component's README in `components/` has its QML example. `gallery.qml` show
 qml -I design-system/qml design-system/qml/gallery.qml
 cargo strixui render-qml             # PNG per theme into build/renders/, fails on any QML error
 ```
+
+## Widgets as data
+
+`WidgetGrid` keeps no file. The shell hands it the layout and writes down what `changed(layout)` reports, so the layout can be edited by hand or by the assistant:
+
+```json
+[
+  { "id": "todos", "type": "todos", "col": 0, "row": 0, "w": 4, "h": 2, "folded": false },
+  { "id": "uptime", "type": "uptime", "source": "~/.config/strix/widgets/Uptime.qml", "col": 9, "row": 0, "w": 4, "h": 2, "props": { "host": "git-01" } }
+]
+```
+
+`col`, `row`, `w` and `h` count cells of `grid-cell` with a gap of `space-2`. `type` names an entry of `types`; an entry with a `source` of its own loads that QML file, whose root is a `Widget`, and `props` are set on it. That is how a widget made outside the shell comes onto the desktop.

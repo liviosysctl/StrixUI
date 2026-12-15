@@ -1,5 +1,5 @@
 // The caption of an engraving: what it shows and who made it, in the caption style.
-//   Plate { text: Theme.about.plate }
+//   Plate { text: Theme.plateCaption }
 import QtQuick
 
 Label {

@@ -1,4 +1,6 @@
-//! When the desktop moves on to another theme, and which one the lock screen shows.
+//! When the desktop moves on to another plate of its album, and which one the lock screen shows.
+//!
+//! Both count in indices, so they turn the plates of an album as they turn a list of themes.
 //!
 //! Neither type reads a clock or draws random numbers itself: the caller passes the time that went by
 //! and a function `pick(n)` that returns a number below `n`. That keeps the rules testable and the
@@ -18,7 +20,7 @@ pub fn other(current: usize, count: usize, pick: &mut impl FnMut(usize) -> usize
     if r >= current { r + 1 } else { r }
 }
 
-/// The desktop theme cycle: every `period` (10 minutes) another theme, unless the theme is kept.
+/// The cycle of the desktop: every `period` (10 minutes) another plate, unless the plate is kept.
 ///
 /// The count goes on while the theme is kept. Keeping a theme and letting it go again therefore
 /// does not change the theme at once; it changes when the running period is over.
@@ -32,7 +34,7 @@ pub struct Cycle {
 }
 
 impl Cycle {
-    /// A cycle over `count` themes, starting at `current`, with the period of the design system.
+    /// A cycle over `count` plates, starting at `current`, with the period of the design system.
     pub fn new(current: usize, count: usize) -> Self {
         Self::with_period(current, count, THEME_CYCLE)
     }

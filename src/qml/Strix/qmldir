@@ -70,3 +70,10 @@ Approval 1.0 Approval.qml
 EmptyState 1.0 EmptyState.qml
 Notice 1.0 Notice.qml
 Source 1.0 Source.qml
+Lens 1.0 Lens.qml
+Widget 1.0 Widget.qml
+WidgetGrid 1.0 WidgetGrid.qml
+Panel 1.0 Panel.qml
+PanelSection 1.0 PanelSection.qml
+PlateThumb 1.0 PlateThumb.qml
+AlbumPicker 1.0 AlbumPicker.qml

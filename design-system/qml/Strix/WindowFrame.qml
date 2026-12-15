@@ -23,6 +23,8 @@ Item {
     Surface {
         anchors.fill: parent
         elevation: "window"
+        // A window rounds like a control: its content runs to its edge
+        radius: Theme.radiusMd
         borderColor: root.active ? Theme.borderActive : Theme.glassEdge
         Behavior on borderColor { ColorAnimation { duration: Theme.durSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeInOut } }
         clip: true

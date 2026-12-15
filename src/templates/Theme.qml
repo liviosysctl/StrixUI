@@ -39,6 +39,12 @@ QtObject {
     property string plate: "{{plate}}"
     /// The plate on the desktop, as the album lists it.
     readonly property var aboutPlate: plateOf(album, plate)
+    /// What the plate on the desktop shows and who made it, for a Plate.
+    readonly property string plateCaption: {
+        if (external && external.id === current) return external.plate
+        const x = aboutPlate
+        return !x ? "" : gods[x.id] && x.theme === x.id ? gods[x.id].plate : x.title + ". " + x.short
+    }
     /// The lens stands where the plate puts it instead of in the middle of the screen.
     property bool lensFollows: false
 

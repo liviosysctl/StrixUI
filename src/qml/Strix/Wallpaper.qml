@@ -1,5 +1,5 @@
-// The engraving of a god, filling its parent. dim: darker and a little blurred, as under the lock
-// screen and the theme picker. Without `source` it shows the wallpaper of the current theme.
+// The plate on the desktop, filling its parent. dim: darker and a little blurred, as under the lock
+// screen and the theme picker. Without `source` it shows the plate of the album that is in use.
 // sourceSize decodes it smaller than the file, for where it is only seen blurred.
 import QtQuick
 import QtQuick.Effects

@@ -30,7 +30,7 @@ pub const SPACE_8: Px = 64;
 pub const RADIUS_SM: Px = 6;
 /// Every control, and every plate that holds controls at its edge: buttons, fields, list rows, wells, menus, tooltips, the plates of the top bar. Such a plate adds its inset.
 pub const RADIUS_MD: Px = 8;
-/// Plates that hold their content with padding: widgets, panels, dialogs, notifications, windows, the tray of the theme picker.
+/// Plates that hold their content with padding: widgets, panels, dialogs, notifications, the cards and the tray of the theme picker.
 pub const RADIUS_LG: Px = 16;
 /// Switch, radio, count badges, progress.
 pub const RADIUS_PILL: Px = 999;
@@ -73,7 +73,7 @@ pub const DUR_RESOLVE: Duration = Duration::from_millis(760);
 pub const DUR_RIFT: Duration = Duration::from_millis(380);
 /// One pass of an indeterminate progress line.
 pub const DUR_LOOP: Duration = Duration::from_millis(1400);
-/// How often the theme of the desktop changes by itself to another god, unless kept in the theme picker.
+/// How often the desktop changes by itself to another plate of its album, unless the plate is kept in the theme picker.
 pub const THEME_CYCLE: Duration = Duration::from_secs(600);
 /// Delay between neighbours when a list enters.
 pub const STAGGER: Duration = Duration::from_millis(30);
