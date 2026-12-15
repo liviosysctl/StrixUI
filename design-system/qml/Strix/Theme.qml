@@ -33,8 +33,73 @@ QtObject {
     property var external: null
     /// Name, description and plate of the theme in use, built in or external.
     readonly property var about: gods[current] || (external && external.id === current ? external : gods["saturnus"])
+    /// Ids of the albums in the order of the theme picker, the default first.
+    readonly property var albumOrder: ["nocturne", "gods"]
+    /// Name, description and plates of every album. A plate has id, title, short (who and when),
+    /// theme (the colours it is shown in), file, lens (where the lens sits when it follows the
+    /// picture, as shares of the width and the height) and light (it has a plate for the light variant).
+    readonly property var albums: ({
+        "nocturne": { name: "Nocturne", description: "Dusk and weather in etching, lithotint and mezzotint.", plates: [
+            { id: "battersea", title: "Nocturne", short: "Whistler, 1878", theme: "saturnus", file: "nocturne-battersea.jpg", lens: [0.36, 0.5], light: false },
+            { id: "trees", title: "The Three Trees", short: "Rembrandt, 1643", theme: "saturnus", file: "nocturne-trees.jpg", lens: [0.37, 0.36], light: false },
+            { id: "venice", title: "Nocturne, Venice", short: "Whistler, 1879 to 1880", theme: "saturnus", file: "nocturne-venice.jpg", lens: [0.39, 0.42], light: false },
+            { id: "limehouse", title: "Limehouse", short: "Whistler, 1878", theme: "saturnus", file: "nocturne-limehouse.jpg", lens: [0.52, 0.42], light: false },
+            { id: "tower", title: "The Lonely Tower", short: "Palmer, 1879", theme: "saturnus", file: "nocturne-tower.jpg", lens: [0.62, 0.52], light: false },
+            { id: "weymouth", title: "Weymouth Bay", short: "Lucas after Constable, 1830", theme: "saturnus", file: "nocturne-weymouth.jpg", lens: [0.62, 0.45], light: false },
+            { id: "evening", title: "Summer Evening", short: "Lucas after Constable, 1829", theme: "saturnus", file: "nocturne-evening.jpg", lens: [0.45, 0.28], light: false },
+            { id: "spring", title: "Spring", short: "Lucas after Constable, 1829", theme: "saturnus", file: "nocturne-spring.jpg", lens: [0.52, 0.3], light: false },
+            { id: "ploughman", title: "The Early Ploughman", short: "Palmer, before 1861", theme: "saturnus", file: "nocturne-ploughman.jpg", lens: [0.4, 0.42], light: false },
+            { id: "thun", title: "Lake of Thun", short: "Turner, 1808", theme: "saturnus", file: "nocturne-thun.jpg", lens: [0.6, 0.32], light: false },
+            { id: "pond", title: "A Pond with a Fisherman", short: "Appian, 1868 to 1870", theme: "saturnus", file: "nocturne-pond.jpg", lens: [0.46, 0.5], light: false },
+            { id: "sunset", title: "Sunset", short: "Lalanne, 1882", theme: "saturnus", file: "nocturne-sunset.jpg", lens: [0.62, 0.42], light: false }
+        ] },
+        "gods": { name: "The gods", description: "The eight Roman gods, each in a colour of his own.", plates: [
+            { id: "saturnus", title: "Saturnus", short: "Binck, 1530", theme: "saturnus", file: "saturnus.jpg", lens: [0.485, 0.458], light: true },
+            { id: "janus", title: "Janus", short: "Audenaerd, about 1700", theme: "janus", file: "janus.jpg", lens: [0.434, 0.312], light: true },
+            { id: "apollo", title: "Apollo", short: "Binck, 16th century", theme: "apollo", file: "apollo.jpg", lens: [0.644, 0.458], light: true },
+            { id: "mars", title: "Mars", short: "Binck, 1530", theme: "mars", file: "mars.jpg", lens: [0.5, 0.458], light: true },
+            { id: "vulcanus", title: "Vulcanus", short: "Binck, 1530", theme: "vulcanus", file: "vulcanus.jpg", lens: [0.453, 0.458], light: true },
+            { id: "neptunus", title: "Neptunus", short: "Binck, 1530", theme: "neptunus", file: "neptunus.jpg", lens: [0.453, 0.458], light: true },
+            { id: "pluto", title: "Pluto", short: "Binck, 1530", theme: "pluto", file: "pluto.jpg", lens: [0.5, 0.458], light: true },
+            { id: "bacchus", title: "Bacchus", short: "Binck, 1530", theme: "bacchus", file: "bacchus.jpg", lens: [0.5, 0.458], light: true }
+        ] }
+    })
+    /// The album and the plate on the desktop. show() sets them; apply() takes them from the engine.
+    property string album: "nocturne"
+    property string plate: "battersea"
+    /// The plate on the desktop, as the album lists it.
+    readonly property var aboutPlate: plateOf(album, plate)
+    /// The lens stands where the plate puts it instead of in the middle of the screen.
+    property bool lensFollows: false
+
+    function plateOf(a, p) {
+        const al = albums[a]
+        if (!al) return null
+        for (const x of al.plates) if (x.id === p) return x
+        return al.plates[0]
+    }
+    /// The album that holds the plate of the theme `id`: the album of the gods for a god.
+    function albumOfTheme(id) {
+        for (const a of albumOrder) for (const x of albums[a].plates) if (x.id === id && x.theme === id) return a
+        return ""
+    }
+    /// The file of a plate; the light plate where the plate has one and the variant is light.
+    function plateFile(a, p) {
+        const x = plateOf(a, p)
+        if (!x) return wallpapers + gods["saturnus"].wallpaper
+        return wallpapers + (variant === "light" && x.light ? x.file.replace(".jpg", "-light.jpg") : x.file)
+    }
+    /// Puts a plate of an album on the desktop, in the colours of its theme.
+    function show(a, p) {
+        const x = plateOf(a, p)
+        if (!x) return
+        album = a
+        plate = x.id
+        preview(x.theme)
+    }
+    /// The wallpaper on the desktop, or the plate of the god or the external theme `id`.
     function wallpaper(id) {
-        id = id || current
+        if (!id) return external && external.id === current ? "file://" + external.dir + "/wallpaper.jpg" : plateFile(album, plate)
         // Every god has two plates: the dark one and, for the light variant, <god>-light.jpg
         if (gods[id]) return wallpapers + (variant === "light" ? gods[id].wallpaper.replace(".jpg", "-light.jpg") : gods[id].wallpaper)
         if (external && external.id === id) return "file://" + external.dir + "/wallpaper.jpg"
@@ -52,6 +117,14 @@ QtObject {
             external = { id: tokens.theme, name: tokens.name || tokens.theme, description: tokens.description || "", dir: tokens.dir || "", plate: tokens.plate || "", wallpaper: "wallpaper.jpg" }
         if (tokens.theme) current = tokens.theme
         if (tokens.variant) variant = tokens.variant
+        // An engine that knows the albums names the plate; one that knows only themes shows the god
+        if (tokens.album && albums[tokens.album]) {
+            album = tokens.album
+            plate = plateOf(album, tokens.plate || "").id
+        } else if (albumOfTheme(current)) {
+            album = albumOfTheme(current)
+            plate = current
+        }
         const base = themes[current] || themes["saturnus"]
         const merged = Object.assign({}, base)
         for (const k in tokens.colors) if (k in base) merged[k] = tokens.colors[k]
@@ -160,8 +233,9 @@ QtObject {
     readonly property int space6: 32  // Gap between sections.
     readonly property int space7: 48  // Outer margin of full-screen layouts.
     readonly property int space8: 64  // Left inset of the lock screen column.
-    readonly property int radiusSm: 4  // Marks: key caps, badges, the checkbox, a calendar day.
-    readonly property int radiusMd: 6  // Every plate and every control: windows, panels, cards, notifications, buttons, fields, list rows, the buttons of the top bar.
+    readonly property int radiusSm: 6  // Marks: key caps, badges, the checkbox, a calendar day.
+    readonly property int radiusMd: 8  // Every control, and every plate that holds controls at its edge: buttons, fields, list rows, wells, menus, tooltips, the plates of the top bar. Such a plate adds its inset.
+    readonly property int radiusLg: 16  // Plates that hold their content with padding: widgets, panels, dialogs, notifications, windows, the tray of the theme picker.
     readonly property int radiusPill: 999  // Switch, radio, count badges, progress.
     readonly property int lineHair: 1  // Every border and divider.
     readonly property int lineBold: 2  // The filled part of a progress line and of a ring. Tracks stay at one pixel.
@@ -170,6 +244,8 @@ QtObject {
     readonly property int icon: 16  // Edge of an icon, of the checkbox and of the radio button.
     readonly property int barHeight: 38  // What the top bar takes from the screen: the margin to the edge and one control.
     readonly property int dockRest: 5  // Height of the dock at rest: a thin tab on the bottom edge.
+    readonly property int lens: 264  // Diameter of the lens on the wallpaper.
+    readonly property int gridCell: 80  // Edge of one cell of the widget grid. A widget covers whole cells; the gap between cells is space-2.
 
     // ------------------------------------------------------------ motion
     /// True when the person asked for less motion; every duration but the theme cycle becomes 1 ms.
@@ -195,8 +271,11 @@ QtObject {
     readonly property real dimDisabled: 0.4  // Disabled controls.
     readonly property real dimInactive: 0.92  // Inactive windows.
     readonly property real dimWallpaper: 0.55  // Wallpaper brightness under the lock screen and the theme picker.
-    readonly property real glass: 0.72  // How much of a floating surface covers what is behind it: panels, dialogs, menus, the search. The compositor blurs the rest.
-    readonly property real glassLine: 0.14  // The hair line around smoked glass: the text colour at this opacity, so the edge reads on the dark and on the lit part of a plate.
+    readonly property real glass: 0.66  // How much of a floating surface covers what is behind it: widgets, panels, dialogs, menus, the search. The compositor blurs the rest.
+    readonly property real glassLine: 0.17  // The hair line around smoked glass: the text colour at this opacity, so the edge reads on the dark and on the lit part of a plate.
+    readonly property real grain: 0.05  // The grain on smoked glass: a fine noise over every plate, at most this strong.
+    readonly property real lensLight: 0.38  // How much brighter the wallpaper is inside the lens.
+    readonly property real lensContrast: 0.3  // How much more contrast the wallpaper has inside the lens.
     /// The hair line around smoked glass
     readonly property color glassEdge: alpha(text, glassLine)
 

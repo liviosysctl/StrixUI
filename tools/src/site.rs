@@ -187,6 +187,11 @@ pub fn build(b: &Build, gods: &Gods, palette: &tokens::Palette) {
     let meta = read_json(&src.root.join("design/build.json"));
     let plates = read_json(&src.root.join("design/plates.json"));
     let hotkeys = read_json(&src.root.join("design/hotkeys.json"));
+    let albums = crate::albums::Albums::load(
+        &read_json(&src.root.join("design/albums.json")),
+        gods,
+        &plates,
+    );
     let title = meta["title"].as_str().expect("title");
     let blobs = meta["blobs"].as_object().expect("blobs");
 
@@ -222,6 +227,12 @@ pub fn build(b: &Build, gods: &Gods, palette: &tokens::Palette) {
         for g in &gods.gods {
             let f = format!("{}-light.jpg", g.id);
             copy(&src.root.join("wallpapers").join(&f), &wd.join(&f));
+        }
+        for (_, p) in albums.made() {
+            copy(
+                &src.root.join("wallpapers").join(&p.file),
+                &wd.join(&p.file),
+            );
         }
         write(
             &wd.join("star-chart.svg"),
@@ -441,6 +452,15 @@ pub fn build(b: &Build, gods: &Gods, palette: &tokens::Palette) {
             credit.trim_end_matches('.')
         ));
     }
+    for (album, p) in albums.made() {
+        list.push(format!(
+            "- `{}` — {}, {}. {}.",
+            p.file,
+            album.name,
+            p.title,
+            p.credit.trim_end_matches('.')
+        ));
+    }
     let walls_md = read(&src.root.join("docs/wallpapers.md"))
         .replace("{{PLATES}}\n", &(list.join("\n") + "\n"));
     write(&out.join("assets/Wallpapers/README.md"), &walls_md);
@@ -456,7 +476,16 @@ pub fn build(b: &Build, gods: &Gods, palette: &tokens::Palette) {
             .iter()
             .map(|g| (g.id.clone(), plate(&g.id)))
             .collect();
-        crate::targets::write_all(src, out, &t, gods, &plates_by_god, &hotkeys, &icon_list);
+        crate::targets::write_all(
+            src,
+            out,
+            &t,
+            gods,
+            &plates_by_god,
+            &albums,
+            &hotkeys,
+            &icon_list,
+        );
     }
     println!(
         "{}: {components} components, {} screens",

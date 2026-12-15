@@ -20,7 +20,7 @@ const INK: [f64; 3] = [8.0, 7.0, 7.0];
 const PAPER: [f64; 3] = [186.0, 184.0, 178.0];
 const LINE: [f64; 3] = [214.0, 208.0, 196.0];
 
-/// A plate source: aic:<IIIF id>, rijks:<Micrio id>:<width> or file:<path>
+/// A plate source: aic:<IIIF id>, rijks:<Micrio id>:<width>, met:<path of the image> or file:<path>
 pub fn fetch(cache: &Path, base: &Path, source: &str) -> PathBuf {
     let (kind, rest) = source
         .split_once(':')
@@ -38,6 +38,10 @@ pub fn fetch(cache: &Path, base: &Path, source: &str) -> PathBuf {
                 format!("https://iiif.micr.io/{id}/full/{width},/0/default.jpg"),
             )
         }
+        "met" => (
+            cache.join(format!("met-{}", rest.replace('/', "-"))),
+            format!("https://images.metmuseum.org/CRDImages/{rest}"),
+        ),
         _ => panic!("unknown plate source: {source}"),
     };
     if !path.exists() {
@@ -187,15 +191,7 @@ pub fn make(scan: &Path, box_: [f64; 3], disc: Disc, print: &Print, mode: Mode, 
         }
         *p = Rgb(c.map(|v| v.round().clamp(0.0, 255.0) as u8));
     }
-    if let Some(dir) = out.parent() {
-        fs::create_dir_all(dir).expect("the wallpaper folder");
-    }
-    let file = BufWriter::new(
-        fs::File::create(out).unwrap_or_else(|e| panic!("cannot write {}: {e}", out.display())),
-    );
-    image::codecs::jpeg::JpegEncoder::new_with_quality(file, 84)
-        .encode_image(&img)
-        .expect("a JPEG");
+    save(&img, out);
 }
 
 /// A whole scene that is taller than 16:9: the part `fit` (x0, y0, x1, y1 of the scan) set whole on a
@@ -246,16 +242,107 @@ pub fn three(v: &serde_json::Value) -> [f64; 3] {
     [f(&a[0]), f(&a[1]), f(&a[2])]
 }
 
-/// strixui wallpapers [god ...]: remakes the dark and the light plate of the gods in src/wallpapers/
-pub fn gods(src: &crate::Src, gods: &crate::gods::Gods, names: &[String]) {
-    let plates = crate::read_json(&src.root.join("design/plates.json"));
+/// How the plate of an album is cut from its scan: the part `crop` (x0, y0, x1, y1 as shares of the
+/// scan) holds the picture without its margins; of that, 16:9 is taken at `anchor` (0 keeps the left
+/// or the top, 1 the right or the bottom); `grey` takes that share of its colour away
+pub struct Cut {
+    pub crop: [f64; 4],
+    pub anchor: [f64; 2],
+    pub grey: f64,
+}
+
+/// How bright a plate of an album is on average, of 255: every plate is darkened to this, so glass
+/// and text read alike on all of them
+const DEPTH: f64 = 56.0;
+
+/// The plate of an album: the picture itself, filling the screen, greyed a little and darkened
+pub fn plate(scan: &Path, cut: &Cut, out: &Path) {
+    let scan_img = image::open(scan)
+        .unwrap_or_else(|e| panic!("cannot read {}: {e}", scan.display()))
+        .to_rgb8();
+    let (sw, sh) = (f64::from(scan_img.width()), f64::from(scan_img.height()));
+    let [l, t, r, b] = cut.crop;
+    let (mut x, mut y, mut w, mut h) = (l * sw, t * sh, (r - l) * sw, (b - t) * sh);
+    let ratio = f64::from(W) / f64::from(H);
+    if w / h > ratio {
+        x += (w - h * ratio) * cut.anchor[0];
+        w = h * ratio;
+    } else {
+        y += (h - w / ratio) * cut.anchor[1];
+        h = w / ratio;
+    }
+    let part = imageops::crop_imm(&scan_img, x as u32, y as u32, w as u32, h as u32).to_image();
+    let mut img = imageops::resize(&part, W, H, FilterType::Lanczos3);
+    let mut sum = 0.0;
+    for p in img.pixels_mut() {
+        let c = p.0.map(f64::from);
+        let lum = 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
+        let c = c.map(|v| v + (lum - v) * cut.grey);
+        sum += (c[0] + c[1] + c[2]) / 3.0;
+        *p = Rgb(c.map(|v| v.round() as u8));
+    }
+    let mean = sum / f64::from(W * H);
+    // A dark print keeps most of its light, a pale sheet loses most of it
+    let f = (DEPTH / mean).clamp(0.3, 0.8);
+    for p in img.pixels_mut() {
+        *p = Rgb(p.0.map(|v| (f64::from(v) * f).round() as u8));
+    }
+    save(&img, out);
+}
+
+fn save(img: &RgbImage, out: &Path) {
+    if let Some(dir) = out.parent() {
+        fs::create_dir_all(dir).expect("the wallpaper folder");
+    }
+    let file = BufWriter::new(
+        fs::File::create(out).unwrap_or_else(|e| panic!("cannot write {}: {e}", out.display())),
+    );
+    image::codecs::jpeg::JpegEncoder::new_with_quality(file, 84)
+        .encode_image(img)
+        .expect("a JPEG");
+}
+
+/// strixui wallpapers [name ...]: remakes the plates in src/wallpapers/. A name is a god (his dark
+/// and his light plate) or an album (every plate it has of its own); without names, all of them
+pub fn remake(
+    src: &crate::Src,
+    gods: &crate::gods::Gods,
+    albums: &crate::albums::Albums,
+    names: &[String],
+) {
     let cache = src.repo.join("build/engravings");
-    let names: Vec<String> = if names.is_empty() {
+    let is_god = |n: &String| gods.gods.iter().any(|g| g.id == *n);
+    for n in names {
+        assert!(
+            is_god(n) || albums.albums.iter().any(|a| a.id == *n),
+            "{n} is neither a god nor an album"
+        );
+    }
+    let god_names: Vec<String> = if names.is_empty() {
         gods.gods.iter().map(|g| g.id.clone()).collect()
     } else {
-        names.to_vec()
+        names.iter().filter(|n| is_god(n)).cloned().collect()
     };
-    for n in &names {
+    god_plates(src, gods, &god_names, &cache);
+    for (album, p) in albums.made() {
+        if !names.is_empty() && !names.contains(&album.id) {
+            continue;
+        }
+        let (source, cut) = p.source.as_ref().expect("a source");
+        let out = src.root.join("wallpapers").join(&p.file);
+        plate(&fetch(&cache, &src.repo, source), cut, &out);
+        println!(
+            "{}  {} bytes  ({})",
+            p.file,
+            fs::metadata(&out).map(|m| m.len()).unwrap_or(0),
+            p.credit
+        );
+    }
+}
+
+fn god_plates(src: &crate::Src, gods: &crate::gods::Gods, names: &[String], cache: &Path) {
+    let plates = crate::read_json(&src.root.join("design/plates.json"));
+    for n in names {
         let p = plates.get(n).unwrap_or_else(|| panic!("no plate for {n}"));
         let t = gods.colours(n);
         let [x, y, r] = three(&p["disc"]);
@@ -263,7 +350,7 @@ pub fn gods(src: &crate::Src, gods: &crate::gods::Gods, names: &[String]) {
             accent: crate::gods::get(&t, "accent"),
             more: Vec::new(),
         };
-        let scan = fetch(&cache, &src.repo, p["source"].as_str().expect("source"));
+        let scan = fetch(cache, &src.repo, p["source"].as_str().expect("source"));
         for (mode, file) in [
             (Mode::Dark, format!("{n}.jpg")),
             (Mode::Light, format!("{n}-light.jpg")),

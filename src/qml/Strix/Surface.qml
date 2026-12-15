@@ -1,7 +1,8 @@
-// The one plate of the system: smoked glass with a hair line, the corners of every plate and a
-// shadow. Panels, cards that float, dialogs, menus and the buttons of the top bar stand on it.
-// A plate that holds controls near its edge names that distance as `inset`: its corners then round
-// by radius-md plus the inset and run parallel to the corners of the controls inside.
+// The one plate of the system: smoked glass with a fine grain, a hair line, the corners of every
+// plate and a shadow. Widgets, panels, dialogs, menus and the plates of the top bar stand on it.
+// A plate that holds its content with padding rounds by radius-lg. One that holds controls near its
+// edge names that distance as `inset`: its corners then round by radius-md plus the inset and run
+// parallel to the corners of the controls inside. The small floating plates (pop) round like a control.
 // A panel is a stage of its own (`stage`): what stands on it answers the pointer and a press that
 // runs across it. engrave(x, y) cuts it in from there as it opens (motion.md).
 //   Surface { elevation: "pop"; ... }
@@ -17,7 +18,9 @@ Item {
     property string elevation: "panel"
     /// How far the controls inside stand from the edge, where they come close to it
     property real inset: 0
-    property real radius: Theme.radiusMd + inset
+    property real radius: inset > 0 || elevation === "pop" ? Theme.radiusMd + inset : Theme.radiusLg
+    /// The grain on the glass, 0 for none
+    property real grain: Theme.grain
     /// The colour of the smoke: a control on glass of its own raises it under the pointer
     property color tint: Theme.surface
     property color borderColor: Theme.glassEdge
@@ -67,6 +70,16 @@ Item {
             blurMax: 64
             shadowBlur: root.sh ? root.sh[1] / 64 : 0
         }
+    }
+
+    // The grain: one pass on the graphics card, nothing where Qt draws in software
+    ShaderEffect {
+        anchors.fill: parent
+        visible: root.grain > 0 && GraphicsInfo.api !== GraphicsInfo.Software
+        property real strength: root.grain
+        property real radius: root.radius
+        property size size: Qt.size(width, height)
+        fragmentShader: Qt.resolvedUrl("grain.frag.qsb")
     }
 
     // Made the first time it is cut in: most plates never are

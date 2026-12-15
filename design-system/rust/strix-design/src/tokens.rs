@@ -27,9 +27,11 @@ pub const SPACE_7: Px = 48;
 pub const SPACE_8: Px = 64;
 
 /// Marks: key caps, badges, the checkbox, a calendar day.
-pub const RADIUS_SM: Px = 4;
-/// Every plate and every control: windows, panels, cards, notifications, buttons, fields, list rows, the buttons of the top bar.
-pub const RADIUS_MD: Px = 6;
+pub const RADIUS_SM: Px = 6;
+/// Every control, and every plate that holds controls at its edge: buttons, fields, list rows, wells, menus, tooltips, the plates of the top bar. Such a plate adds its inset.
+pub const RADIUS_MD: Px = 8;
+/// Plates that hold their content with padding: widgets, panels, dialogs, notifications, windows, the tray of the theme picker.
+pub const RADIUS_LG: Px = 16;
 /// Switch, radio, count badges, progress.
 pub const RADIUS_PILL: Px = 999;
 
@@ -48,6 +50,10 @@ pub const ICON: Px = 16;
 pub const BAR_HEIGHT: Px = 38;
 /// Height of the dock at rest: a thin tab on the bottom edge.
 pub const DOCK_REST: Px = 5;
+/// Diameter of the lens on the wallpaper.
+pub const LENS: Px = 264;
+/// Edge of one cell of the widget grid. A widget covers whole cells; the gap between cells is space-2.
+pub const GRID_CELL: Px = 80;
 
 /// Press feedback, menu hover.
 pub const DUR_INSTANT: Duration = Duration::from_millis(80);
@@ -91,10 +97,16 @@ pub const DIM_DISABLED: f32 = 0.4;
 pub const DIM_INACTIVE: f32 = 0.92;
 /// Wallpaper brightness under the lock screen and the theme picker.
 pub const DIM_WALLPAPER: f32 = 0.55;
-/// How much of a floating surface covers what is behind it: panels, dialogs, menus, the search. The compositor blurs the rest.
-pub const GLASS: f32 = 0.72;
+/// How much of a floating surface covers what is behind it: widgets, panels, dialogs, menus, the search. The compositor blurs the rest.
+pub const GLASS: f32 = 0.66;
 /// The hair line around smoked glass: the text colour at this opacity, so the edge reads on the dark and on the lit part of a plate.
-pub const GLASS_LINE: f32 = 0.14;
+pub const GLASS_LINE: f32 = 0.17;
+/// The grain on smoked glass: a fine noise over every plate, at most this strong.
+pub const GRAIN: f32 = 0.05;
+/// How much brighter the wallpaper is inside the lens.
+pub const LENS_LIGHT: f32 = 0.38;
+/// How much more contrast the wallpaper has inside the lens.
+pub const LENS_CONTRAST: f32 = 0.3;
 
 /// How far the pointer reaches. A card under it catches its light within a quarter of it, and a press reaches rows, cards and chips within 1.6 times it. What the pointer is on answers where it stands and never moves.
 pub const REACH: f32 = 260.0;

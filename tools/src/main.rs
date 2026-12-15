@@ -3,7 +3,7 @@
 //!     strixui build                  writes design-system/ and a local preview under build/preview/
 //!     strixui build --artifact DIR   the same system as the Claude Design System artifact expects it
 //!     strixui check                  contrast of every colour pair and of every god theme
-//!     strixui wallpapers [god ...]   remakes the plates of the gods in src/wallpapers/
+//!     strixui wallpapers [name ...]  remakes the plates of a god or of an album in src/wallpapers/
 //!     strixui pack REPO [--check]    a theme repository from its source.toml
 //!     strixui render [name ...] [--scale N]
 //!                                    PNG of every preview into build/renders/ (headless Chromium)
@@ -12,6 +12,7 @@
 //!
 //! Every value comes from src/design/; nothing in design-system/ is edited by hand.
 
+mod albums;
 mod check;
 mod colour;
 mod gods;
@@ -66,7 +67,7 @@ fn repo() -> PathBuf {
 }
 
 const USAGE: &str =
-    "usage: strixui build [--artifact DIR] | check | wallpapers [god ...] | pack REPO [--check]
+    "usage: strixui build [--artifact DIR] | check | wallpapers [name ...] | pack REPO [--check]
                | render [name ...] [--scale N] | render-qml [theme ...] [--tokens FILE]";
 
 fn status(ok: bool) -> ExitCode {
@@ -110,6 +111,11 @@ fn main() -> ExitCode {
     };
     let gods = gods::Gods::load(&read_json(&src.root.join("design/gods.json")));
     let palette = tokens::Palette::load(&read_json(&src.root.join("design/palette.json")));
+    let albums = albums::Albums::load(
+        &read_json(&src.root.join("design/albums.json")),
+        &gods,
+        &read_json(&src.root.join("design/plates.json")),
+    );
     match args
         .iter()
         .map(String::as_str)
@@ -148,7 +154,7 @@ fn main() -> ExitCode {
         }
         ["wallpapers", names @ ..] => {
             let names: Vec<String> = names.iter().map(|s| s.to_string()).collect();
-            wallpapers::gods(&src, &gods, &names);
+            wallpapers::remake(&src, &gods, &albums, &names);
             ExitCode::SUCCESS
         }
         ["pack", repo] => status(pack::build(&src, &gods, &absolute(repo), false)),

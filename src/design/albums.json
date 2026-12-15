@@ -1,0 +1,283 @@
+{
+ "default": "nocturne",
+ "albums": [
+  {
+   "id": "nocturne",
+   "name": "Nocturne",
+   "description": "Dusk and weather in etching, lithotint and mezzotint.",
+   "theme": "saturnus",
+   "plates": [
+    {
+     "id": "battersea",
+     "title": "Nocturne",
+     "short": "Whistler, 1878",
+     "credit": "James McNeill Whistler, Nocturne: The Thames at Battersea, lithotint, 1878. The Metropolitan Museum of Art 17.3.159, public domain",
+     "source": "met:dp/original/DP813769.jpg",
+     "crop": [
+      0.02,
+      0.03,
+      0.98,
+      0.97
+     ],
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "grey": 0.35,
+     "lens": [
+      0.36,
+      0.5
+     ]
+    },
+    {
+     "id": "trees",
+     "title": "The Three Trees",
+     "short": "Rembrandt, 1643",
+     "credit": "Rembrandt van Rijn, The Three Trees, etching, engraving and drypoint, 1643. The Metropolitan Museum of Art 29.107.31, public domain",
+     "source": "met:dp/original/DP814596.jpg",
+     "crop": [
+      0.035,
+      0.03,
+      0.965,
+      0.97
+     ],
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "grey": 0.35,
+     "lens": [
+      0.37,
+      0.36
+     ]
+    },
+    {
+     "id": "venice",
+     "title": "Nocturne, Venice",
+     "short": "Whistler, 1879 to 1880",
+     "credit": "James McNeill Whistler, Nocturne, etching and drypoint, 1879 to 1880. The Metropolitan Museum of Art 17.3.86, public domain",
+     "source": "met:dp/original/DP813608.jpg",
+     "crop": [
+      0.03,
+      0.03,
+      0.97,
+      0.92
+     ],
+     "anchor": [
+      0.5,
+      0.2
+     ],
+     "grey": 0.35,
+     "lens": [
+      0.39,
+      0.42
+     ]
+    },
+    {
+     "id": "limehouse",
+     "title": "Limehouse",
+     "short": "Whistler, 1878",
+     "credit": "James McNeill Whistler, Limehouse, lithotint, 1878. The Metropolitan Museum of Art 17.3.158, public domain",
+     "source": "met:dp/original/DP813772.jpg",
+     "crop": [
+      0.02,
+      0.02,
+      0.98,
+      0.9
+     ],
+     "anchor": [
+      0.5,
+      0.3
+     ],
+     "grey": 0.35,
+     "lens": [
+      0.52,
+      0.42
+     ]
+    },
+    {
+     "id": "tower",
+     "title": "The Lonely Tower",
+     "short": "Palmer, 1879",
+     "credit": "Samuel Palmer, The Lonely Tower, etching, 1879. The Metropolitan Museum of Art 1986.1232.2, public domain",
+     "source": "met:dp/original/DP108221.jpg",
+     "crop": [
+      0.01,
+      0.01,
+      0.99,
+      0.93
+     ],
+     "anchor": [
+      0.5,
+      0.3
+     ],
+     "grey": 0.35,
+     "lens": [
+      0.62,
+      0.52
+     ]
+    },
+    {
+     "id": "weymouth",
+     "title": "Weymouth Bay",
+     "short": "Lucas after Constable, 1830",
+     "credit": "David Lucas after John Constable, Weymouth Bay, mezzotint, 1830. The Metropolitan Museum of Art 27.4.27, public domain",
+     "source": "met:dp/original/DP875021.jpg",
+     "crop": [
+      0.1,
+      0.1,
+      0.9,
+      0.89
+     ],
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "grey": 0.35,
+     "lens": [
+      0.62,
+      0.45
+     ]
+    },
+    {
+     "id": "evening",
+     "title": "Summer Evening",
+     "short": "Lucas after Constable, 1829",
+     "credit": "David Lucas after John Constable, Summer Evening, mezzotint, 1829. The Metropolitan Museum of Art 38.23.4, public domain",
+     "source": "met:dp/original/DP874876.jpg",
+     "crop": [
+      0.08,
+      0.1,
+      0.91,
+      0.86
+     ],
+     "anchor": [
+      0.5,
+      0.4
+     ],
+     "grey": 0.35,
+     "lens": [
+      0.45,
+      0.28
+     ]
+    },
+    {
+     "id": "spring",
+     "title": "Spring",
+     "short": "Lucas after Constable, 1829",
+     "credit": "David Lucas after John Constable, Spring, mezzotint, 1829. The Metropolitan Museum of Art 26.67.2, public domain",
+     "source": "met:dp/original/DP874908.jpg",
+     "crop": [
+      0.02,
+      0.1,
+      0.98,
+      0.84
+     ],
+     "anchor": [
+      0.75,
+      0.5
+     ],
+     "grey": 0.35,
+     "lens": [
+      0.52,
+      0.3
+     ]
+    },
+    {
+     "id": "ploughman",
+     "title": "The Early Ploughman",
+     "short": "Palmer, before 1861",
+     "credit": "Samuel Palmer, The Early Ploughman, etching, begun before 1861. The Metropolitan Museum of Art 17.21.47, public domain",
+     "source": "met:dp/original/DP843421.jpg",
+     "crop": [
+      0.15,
+      0.14,
+      0.85,
+      0.8
+     ],
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "grey": 0.35,
+     "lens": [
+      0.4,
+      0.42
+     ]
+    },
+    {
+     "id": "thun",
+     "title": "Lake of Thun",
+     "short": "Turner, 1808",
+     "credit": "Joseph Mallord William Turner, Lake of Thun, from the Liber Studiorum, etching and mezzotint, 1808. The Metropolitan Museum of Art 17.21.60, public domain",
+     "source": "met:dp/original/DP821376.jpg",
+     "crop": [
+      0.08,
+      0.1,
+      0.92,
+      0.89
+     ],
+     "anchor": [
+      0.5,
+      0.4
+     ],
+     "grey": 0.62,
+     "lens": [
+      0.6,
+      0.32
+     ]
+    },
+    {
+     "id": "pond",
+     "title": "A Pond with a Fisherman",
+     "short": "Appian, 1868 to 1870",
+     "credit": "Adolphe Appian, A Pond with a Fisherman along the River Ain, charcoal, 1868 to 1870. The Metropolitan Museum of Art 1998.359, public domain",
+     "source": "met:dp/original/DP312771.jpg",
+     "crop": [
+      0.01,
+      0.02,
+      0.99,
+      0.97
+     ],
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "grey": 0.35,
+     "lens": [
+      0.46,
+      0.5
+     ]
+    },
+    {
+     "id": "sunset",
+     "title": "Sunset",
+     "short": "Lalanne, 1882",
+     "credit": "Maxime Lalanne, Sunset, etching, 1882. The Metropolitan Museum of Art 1987.1182.10, public domain",
+     "source": "met:dp/original/DP-46722-001.jpg",
+     "crop": [
+      0.14,
+      0.18,
+      0.87,
+      0.8
+     ],
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "grey": 0.35,
+     "lens": [
+      0.62,
+      0.42
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gods",
+   "name": "The gods",
+   "description": "The eight Roman gods, each in a colour of his own.",
+   "gods": true
+  }
+ ]
+}

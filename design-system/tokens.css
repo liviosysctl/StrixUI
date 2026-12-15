@@ -212,8 +212,9 @@
   --space-6: 32px;
   --space-7: 48px;
   --space-8: 64px;
-  --radius-sm: 4px;
-  --radius-md: 6px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
   --radius-pill: 999px;
   --line-hair: 1px;
   --line-bold: 2px;
@@ -222,6 +223,8 @@
   --icon: 16px;
   --bar-height: 38px;
   --dock-rest: 5px;
+  --lens: 264px;
+  --grid-cell: 80px;
   --dur-instant: 80ms;
   --dur-fast: 140ms;
   --dur-base: 220ms;
@@ -240,8 +243,11 @@
   --dim-disabled: 0.4;
   --dim-inactive: 0.92;
   --dim-wallpaper: 0.55;
-  --glass: 0.72;
-  --glass-line: 0.14;
+  --glass: 0.66;
+  --glass-line: 0.17;
+  --grain: 0.05;
+  --lens-light: 0.38;
+  --lens-contrast: 0.3;
   --reach: 260px;
   --wave: 1.8;
   --spring: 3.6;

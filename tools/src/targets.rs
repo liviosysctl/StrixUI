@@ -6,6 +6,7 @@
 //!
 //! Hand-written parts live in src/rust/ and src/qml/; this adds the generated ones.
 
+use crate::albums::Albums;
 use crate::gods::Gods;
 use crate::{Src, py, read, write};
 use regex::Regex;
@@ -749,6 +750,77 @@ mod tests {
 }
 "#;
 
+/// albums.rs of the crate: every album with its plates
+fn rust_albums(src: &Src, albums: &Albums) -> String {
+    let mut o = vec![
+        format!("//! The albums of the theme picker. {GENERATED}"),
+        String::new(),
+        "/// One plate of an album: a wallpaper and the colour theme it is shown in.".into(),
+        "#[derive(Clone, Copy, Debug, PartialEq)]".into(),
+        "pub struct Plate {".into(),
+        "    pub id: &'static str,".into(),
+        "    pub title: &'static str,".into(),
+        "    /// Who made it and when, as short as the picker shows it.".into(),
+        "    pub short: &'static str,".into(),
+        "    pub credit: &'static str,".into(),
+        "    /// Id of the theme whose colours the plate is shown in.".into(),
+        "    pub theme: &'static str,".into(),
+        "    /// File in `assets/Wallpapers/`.".into(),
+        "    pub file: &'static str,".into(),
+        "    /// Where the lens sits when it follows the picture: shares of the width and the height."
+            .into(),
+        "    pub lens: (f32, f32),".into(),
+        "}".into(),
+        String::new(),
+        "/// A set of plates the theme picker leafs through.".into(),
+        "#[derive(Clone, Copy, Debug, PartialEq)]".into(),
+        "pub struct Album {".into(),
+        "    pub id: &'static str,".into(),
+        "    pub name: &'static str,".into(),
+        "    pub description: &'static str,".into(),
+        "    pub plates: &'static [Plate],".into(),
+        "}".into(),
+        String::new(),
+        "impl Album {".into(),
+        "    pub fn plate(&self, id: &str) -> Option<&'static Plate> {".into(),
+        "        self.plates.iter().find(|p| p.id == id)".into(),
+        "    }".into(),
+        "}".into(),
+        String::new(),
+        "/// Every album in the order of the picker, the default first.".into(),
+        format!("pub const ALBUMS: [Album; {}] = [", albums.albums.len()),
+    ];
+    for a in &albums.albums {
+        o.push("    Album {".into());
+        o.push(format!("        id: {:?},", a.id));
+        o.push(format!("        name: {:?},", a.name));
+        o.push(format!("        description: {:?},", a.description));
+        o.push("        plates: &[".into());
+        for p in &a.plates {
+            o.push(format!(
+                "            Plate {{ id: {:?}, title: {:?}, short: {:?}, credit: {:?}, theme: {:?}, file: {:?}, lens: ({:?}, {:?}) }},",
+                p.id, p.title, p.short, p.credit, p.theme, p.file,
+                py::round(p.lens[0], 3), py::round(p.lens[1], 3)
+            ));
+        }
+        o.push("        ],".into());
+        o.push("    },".into());
+    }
+    o.push("];".into());
+    o.push(String::new());
+    o.push("pub fn album(id: &str) -> Option<&'static Album> {".into());
+    o.push("    ALBUMS.iter().find(|a| a.id == id)".into());
+    o.push("}".into());
+    o.push(String::new());
+    o.push("pub fn default_album() -> &'static Album {".into());
+    o.push("    &ALBUMS[0]".into());
+    o.push("}".into());
+    o.push(String::new());
+    o.push(read(&src.root.join("templates/album-tests.rs")));
+    o.join("\n")
+}
+
+#[allow(clippy::too_many_arguments)]
 fn write_rust(
     src: &Src,
     out: &Path,
@@ -756,6 +828,7 @@ fn write_rust(
     tables: &[(String, Table)],
     gods: &Gods,
     plates: &[(String, String)],
+    albums: &Albums,
     hotkeys: &Value,
 ) {
     let d = out.join("rust/strix-design");
@@ -766,11 +839,12 @@ fn write_rust(
         &rust_themes(src, t, tables, gods, plates),
     );
     write(&d.join("src/hotkeys.rs"), &rust_hotkeys(hotkeys));
+    write(&d.join("src/albums.rs"), &rust_albums(src, albums));
     // rustfmt, when it is there, so the generated code reads like the rest; cargo fmt --check stays clean
     let status = std::process::Command::new("rustfmt")
         .args(["--edition", "2024", "--config-path"])
         .arg(d.join("rustfmt.toml"))
-        .args(["tokens.rs", "themes.rs", "hotkeys.rs"].map(|f| d.join("src").join(f)))
+        .args(["tokens.rs", "themes.rs", "hotkeys.rs", "albums.rs"].map(|f| d.join("src").join(f)))
         .status();
     if let Ok(status) = status {
         assert!(status.success(), "rustfmt failed");
@@ -1019,6 +1093,7 @@ fn theme_qml(
     tables: &[(String, Table)],
     gods: &Gods,
     plates: &[(String, String)],
+    albums: &Albums,
 ) -> String {
     let all: Vec<&Value> = t["color"]["tokens"]
         .as_array()
@@ -1184,7 +1259,46 @@ fn theme_qml(
             )
         })
         .collect();
+    let album_info: Vec<String> = albums
+        .albums
+        .iter()
+        .map(|a| {
+            let plates: Vec<String> = a
+                .plates
+                .iter()
+                .map(|p| {
+                    format!(
+                        "            {{ id: {}, title: {}, short: {}, theme: {}, file: {}, lens: [{}, {}], light: {} }}",
+                        py::quote(&p.id),
+                        py::quote(&p.title),
+                        py::quote(&p.short),
+                        py::quote(&p.theme),
+                        py::quote(&p.file),
+                        py::g(py::round(p.lens[0], 3)),
+                        py::g(py::round(p.lens[1], 3)),
+                        p.source.is_none()
+                    )
+                })
+                .collect();
+            format!(
+                "        {}: {{ name: {}, description: {}, plates: [\n{}\n        ] }}",
+                py::quote(&a.id),
+                py::quote(&a.name),
+                py::quote(&a.description),
+                plates.join(",\n")
+            )
+        })
+        .collect();
+    let album_order: Vec<Value> = albums
+        .albums
+        .iter()
+        .map(|a| Value::String(a.id.clone()))
+        .collect();
     let fills = [
+        ("albums", album_info.join(",\n")),
+        ("albumOrder", py::json(&Value::Array(album_order), None)),
+        ("album", albums.albums[0].id.clone()),
+        ("plate", albums.albums[0].plates[0].id.clone()),
         ("generated", GENERATED.to_string()),
         ("order", py::json(&Value::Array(order), None)),
         ("themes", themes.join(",\n")),
@@ -1218,6 +1332,7 @@ fn theme_qml(
     .into_owned()
 }
 
+#[allow(clippy::too_many_arguments)]
 fn write_qml(
     src: &Src,
     out: &Path,
@@ -1225,6 +1340,7 @@ fn write_qml(
     tables: &[(String, Table)],
     gods: &Gods,
     plates: &[(String, String)],
+    albums: &Albums,
     icons: &[(String, String)],
 ) {
     let d = out.join("qml");
@@ -1232,7 +1348,7 @@ fn write_qml(
     let m = d.join("Strix");
     write(
         &m.join("Theme.qml"),
-        &theme_qml(src, t, tables, gods, plates),
+        &theme_qml(src, t, tables, gods, plates, albums),
     );
     write(&m.join("Icons.qml"), &icons_qml(icons));
     for f in crate::site::sorted(&src.root.join("fonts")) {
@@ -1243,12 +1359,14 @@ fn write_qml(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn write_all(
     src: &Src,
     out: &Path,
     t: &Value,
     gods: &Gods,
     plates: &[(String, String)],
+    albums: &Albums,
     hotkeys: &Value,
     icons: &[(String, String)],
 ) {
@@ -1258,9 +1376,9 @@ pub fn write_all(
         .iter()
         .map(|g| (g.id.clone(), table(t, &g.id, &first)))
         .collect();
-    write_rust(src, out, t, &tables, gods, plates, hotkeys);
+    write_rust(src, out, t, &tables, gods, plates, albums, hotkeys);
     write_theme_toml(src, out, &tables, gods);
-    write_qml(src, out, t, &tables, gods, plates, icons);
+    write_qml(src, out, t, &tables, gods, plates, albums, icons);
 }
 
 pub fn copy_tree(from: &Path, to: &Path) {

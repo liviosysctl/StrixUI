@@ -26,8 +26,50 @@ QtObject {
     property var external: null
     /// Name, description and plate of the theme in use, built in or external.
     readonly property var about: gods[current] || (external && external.id === current ? external : gods["{{default}}"])
+    /// Ids of the albums in the order of the theme picker, the default first.
+    readonly property var albumOrder: {{albumOrder}}
+    /// Name, description and plates of every album. A plate has id, title, short (who and when),
+    /// theme (the colours it is shown in), file, lens (where the lens sits when it follows the
+    /// picture, as shares of the width and the height) and light (it has a plate for the light variant).
+    readonly property var albums: ({
+{{albums}}
+    })
+    /// The album and the plate on the desktop. show() sets them; apply() takes them from the engine.
+    property string album: "{{album}}"
+    property string plate: "{{plate}}"
+    /// The plate on the desktop, as the album lists it.
+    readonly property var aboutPlate: plateOf(album, plate)
+    /// The lens stands where the plate puts it instead of in the middle of the screen.
+    property bool lensFollows: false
+
+    function plateOf(a, p) {
+        const al = albums[a]
+        if (!al) return null
+        for (const x of al.plates) if (x.id === p) return x
+        return al.plates[0]
+    }
+    /// The album that holds the plate of the theme `id`: the album of the gods for a god.
+    function albumOfTheme(id) {
+        for (const a of albumOrder) for (const x of albums[a].plates) if (x.id === id && x.theme === id) return a
+        return ""
+    }
+    /// The file of a plate; the light plate where the plate has one and the variant is light.
+    function plateFile(a, p) {
+        const x = plateOf(a, p)
+        if (!x) return wallpapers + gods["{{default}}"].wallpaper
+        return wallpapers + (variant === "light" && x.light ? x.file.replace(".jpg", "-light.jpg") : x.file)
+    }
+    /// Puts a plate of an album on the desktop, in the colours of its theme.
+    function show(a, p) {
+        const x = plateOf(a, p)
+        if (!x) return
+        album = a
+        plate = x.id
+        preview(x.theme)
+    }
+    /// The wallpaper on the desktop, or the plate of the god or the external theme `id`.
     function wallpaper(id) {
-        id = id || current
+        if (!id) return external && external.id === current ? "file://" + external.dir + "/wallpaper.jpg" : plateFile(album, plate)
         // Every god has two plates: the dark one and, for the light variant, <god>-light.jpg
         if (gods[id]) return wallpapers + (variant === "light" ? gods[id].wallpaper.replace(".jpg", "-light.jpg") : gods[id].wallpaper)
         if (external && external.id === id) return "file://" + external.dir + "/wallpaper.jpg"
@@ -45,6 +87,14 @@ QtObject {
             external = { id: tokens.theme, name: tokens.name || tokens.theme, description: tokens.description || "", dir: tokens.dir || "", plate: tokens.plate || "", wallpaper: "wallpaper.jpg" }
         if (tokens.theme) current = tokens.theme
         if (tokens.variant) variant = tokens.variant
+        // An engine that knows the albums names the plate; one that knows only themes shows the god
+        if (tokens.album && albums[tokens.album]) {
+            album = tokens.album
+            plate = plateOf(album, tokens.plate || "").id
+        } else if (albumOfTheme(current)) {
+            album = albumOfTheme(current)
+            plate = current
+        }
         const base = themes[current] || themes["{{default}}"]
         const merged = Object.assign({}, base)
         for (const k in tokens.colors) if (k in base) merged[k] = tokens.colors[k]
