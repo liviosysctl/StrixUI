@@ -204,4 +204,4 @@ hl.animation({ leaf = "workspaces",       enabled = true, speed = 3.6, bezier = 
 hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3.6, bezier = "ease-out",    style = "slidefadevert 20%" })
 ```
 
-Shell layers only fade at the compositor level, because the shell animates its own surfaces (a panel growing out of the dock is drawn by the shell, not by Hyprland). Window geometry to match: border 1px, rounding 4, gaps in 6 and out 12, active border `border-active` (the accent quietened, never the full accent), inactive border `border`, shadow range 22 with the colour of `shadow-window`, inactive opacity `dim-inactive`.
+Shell layers only fade at the compositor level, because the shell animates its own surfaces (a panel growing out of the dock is drawn by the shell, not by Hyprland). Window geometry to match: border 1px, rounding 6, gaps in 6 and out 12, active border `border-active` (the accent quietened, never the full accent), inactive border `border`, shadow range 22 with the colour of `shadow-window`, inactive opacity `dim-inactive`.

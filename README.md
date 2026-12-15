@@ -2,9 +2,9 @@
 
 The design system of Strix: tokens, components, screens and motion for every surface of the system, built for Quickshell (QML) with Rust behind it: the shell and every app of Strix. An HTML bundle of the same components draws the previews.
 
-![The eight gods](docs/renders/Themes-plates.jpg)
+Strix shows a plate of an album: a wallpaper and the colour theme it is shown in. Nocturne, twelve prints of dusk and weather, is the default; the eight Roman gods (Saturnus, Janus, Apollo, Mars, Vulcanus, Neptunus, Pluto and Bacchus) are one album, each in his colours. The theme picker leafs through albums and plates, and the desktop moves on to another plate of its album every 10 minutes unless the plate is kept.
 
-Strix has one theme per Roman god: Saturnus (Strix red, the default), Janus, Apollo, Mars, Vulcanus, Neptunus, Pluto and Bacchus. Each theme is a wallpaper, dark and light, and a set of colour tokens. The theme picker sets both, and the desktop moves on to another god every 10 minutes unless the theme is kept.
+![The eight gods](docs/renders/Themes-plates.jpg)
 
 ![Lock screen](docs/renders/LockScreen.png)
 
@@ -77,3 +77,5 @@ Then publish `build/artifact/project/` to the artifact listed in `tools/artifact
 
 - A test that compares the QML and HTML renderings pixel by pixel; today they are compared by eye.
 - The grain over the wallpaper in QML (HTML has it).
+- The HTML previews still draw the gods as the themes and the old theme picker; the albums, the lens, the widget grid and the panel of the top bar exist in QML only.
+- The light plates of Nocturne: in the light variant its plates stay dark.
