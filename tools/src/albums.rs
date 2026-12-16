@@ -101,6 +101,7 @@ impl Albums {
                                         crop: numbers(p, "crop"),
                                         anchor: numbers(p, "anchor"),
                                         grey: p["grey"].as_f64().expect("grey"),
+                                        smooth: p["smooth"].as_f64().unwrap_or(0.0),
                                     },
                                 )),
                             }

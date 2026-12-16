@@ -244,11 +244,15 @@ pub fn three(v: &serde_json::Value) -> [f64; 3] {
 
 /// How the plate of an album is cut from its scan: the part `crop` (x0, y0, x1, y1 as shares of the
 /// scan) holds the picture without its margins; of that, 16:9 is taken at `anchor` (0 keeps the left
-/// or the top, 1 the right or the bottom); `grey` takes that share of its colour away
+/// or the top, 1 the right or the bottom); `grey` takes that share of its colour away. `smooth` takes
+/// the grain of the paper and the stone out of a tonal print (a lithotint, an aquatint, a
+/// mezzotint) and keeps its forms: it is the threshold of an edge-keeping filter, the variance (of
+/// 0 to 1) below which a patch counts as grain. 0, for an etching of lines, leaves the plate as it is.
 pub struct Cut {
     pub crop: [f64; 4],
     pub anchor: [f64; 2],
     pub grey: f64,
+    pub smooth: f64,
 }
 
 /// How bright a plate of an album is on average, of 255: every plate is darkened to this, so glass
@@ -287,7 +291,73 @@ pub fn plate(scan: &Path, cut: &Cut, out: &Path) {
     for p in img.pixels_mut() {
         *p = Rgb(p.0.map(|v| (f64::from(v) * f).round() as u8));
     }
+    if cut.smooth > 0.0 {
+        img = smoothed(&img, 6, cut.smooth);
+    }
     save(&img, out);
+}
+
+/// A guided filter (He, Sun, Tang), guided by the plate's own brightness: in a window of `r` pixels
+/// around each point, what varies less than `eps` (of 0 to 1, squared) is grain and is averaged
+/// away, an edge or a line that varies more stays. It runs in O(n) on sums over the window.
+fn smoothed(img: &RgbImage, r: u32, eps: f64) -> RgbImage {
+    let (w, h) = (img.width() as usize, img.height() as usize);
+    let n = w * h;
+    let mut ch = [vec![0.0; n], vec![0.0; n], vec![0.0; n]];
+    let mut g = vec![0.0; n];
+    for (i, p) in img.pixels().enumerate() {
+        let c = p.0.map(|v| f64::from(v) / 255.0);
+        for k in 0..3 {
+            ch[k][i] = c[k];
+        }
+        g[i] = 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
+    }
+    let mean = |v: &[f64]| window_mean(v, w, h, r as usize);
+    let gg: Vec<f64> = g.iter().map(|v| v * v).collect();
+    let mg = mean(&g);
+    let var: Vec<f64> = mean(&gg).iter().zip(&mg).map(|(a, m)| a - m * m).collect();
+    let mut out = RgbImage::new(img.width(), img.height());
+    let mut done = [vec![0.0; n], vec![0.0; n], vec![0.0; n]];
+    for k in 0..3 {
+        let p = &ch[k];
+        let gp: Vec<f64> = g.iter().zip(p).map(|(a, b)| a * b).collect();
+        let mp = mean(p);
+        let mgp = mean(&gp);
+        let a: Vec<f64> = (0..n)
+            .map(|i| (mgp[i] - mg[i] * mp[i]) / (var[i] + eps))
+            .collect();
+        let b: Vec<f64> = (0..n).map(|i| mp[i] - a[i] * mg[i]).collect();
+        let (ma, mb) = (mean(&a), mean(&b));
+        done[k] = (0..n).map(|i| ma[i] * g[i] + mb[i]).collect();
+    }
+    for (i, px) in out.pixels_mut().enumerate() {
+        *px = Rgb([0, 1, 2].map(|k| (done[k][i] * 255.0).round().clamp(0.0, 255.0) as u8));
+    }
+    out
+}
+
+/// The mean of `v` over a square window of 2r + 1 around each point, shrunk at the edges
+fn window_mean(v: &[f64], w: usize, h: usize, r: usize) -> Vec<f64> {
+    // Sums over the rectangle from the corner to each point, one row and column more
+    let mut sum = vec![0.0; (w + 1) * (h + 1)];
+    for y in 0..h {
+        let mut row = 0.0;
+        for x in 0..w {
+            row += v[y * w + x];
+            sum[(y + 1) * (w + 1) + x + 1] = sum[y * (w + 1) + x + 1] + row;
+        }
+    }
+    let mut out = vec![0.0; w * h];
+    for y in 0..h {
+        let (y0, y1) = (y.saturating_sub(r), (y + r + 1).min(h));
+        for x in 0..w {
+            let (x0, x1) = (x.saturating_sub(r), (x + r + 1).min(w));
+            let s = sum[y1 * (w + 1) + x1] - sum[y0 * (w + 1) + x1] - sum[y1 * (w + 1) + x0]
+                + sum[y0 * (w + 1) + x0];
+            out[y * w + x] = s / ((y1 - y0) * (x1 - x0)) as f64;
+        }
+    }
+    out
 }
 
 fn save(img: &RgbImage, out: &Path) {
