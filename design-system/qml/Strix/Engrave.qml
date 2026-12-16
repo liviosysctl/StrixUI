@@ -9,7 +9,9 @@
 //   cut.playFrom(fx, fy)   from a share of its size: (0.5, 0) is the middle of the top edge
 // A thing that has no size yet (a window not shown yet) is cut in as soon as it has one.
 //   cut.out(x, y)     the same backwards: the lines narrow back to the point and the thing is gone
-// The lines nearest the point come first. Under reduced motion the thing is simply there.
+// The lines nearest the point come first. Under reduced motion, and while Theme.engraving is off
+// (as it is: a cut takes most of a second, too long for what a click opens), the thing is simply
+// there.
 import QtQuick
 
 Item {
@@ -32,11 +34,11 @@ Item {
     signal done()
 
     function play(x, y) {
-        if (Theme.reducedMotion) { progress = 1; return }
+        if (Theme.reducedMotion || !Theme.engraving) { progress = 1; return }
         start(() => Qt.point(x === undefined ? width / 2 : x, y === undefined ? height / 2 : y))
     }
     function playFrom(fx, fy) {
-        if (Theme.reducedMotion) { progress = 1; return }
+        if (Theme.reducedMotion || !Theme.engraving) { progress = 1; return }
         start(() => Qt.point(fx * width, fy * height))
     }
     /// Cuts in from the point `at` gives, once there is a size to cut
@@ -57,7 +59,7 @@ Item {
     onWidthChanged: if (waiting && width >= 2 && height >= 2) start(waiting)
     onHeightChanged: if (waiting && width >= 2 && height >= 2) start(waiting)
     function out(x, y) {
-        if (Theme.reducedMotion || width < 2 || height < 2) { progress = 0; done(); return }
+        if (Theme.reducedMotion || !Theme.engraving || width < 2 || height < 2) { progress = 0; done(); return }
         cut.stop()
         originX = x === undefined ? width / 2 : x
         originY = y === undefined ? height / 2 : y

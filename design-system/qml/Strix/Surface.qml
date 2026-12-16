@@ -40,13 +40,13 @@ Item {
 
     /// Cut in from x, y like an engraving, as a panel opens; from its middle without them
     function engrave(x, y) {
-        if (Theme.reducedMotion) return
+        if (Theme.reducedMotion || !Theme.engraving) return
         cutter.active = true
         cutter.item.play(x, y)
     }
     /// The same from a share of its size: engraveFrom(0.5, 0) cuts in from the middle of the top
     function engraveFrom(fx, fy) {
-        if (Theme.reducedMotion) return
+        if (Theme.reducedMotion || !Theme.engraving) return
         cutter.active = true
         cutter.item.playFrom(fx, fy)
     }
