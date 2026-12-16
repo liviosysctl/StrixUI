@@ -119,8 +119,8 @@ What it costs: the cut of Engrave is a shader on the graphics card (`engrave.fra
 | Carousel | browse | row slides; old middle narrows, new one widens; name rises in | `dur-slow` | `ease-in-out` | retargets |
 | Theme card | hover | brightness | `dur-fast` | `ease-out` | reverses |
 | Theme picker | open, close | fades; the plates rise into place in a wave that runs out from the chosen one, the plate below is cut in from its top | `dur-base`, plates `dur-slow` each | `ease-out`, `ease-in` | reverses from position |
-| Theme | apply | new wallpaper grows as a circle from the click point; then the picker fades | `dur-reveal`, then `dur-base` | `ease-in-out`, `ease-in` | finishes |
-| Wallpaper | the theme changes by itself (the cycle, a command) | the new engraving grows as a circle from the middle of the screen, the caption fades over; while the lock screen or the picker covers the desktop it changes at once | `dur-reveal`; caption `dur-fast` out, `dur-base` in | `ease-in-out` | finishes, the next change waits |
+| Theme | apply | the picker fades away over the desktop, which shows the new plate already | `dur-base` | `ease-in` | finishes |
+| Wallpaper | the theme changes by itself (the cycle, a command) | the new plate fades in over the old one, the lens steps back while it does; while the lock screen or the picker covers the desktop it changes at once | `dur-reveal` | `ease-in-out` | finishes, the next change waits |
 | Lock screen | lock | another god theme, plate and colours; wallpaper dims and softens; the column is cut in from the owl while its parts rise in turn | `dur-reveal`, `dur-slow` | `ease-out` | finishes |
 | Lock screen | unlock | column fades and moves 24px left; wallpaper sharpens | `dur-slow`, `dur-reveal` | `ease-in`, `ease-out` | finishes |
 | Lock screen | wrong password | field shakes; message appears | `dur-slow` | `ease-out` | restarts |
