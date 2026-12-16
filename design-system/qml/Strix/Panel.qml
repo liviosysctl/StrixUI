@@ -13,7 +13,8 @@ Surface {
     property string reading
     property string unit
     property string caption
-    /// The top corner that joins the plate of the bar: left, right or none
+    /// The top corner that joins the plate of the bar: left, right, both (a panel as wide as the
+    /// plate) or none
     property string joins: "left"
     /// One control beside the reading: a switch, a button
     property alias aside: aside.data
@@ -23,16 +24,24 @@ Surface {
     implicitHeight: sections.y + sections.height + inset
     inset: Theme.space2
     stage: true
-    squareTopLeft: joins === "left"
-    squareTopRight: joins === "right"
+    squareTopLeft: joins === "left" || joins === "both"
+    squareTopRight: joins === "right" || joins === "both"
 
     Row {
         id: head
         x: root.inset + Theme.space2
         y: root.inset + Theme.space1
         spacing: Theme.space2
-        Label { id: big; text: root.reading; textStyle: "emblem" }
+        // A long reading (the name of a network) is cut short, so the words beside it stay
+        Label {
+            id: big
+            text: root.reading
+            textStyle: "emblem"
+            elide: Text.ElideRight
+            width: Math.min(implicitWidth, root.width - 2 * head.x - aside.width - beside.width - 2 * Theme.space2)
+        }
         Column {
+            id: beside
             anchors.bottom: big.bottom
             anchors.bottomMargin: Theme.space1
             Label { text: root.unit; textStyle: "caption"; color: Theme.textMuted; visible: text !== "" }

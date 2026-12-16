@@ -5,6 +5,7 @@
 //       Chip { plate: false; iconName: "wifi"; text: "eduroam" }
 //       Chip { plate: false; iconName: "volume-2"; text: "40%" }
 //   }
+// While a Panel hangs from it (`hangs`) its lower corners are square: the plate goes on downwards.
 import QtQuick
 
 Item {
@@ -13,6 +14,8 @@ Item {
     default property alias chips: row.data
     /// Where the hair lines stand: the left edge of every shown chip but the first
     property var cuts: []
+    /// A panel hangs from it: the lower corners stay square
+    property bool hangs: false
 
     implicitWidth: row.implicitWidth
     implicitHeight: Theme.control
@@ -23,6 +26,8 @@ Item {
         anchors.fill: parent
         visible: row.implicitWidth > 0
         elevation: "pop"
+        squareBottomLeft: root.hangs
+        squareBottomRight: root.hangs
     }
 
     Row {

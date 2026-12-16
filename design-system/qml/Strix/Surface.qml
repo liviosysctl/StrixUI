@@ -22,6 +22,9 @@ Item {
     /// A top corner that joins another plate stays square: a panel under the plate of the top bar
     property bool squareTopLeft: false
     property bool squareTopRight: false
+    /// A bottom corner that a panel hangs from stays square: the plate of the top bar over its panel
+    property bool squareBottomLeft: false
+    property bool squareBottomRight: false
     /// The grain on the glass, 0 for none
     property real grain: Theme.grain
     /// The colour of the smoke: a control on glass of its own raises it under the pointer
@@ -60,6 +63,8 @@ Item {
         radius: root.radius
         topLeftRadius: root.squareTopLeft ? 0 : root.radius
         topRightRadius: root.squareTopRight ? 0 : root.radius
+        bottomLeftRadius: root.squareBottomLeft ? 0 : root.radius
+        bottomRightRadius: root.squareBottomRight ? 0 : root.radius
         border.width: Theme.lineHair
         border.color: root.borderColor
         // A little light on the upper edge, as on glass that stands upright
