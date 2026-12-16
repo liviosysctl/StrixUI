@@ -15,7 +15,6 @@
 // stands on the part of the picture under it, blurred: frosted glass, so the grain and the lines
 // of the print do not show through the widget.
 import QtQuick
-import QtQuick.Effects
 
 Item {
     id: root
@@ -182,53 +181,19 @@ Item {
                 height = Qt.binding(() => h * root.step - Theme.space2)
             }
 
-            // The picture under the widget, blurred and cut to its corners: decoded small, as it
-            // is only seen blurred, and shared by every widget
-            readonly property point at: {
-                slot.x; slot.y; root.x; root.y
-                return root.backdropArea ? root.mapToItem(root.backdropArea, slot.x, slot.y) : Qt.point(0, 0)
-            }
-            Item {
-                id: under
+            // The picture under the widget, blurred and cut to its corners (Frost). It follows the
+            // widget as it is dragged and the grid as it moves
+            Frost {
                 width: slot.width
                 height: loader.height
-                visible: false
-                clip: true
-                layer.enabled: frost.visible
-                Image {
-                    x: -slot.at.x
-                    y: -slot.at.y
-                    width: root.backdropArea ? root.backdropArea.width : 0
-                    height: root.backdropArea ? root.backdropArea.height : 0
-                    source: root.backdrop
-                    sourceSize: Qt.size(640, 0)
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                    retainWhileLoading: true
-                }
-            }
-            Rectangle {
-                id: shape
-                width: under.width
-                height: under.height
-                radius: loader.item && loader.item.radius !== undefined ? loader.item.radius : Theme.radiusLg
-                visible: false
-                layer.enabled: frost.visible
-            }
-            MultiEffect {
-                id: frost
-                width: under.width
-                height: under.height
                 visible: root.backdrop.toString() !== "" && root.backdropArea !== null && loader.status === Loader.Ready
-                source: under
-                autoPaddingEnabled: false
-                blurEnabled: true
-                blur: 1
-                blurMax: 32
-                maskEnabled: true
-                maskSource: shape
-                maskThresholdMin: 0.5
-                maskSpreadAtMin: 1
+                source: root.backdrop
+                area: root.backdropArea
+                at: {
+                    slot.x; slot.y; root.x; root.y
+                    return root.backdropArea ? root.mapToItem(root.backdropArea, slot.x, slot.y) : Qt.point(0, 0)
+                }
+                radius: loader.item && loader.item.radius !== undefined ? loader.item.radius : Theme.radiusLg
             }
 
             Loader {
