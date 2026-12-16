@@ -408,6 +408,7 @@ Rectangle {
                       playing: { name: "Now playing", w: 4, h: 2, component: playing }, notes: { name: "Note", w: 4, h: 2, component: todos } })
             layout: [{ id: "todos", type: "todos", col: 0, row: 0, w: 4, h: 2 }, { id: "focus", type: "focus", col: 10, row: 0, w: 3, h: 2 },
                      { id: "playing", type: "playing", col: 9, row: 3, w: 4, h: 2, folded: true }]
+            onChanged: (l) => layout = l
         }
     }
 

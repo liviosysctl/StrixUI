@@ -9,7 +9,7 @@
 // arranging: the cells show, a widget is dragged to other cells and sized by the grip in its
 // corner, the cross takes it off, and the shelf at the bottom lists the types that are not on the
 // grid; a press puts one into the first room that is free. Every change is told with
-// changed(layout); the grid writes no file itself.
+// changed(layout), and the owner keeps it (layout = what was told); the grid writes no file itself.
 import QtQuick
 
 Item {
@@ -32,9 +32,10 @@ Item {
 
     // What the entries hold beside their place: the grid's own model keeps only plain values
     property var extras: ({})
-    property bool telling: false
+    // What the grid last told: the owner handing the same layout back changes nothing
+    property string told: ""
 
-    onLayoutChanged: if (!telling) load()
+    onLayoutChanged: if (JSON.stringify(layout || []) !== told) load()
     Component.onCompleted: load()
 
     function load() {
@@ -56,9 +57,7 @@ Item {
             if (ex.props && Object.keys(ex.props).length) e.props = ex.props
             out.push(e)
         }
-        telling = true
-        layout = out
-        telling = false
+        told = JSON.stringify(out)
         changed(out)
     }
     function indexOf(id) {
