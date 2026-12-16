@@ -18,6 +18,7 @@ The same system is published as a Claude Design System artifact, where every com
 | `design-system/README.md` | The brand book: principles, content, colour, type, ornament, space, imagery, symbols, layout of the shell, using the system in code |
 | `design-system/motion.md` | Motion tokens, rules, the catalogue of every moving element, and the Hyprland animation block |
 | `design-system/surfaces.md` | Which surface uses which stack and takes what; how Quickshell front ends talk to Rust back ends; the HTML of the previews |
+| `design-system/albums.json` | The albums and their plates as data: id, title, who and when, theme, file and where the lens sits. The theme engine turns the plates from it |
 | `design-system/tokens.json`, `tokens.css` | Every token: colours (with the terminal colours) in eight themes, one per god, type, spacing, radius, shadow, line, size, duration, easing, opacity |
 | `design-system/qml/` | QML module `Strix` for Quickshell (Theme, Icons and 69 components) and `Strix.Shell` (ThemeFile, Backend), the fonts, `gallery.qml` |
 | `design-system/rust/strix-design/` | Rust crate for every back end: tokens, the eight themes, the theme cycle and lock rotation, the default hotkeys. No dependencies |

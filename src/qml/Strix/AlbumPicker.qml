@@ -3,7 +3,8 @@
 // made it, whether the plate is kept, where the lens stands, and the button that applies. Leafing
 // changes nothing on the desktop; a press on the middle card, the button or Enter applies, and
 // applied() names the album, the plate and the point the new plate spreads from.
-// Left and Right leaf through the albums, Up and Down through the plates, K keeps, Escape closes.
+// Left and Right leaf through the albums, Up and Down through the plates, K keeps, L changes
+// between the dark and the light variant, Escape closes.
 //   AlbumPicker { anchors.fill: parent; kept: cycle.kept; nextIn: cycle.remaining
 //       onApplied: (album, plate, from) => engine.show(album, plate); onClosed: picker.close() }
 import QtQuick
@@ -20,6 +21,8 @@ FocusScope {
     property int nextIn: 0
     signal applied(string album, string plate, point from)
     signal keptToggled(bool kept)
+    /// dark or light was asked for; the shell tells the engine
+    signal variantChosen(string variant)
     signal closed()
 
     readonly property int at: Math.max(0, Theme.albumOrder.indexOf(album))
@@ -43,6 +46,7 @@ FocusScope {
         else if (e.key === Qt.Key_Down) leaf(1)
         else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) apply(Qt.point(width / 2, height / 2))
         else if (e.key === Qt.Key_K) keptToggled(!kept)
+        else if (e.key === Qt.Key_L) variantChosen(Theme.variant === "light" ? "dark" : "light")
         else if (e.key === Qt.Key_Escape) closed()
         else return
         e.accepted = true
@@ -147,6 +151,12 @@ FocusScope {
                         Label { anchors.verticalCenter: parent.verticalCenter; text: "Lens"; color: Theme.textMuted }
                         Segmented { model: ["Centre", "In the picture"]; currentIndex: Theme.lensFollows ? 1 : 0; onActivated: (i) => Theme.lensFollows = i === 1 }
                     }
+                    Segmented {
+                        anchors.verticalCenter: parent.verticalCenter
+                        model: ["Dark", "Light"]
+                        currentIndex: Theme.variant === "light" ? 1 : 0
+                        onActivated: (i) => root.variantChosen(i === 1 ? "light" : "dark")
+                    }
                 }
                 Button {
                     anchors.right: parent.right
@@ -166,7 +176,7 @@ FocusScope {
         anchors.topMargin: Theme.space4
         spacing: Theme.space5
         Repeater {
-            model: [["Left Right", "Album"], ["Up Down", "Plate"], ["Return", "Apply"], ["K", "Keep"], ["Escape", "Close"]]
+            model: [["Left Right", "Album"], ["Up Down", "Plate"], ["Return", "Apply"], ["K", "Keep"], ["L", "Light or dark"], ["Escape", "Close"]]
             Row {
                 required property var modelData
                 spacing: Theme.space2

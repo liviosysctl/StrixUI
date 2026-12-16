@@ -234,6 +234,28 @@ pub fn build(b: &Build, gods: &Gods, palette: &tokens::Palette) {
                 &wd.join(&p.file),
             );
         }
+        // The albums as data, for whoever turns the plates: the theme engine of the distribution
+        let list: Vec<Value> = albums
+            .albums
+            .iter()
+            .map(|a| {
+                let plates: Vec<Value> = a
+                    .plates
+                    .iter()
+                    .map(|p| {
+                        json!({
+                            "id": p.id, "title": p.title, "short": p.short, "credit": p.credit,
+                            "theme": p.theme, "file": p.file, "lens": p.lens,
+                        })
+                    })
+                    .collect();
+                json!({ "id": a.id, "name": a.name, "description": a.description, "plates": plates })
+            })
+            .collect();
+        write(
+            &out.join("albums.json"),
+            &(serde_json::to_string_pretty(&list).expect("albums as JSON") + "\n"),
+        );
         write(
             &wd.join("star-chart.svg"),
             &star_chart(false, palette, &meta["stars"]),

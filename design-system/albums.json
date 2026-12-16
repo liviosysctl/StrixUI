@@ -1,0 +1,256 @@
+[
+  {
+    "id": "nocturne",
+    "name": "Nocturne",
+    "description": "Dusk and weather in etching, lithotint and mezzotint.",
+    "plates": [
+      {
+        "id": "battersea",
+        "title": "Nocturne",
+        "short": "Whistler, 1878",
+        "credit": "James McNeill Whistler, Nocturne: The Thames at Battersea, lithotint, 1878. The Metropolitan Museum of Art 17.3.159, public domain",
+        "theme": "saturnus",
+        "file": "nocturne-battersea.jpg",
+        "lens": [
+          0.36,
+          0.5
+        ]
+      },
+      {
+        "id": "trees",
+        "title": "The Three Trees",
+        "short": "Rembrandt, 1643",
+        "credit": "Rembrandt van Rijn, The Three Trees, etching, engraving and drypoint, 1643. The Metropolitan Museum of Art 29.107.31, public domain",
+        "theme": "saturnus",
+        "file": "nocturne-trees.jpg",
+        "lens": [
+          0.37,
+          0.36
+        ]
+      },
+      {
+        "id": "venice",
+        "title": "Nocturne, Venice",
+        "short": "Whistler, 1879 to 1880",
+        "credit": "James McNeill Whistler, Nocturne, etching and drypoint, 1879 to 1880. The Metropolitan Museum of Art 17.3.86, public domain",
+        "theme": "saturnus",
+        "file": "nocturne-venice.jpg",
+        "lens": [
+          0.39,
+          0.42
+        ]
+      },
+      {
+        "id": "limehouse",
+        "title": "Limehouse",
+        "short": "Whistler, 1878",
+        "credit": "James McNeill Whistler, Limehouse, lithotint, 1878. The Metropolitan Museum of Art 17.3.158, public domain",
+        "theme": "saturnus",
+        "file": "nocturne-limehouse.jpg",
+        "lens": [
+          0.52,
+          0.42
+        ]
+      },
+      {
+        "id": "tower",
+        "title": "The Lonely Tower",
+        "short": "Palmer, 1879",
+        "credit": "Samuel Palmer, The Lonely Tower, etching, 1879. The Metropolitan Museum of Art 1986.1232.2, public domain",
+        "theme": "saturnus",
+        "file": "nocturne-tower.jpg",
+        "lens": [
+          0.62,
+          0.52
+        ]
+      },
+      {
+        "id": "weymouth",
+        "title": "Weymouth Bay",
+        "short": "Lucas after Constable, 1830",
+        "credit": "David Lucas after John Constable, Weymouth Bay, mezzotint, 1830. The Metropolitan Museum of Art 27.4.27, public domain",
+        "theme": "saturnus",
+        "file": "nocturne-weymouth.jpg",
+        "lens": [
+          0.62,
+          0.45
+        ]
+      },
+      {
+        "id": "evening",
+        "title": "Summer Evening",
+        "short": "Lucas after Constable, 1829",
+        "credit": "David Lucas after John Constable, Summer Evening, mezzotint, 1829. The Metropolitan Museum of Art 38.23.4, public domain",
+        "theme": "saturnus",
+        "file": "nocturne-evening.jpg",
+        "lens": [
+          0.45,
+          0.28
+        ]
+      },
+      {
+        "id": "spring",
+        "title": "Spring",
+        "short": "Lucas after Constable, 1829",
+        "credit": "David Lucas after John Constable, Spring, mezzotint, 1829. The Metropolitan Museum of Art 26.67.2, public domain",
+        "theme": "saturnus",
+        "file": "nocturne-spring.jpg",
+        "lens": [
+          0.52,
+          0.3
+        ]
+      },
+      {
+        "id": "ploughman",
+        "title": "The Early Ploughman",
+        "short": "Palmer, before 1861",
+        "credit": "Samuel Palmer, The Early Ploughman, etching, begun before 1861. The Metropolitan Museum of Art 17.21.47, public domain",
+        "theme": "saturnus",
+        "file": "nocturne-ploughman.jpg",
+        "lens": [
+          0.4,
+          0.42
+        ]
+      },
+      {
+        "id": "thun",
+        "title": "Lake of Thun",
+        "short": "Turner, 1808",
+        "credit": "Joseph Mallord William Turner, Lake of Thun, from the Liber Studiorum, etching and mezzotint, 1808. The Metropolitan Museum of Art 17.21.60, public domain",
+        "theme": "saturnus",
+        "file": "nocturne-thun.jpg",
+        "lens": [
+          0.6,
+          0.32
+        ]
+      },
+      {
+        "id": "pond",
+        "title": "A Pond with a Fisherman",
+        "short": "Appian, 1868 to 1870",
+        "credit": "Adolphe Appian, A Pond with a Fisherman along the River Ain, charcoal, 1868 to 1870. The Metropolitan Museum of Art 1998.359, public domain",
+        "theme": "saturnus",
+        "file": "nocturne-pond.jpg",
+        "lens": [
+          0.46,
+          0.5
+        ]
+      },
+      {
+        "id": "sunset",
+        "title": "Sunset",
+        "short": "Lalanne, 1882",
+        "credit": "Maxime Lalanne, Sunset, etching, 1882. The Metropolitan Museum of Art 1987.1182.10, public domain",
+        "theme": "saturnus",
+        "file": "nocturne-sunset.jpg",
+        "lens": [
+          0.62,
+          0.42
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gods",
+    "name": "The gods",
+    "description": "The eight Roman gods, each in a colour of his own.",
+    "plates": [
+      {
+        "id": "saturnus",
+        "title": "Saturnus",
+        "short": "Binck, 1530",
+        "credit": "Jacob Binck after Giovanni Jacopo Caraglio after Rosso Fiorentino, Saturnus, from the Gods in Niches, 1530. Rijksmuseum RP-P-1951-178A, public domain",
+        "theme": "saturnus",
+        "file": "saturnus.jpg",
+        "lens": [
+          0.48515625,
+          0.4583333333333333
+        ]
+      },
+      {
+        "id": "janus",
+        "title": "Janus",
+        "short": "Audenaerd, about 1700",
+        "credit": "Janus opens the door of the year, engraved by Robert van Audenaerd after Carlo Maratta, 1685 to 1723. Rijksmuseum RP-P-OB-67.432, public domain",
+        "theme": "janus",
+        "file": "janus.jpg",
+        "lens": [
+          0.43359375,
+          0.3125
+        ]
+      },
+      {
+        "id": "apollo",
+        "title": "Apollo",
+        "short": "Binck, 16th century",
+        "credit": "Jacob Binck after Giovanni Jacopo Caraglio after Rosso Fiorentino, Apollo, from the Gods in Niches, 1510 to 1569. Rijksmuseum RP-P-H-H-91, public domain",
+        "theme": "apollo",
+        "file": "apollo.jpg",
+        "lens": [
+          0.644140625,
+          0.4583333333333333
+        ]
+      },
+      {
+        "id": "mars",
+        "title": "Mars",
+        "short": "Binck, 1530",
+        "credit": "Jacob Binck after Giovanni Jacopo Caraglio after Rosso Fiorentino, Mars, from the Gods in Niches, 1530. Rijksmuseum RP-P-1951-178I, public domain",
+        "theme": "mars",
+        "file": "mars.jpg",
+        "lens": [
+          0.5,
+          0.4583333333333333
+        ]
+      },
+      {
+        "id": "vulcanus",
+        "title": "Vulcanus",
+        "short": "Binck, 1530",
+        "credit": "Jacob Binck after Giovanni Jacopo Caraglio after Rosso Fiorentino, Vulcanus, from the Gods in Niches, 1530. Rijksmuseum RP-P-1951-178S, public domain",
+        "theme": "vulcanus",
+        "file": "vulcanus.jpg",
+        "lens": [
+          0.452734375,
+          0.4583333333333333
+        ]
+      },
+      {
+        "id": "neptunus",
+        "title": "Neptunus",
+        "short": "Binck, 1530",
+        "credit": "Jacob Binck after Giovanni Jacopo Caraglio after Rosso Fiorentino, Neptunus, from the Gods in Niches, 1530. Rijksmuseum RP-P-1951-178E, public domain",
+        "theme": "neptunus",
+        "file": "neptunus.jpg",
+        "lens": [
+          0.452734375,
+          0.4583333333333333
+        ]
+      },
+      {
+        "id": "pluto",
+        "title": "Pluto",
+        "short": "Binck, 1530",
+        "credit": "Jacob Binck after Giovanni Jacopo Caraglio after Rosso Fiorentino, Pluto, from the Gods in Niches, 1530. Rijksmuseum RP-P-1951-178G, public domain",
+        "theme": "pluto",
+        "file": "pluto.jpg",
+        "lens": [
+          0.5,
+          0.4583333333333333
+        ]
+      },
+      {
+        "id": "bacchus",
+        "title": "Bacchus",
+        "short": "Binck, 1530",
+        "credit": "Jacob Binck after Giovanni Jacopo Caraglio after Rosso Fiorentino, Bacchus, from the Gods in Niches, 1530. Rijksmuseum RP-P-1951-178Q, public domain",
+        "theme": "bacchus",
+        "file": "bacchus.jpg",
+        "lens": [
+          0.5,
+          0.4583333333333333
+        ]
+      }
+    ]
+  }
+]
