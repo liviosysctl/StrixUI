@@ -77,5 +77,6 @@ Panel 1.0 Panel.qml
 PanelSection 1.0 PanelSection.qml
 PageHead 1.0 PageHead.qml
 Frost 1.0 Frost.qml
+SettingGroup 1.0 SettingGroup.qml
 PlateThumb 1.0 PlateThumb.qml
 AlbumPicker 1.0 AlbumPicker.qml
