@@ -27,11 +27,21 @@ QtObject {
     /// Name, description and plate of the theme in use, built in or external.
     readonly property var about: gods[current] || (external && external.id === current ? external : gods["{{default}}"])
     /// Ids of the albums in the order of the theme picker, the default first.
-    readonly property var albumOrder: {{albumOrder}}
+    readonly property var albumOrder: ownAlbumOrder.concat(moreAlbums.map(a => a.id))
+    readonly property var ownAlbumOrder: {{albumOrder}}
+    /// Albums the shell adds beside the built-in ones (the themes of theme repositories): each
+    /// { id, name, description, plates }, a plate with id, title, short, theme, lens and `address`,
+    /// where its own picture is.
+    property var moreAlbums: []
     /// Name, description and plates of every album. A plate has id, title, short (who and when),
     /// theme (the colours it is shown in), file, lens (where the lens sits when it follows the
     /// picture, as shares of the width and the height) and light (it has a plate for the light variant).
-    readonly property var albums: ({
+    readonly property var albums: {
+        const all = Object.assign({}, ownAlbums)
+        for (const a of moreAlbums) all[a.id] = a
+        return all
+    }
+    readonly property var ownAlbums: ({
 {{albums}}
     })
     /// The album and the plate on the desktop. show() sets them; apply() takes them from the engine.
@@ -62,6 +72,7 @@ QtObject {
     /// The file of a plate; the light plate where the plate has one and the variant is light.
     function plateFile(a, p) {
         const x = plateOf(a, p)
+        if (x && x.address) return x.address
         if (!x) return wallpapers + gods["{{default}}"].wallpaper
         return wallpapers + (variant === "light" && x.light ? x.file.replace(".jpg", "-light.jpg") : x.file)
     }
@@ -152,6 +163,9 @@ QtObject {
     // ------------------------------------------------------------ motion
     /// True when the person asked for less motion; every duration but the theme cycle becomes 1 ms.
     property bool reducedMotion: false
+    /// Something opened is cut in like an engraving (Engrave), which takes most of a second. Off:
+    /// it is there at once and only its Presence moves it, so what a click opens is open
+    property bool engraving: false
 {{durs}}
     // easing.bezierCurve for Easing.BezierSpline: x1, y1, x2, y2 and the end point
 {{eases}}
