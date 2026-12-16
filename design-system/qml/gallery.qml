@@ -354,7 +354,7 @@ Rectangle {
 
     // ------------------------------------------------------------ the desktop: plate, lens, widgets on their grid
     Rectangle { x: 32; y: patterns.y + patterns.height + 28; width: 1216; height: Theme.lineHair; color: Theme.border }
-    Caption { x: 32; y: patterns.y + patterns.height + 44; text: "Desktop: the plate, the lens and the widgets on their grid, while they are arranged" }
+    Caption { x: 32; y: patterns.y + patterns.height + 44; text: "Desktop: the plate, the lens and the widgets on their grid, while they are arranged: a dial, a load, a battery, a signal, a cover" }
     Item {
         id: desk
         x: 32
@@ -364,13 +364,13 @@ Rectangle {
         clip: true
         Wallpaper { id: wall; anchors.fill: parent }
         Lens { area: wall; value: 0.51; title: "Updating"; text: "7 of 14 packages" }
+        // Each kind drawn for what it shows, and laid out for its shape
         Component {
             id: todos
             Widget {
-                title: "To-dos"
-                summary: "1 of 3"
                 Column {
                     spacing: Theme.space2
+                    Label { text: "To-dos"; textStyle: "subtitle" }
                     CheckBox { text: "Renew the certificate" }
                     CheckBox { text: "Push the bar spacing fix"; checked: true }
                     CheckBox { text: "Order thermal paste" }
@@ -378,36 +378,76 @@ Rectangle {
             }
         }
         Component {
-            id: focus
+            id: timer
             Widget {
-                title: "Focus"
-                summary: "25 minutes"
-                Row {
-                    spacing: Theme.space3
-                    Label { text: "25:00"; textStyle: "emblem" }
-                    Button { anchors.verticalCenter: parent.verticalCenter; text: "Start" }
+                Dial {
+                    anchors.fill: parent
+                    seconds: 21 * 60 + 40
+                    running: true
+                    Label { anchors.centerIn: parent; text: "21:40"; textStyle: "title" }
+                }
+            }
+        }
+        Component {
+            id: load
+            Widget {
+                id: w
+                Column {
+                    width: parent.width
+                    Label { text: "Processor"; textStyle: "caption"; color: Theme.textMuted }
+                    Label { text: "34 %"; textStyle: "emblem" }
+                }
+                Trace {
+                    anchors.bottom: parent.bottom
+                    width: parent.width
+                    height: parent.height - 72
+                    values: [0.12, 0.1, 0.14, 0.3, 0.52, 0.41, 0.22, 0.18, 0.2, 0.16, 0.12, 0.13, 0.35, 0.62, 0.71, 0.48, 0.3, 0.28, 0.25, 0.31, 0.34]
+                    span: 30
+                }
+            }
+        }
+        Component {
+            id: battery
+            Widget {
+                Charge { width: 150; height: 60; value: 0.76; charging: true }
+                Column {
+                    x: 174
+                    Label { text: "76 %"; textStyle: "emblem" }
+                    Label { text: "Charging, full in 40 min"; textStyle: "caption"; color: Theme.textMuted }
+                }
+                Hatch { anchors.bottom: parent.bottom; width: parent.width; height: 22; value: 0.31 }
+            }
+        }
+        Component {
+            id: wifi
+            Widget {
+                Signal { width: 56; height: 42; strength: 0.7 }
+                Column {
+                    anchors.bottom: parent.bottom
+                    width: parent.width
+                    Label { width: parent.width; text: "Home"; textStyle: "subtitle"; elide: Text.ElideRight }
+                    Label { text: "Wi-Fi, 70 %"; textStyle: "caption"; color: Theme.textMuted }
                 }
             }
         }
         Component {
             id: playing
             Widget {
-                title: "Now playing"
-                summary: "1:14 of 4:31"
-                Column {
-                    Label { text: "Nocturne in E-flat"; textStyle: "subtitle" }
-                    Label { text: "Chopin, op. 9 no. 2"; textStyle: "caption"; color: Theme.textMuted }
-                }
+                padding: 0
+                Cover { anchors.fill: parent; radius: Theme.radiusLg; source: Theme.wallpapers + "nocturne-venice.jpg" }
             }
         }
         WidgetGrid {
             anchors.fill: parent
             anchors.margins: Theme.space4
             arranging: true
-            types: ({ todos: { name: "To-dos", w: 4, h: 2, component: todos }, focus: { name: "Focus", w: 3, h: 2, component: focus },
-                      playing: { name: "Now playing", w: 4, h: 2, component: playing }, notes: { name: "Note", w: 4, h: 2, component: todos } })
-            layout: [{ id: "todos", type: "todos", col: 0, row: 0, w: 4, h: 2 }, { id: "focus", type: "focus", col: 10, row: 0, w: 3, h: 2 },
-                     { id: "playing", type: "playing", col: 9, row: 3, w: 4, h: 2, folded: true }]
+            types: ({ todos: { name: "To-dos", w: 4, h: 3, component: todos }, timer: { name: "Timer", w: 2, h: 2, component: timer },
+                      load: { name: "System", w: 4, h: 2, component: load }, battery: { name: "Battery", w: 4, h: 2, component: battery },
+                      wifi: { name: "Network", w: 2, h: 2, component: wifi }, playing: { name: "Now playing", w: 2, h: 2, component: playing },
+                      notes: { name: "Note", w: 4, h: 2, component: todos } })
+            layout: [{ id: "todos", type: "todos", col: 0, row: 0, w: 4, h: 3 }, { id: "timer", type: "timer", col: 9, row: 0, w: 2, h: 2 },
+                     { id: "load", type: "load", col: 11, row: 0, w: 2, h: 2 }, { id: "battery", type: "battery", col: 9, row: 2, w: 4, h: 2 },
+                     { id: "wifi", type: "wifi", col: 0, row: 4, w: 2, h: 2 }, { id: "playing", type: "playing", col: 2, row: 4, w: 2, h: 2 }]
             onChanged: (l) => layout = l
         }
     }

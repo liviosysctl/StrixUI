@@ -73,6 +73,12 @@ Source 1.0 Source.qml
 Lens 1.0 Lens.qml
 Widget 1.0 Widget.qml
 WidgetGrid 1.0 WidgetGrid.qml
+Trace 1.0 Trace.qml
+Hatch 1.0 Hatch.qml
+Charge 1.0 Charge.qml
+Dial 1.0 Dial.qml
+Signal 1.0 Signal.qml
+Cover 1.0 Cover.qml
 Panel 1.0 Panel.qml
 PanelSection 1.0 PanelSection.qml
 PageHead 1.0 PageHead.qml
