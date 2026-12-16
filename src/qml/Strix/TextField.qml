@@ -40,9 +40,10 @@ Column {
         width: parent.width
         height: Theme.control
         radius: root.shape === "line" ? 0 : Theme.radiusMd
-        color: root.shape === "line" ? "transparent" : Theme.surfaceSunken
+        // A well in the glass: the plate shows through it, darker, so a field on glass is no hole
+        color: root.shape === "line" ? "transparent" : Theme.alpha(Theme.surfaceSunken, field.activeFocus ? 0.7 : 0.5)
         border.width: root.shape === "line" ? 0 : Theme.lineHair
-        border.color: root.error !== "" ? Theme.error : field.activeFocus ? Theme.focus : hover.hovered ? Theme.textMuted : Theme.borderStrong
+        border.color: root.error !== "" ? Theme.error : field.activeFocus ? Theme.focus : hover.hovered ? Theme.textMuted : Theme.alpha(Theme.text, 0.28)
         Behavior on border.color { ColorAnimation { duration: Theme.durFast } }
 
         HoverHandler { id: hover }
