@@ -10,7 +10,12 @@
 // corner, the cross takes it off, and the shelf at the bottom lists the types that are not on the
 // grid; a press puts one into the first room that is free. Every change is told with
 // changed(layout), and the owner keeps it (layout = what was told); the grid writes no file itself.
+// The grid stands in the same window as the wallpaper, where the compositor blurs nothing behind
+// the glass. Given `backdrop`, the picture, and `backdropArea`, the item it fills, each widget
+// stands on the part of the picture under it, blurred: frosted glass, so the grain and the lines
+// of the print do not show through the widget.
 import QtQuick
+import QtQuick.Effects
 
 Item {
     id: root
@@ -18,7 +23,12 @@ Item {
     property var layout: []
     property var types: ({})
     property bool arranging: false
+    /// The picture behind the grid and the item it fills, for the frosted glass of the widgets
+    property url backdrop
+    property Item backdropArea: null
     signal changed(var layout)
+    /// Done was pressed on the shelf: the owner ends the arranging
+    signal done()
 
     readonly property int step: Theme.gridCell + Theme.space2
     readonly property int columns: Math.max(1, Math.floor((width + Theme.space2) / step))
@@ -172,6 +182,55 @@ Item {
                 height = Qt.binding(() => h * root.step - Theme.space2)
             }
 
+            // The picture under the widget, blurred and cut to its corners: decoded small, as it
+            // is only seen blurred, and shared by every widget
+            readonly property point at: {
+                slot.x; slot.y; root.x; root.y
+                return root.backdropArea ? root.mapToItem(root.backdropArea, slot.x, slot.y) : Qt.point(0, 0)
+            }
+            Item {
+                id: under
+                width: slot.width
+                height: loader.height
+                visible: false
+                clip: true
+                layer.enabled: frost.visible
+                Image {
+                    x: -slot.at.x
+                    y: -slot.at.y
+                    width: root.backdropArea ? root.backdropArea.width : 0
+                    height: root.backdropArea ? root.backdropArea.height : 0
+                    source: root.backdrop
+                    sourceSize: Qt.size(640, 0)
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    retainWhileLoading: true
+                }
+            }
+            Rectangle {
+                id: shape
+                width: under.width
+                height: under.height
+                radius: loader.item && loader.item.radius !== undefined ? loader.item.radius : Theme.radiusLg
+                visible: false
+                layer.enabled: frost.visible
+            }
+            MultiEffect {
+                id: frost
+                width: under.width
+                height: under.height
+                visible: root.backdrop.toString() !== "" && root.backdropArea !== null && loader.status === Loader.Ready
+                source: under
+                autoPaddingEnabled: false
+                blurEnabled: true
+                blur: 1
+                blurMax: 32
+                maskEnabled: true
+                maskSource: shape
+                maskThresholdMin: 0.5
+                maskSpreadAtMin: 1
+            }
+
             Loader {
                 id: loader
                 width: parent.width
@@ -287,12 +346,11 @@ Item {
             y: shelf.inset
             spacing: Theme.space1
             Label {
-                visible: root.shelved.length === 0
                 height: Theme.control
                 leftPadding: Theme.space3
                 rightPadding: Theme.space3
                 verticalAlignment: Text.AlignVCenter
-                text: "Every widget is on the desktop"
+                text: "Drag to move, the corner sizes, the cross takes off"
                 color: Theme.textMuted
             }
             Repeater {
@@ -305,6 +363,7 @@ Item {
                     onClicked: root.place(modelData.type)
                 }
             }
+            Button { variant: "primary"; text: "Done"; onClicked: root.done() }
         }
     }
 }

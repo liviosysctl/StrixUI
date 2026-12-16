@@ -101,12 +101,12 @@ pub const DIM_WALLPAPER: f32 = 0.55;
 pub const GLASS: f32 = 0.66;
 /// The hair line around smoked glass: the text colour at this opacity, so the edge reads on the dark and on the lit part of a plate.
 pub const GLASS_LINE: f32 = 0.17;
-/// The grain on smoked glass: a fine noise over every plate, at most this strong.
-pub const GRAIN: f32 = 0.05;
+/// The grain on smoked glass: a fine noise over every plate, at most this strong. Kept below the grain of the prints behind it, so a plate is the calm thing on the desktop.
+pub const GRAIN: f32 = 0.02;
 /// How much brighter the wallpaper is inside the lens.
 pub const LENS_LIGHT: f32 = 0.38;
 /// How much more contrast the wallpaper has inside the lens.
-pub const LENS_CONTRAST: f32 = 0.3;
+pub const LENS_CONTRAST: f32 = 0.12;
 
 /// How far the pointer reaches. A card under it catches its light within a quarter of it, and a press reaches rows, cards and chips within 1.6 times it. What the pointer is on answers where it stands and never moves.
 pub const REACH: f32 = 260.0;

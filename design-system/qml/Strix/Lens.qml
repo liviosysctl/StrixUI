@@ -68,6 +68,12 @@ Item {
         // Brighter by lens-light, then lens-contrast more contrast around the middle grey
         contrast: (1 + Theme.lensLight) * (1 + Theme.lensContrast) - 1
         brightness: 0.5 * (contrast - Theme.lensContrast)
+        // The grain of the print is smoothed a little under the glass, or brighter would mean noisier
+        blurEnabled: true
+        blur: 0.2
+        blurMax: 8
+        // The disc ends at the hair line: no blurred rim around it
+        autoPaddingEnabled: false
         maskEnabled: true
         maskSource: disc
         maskThresholdMin: 0.5
