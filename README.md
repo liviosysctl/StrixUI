@@ -61,7 +61,7 @@ Then publish `build/artifact/project/` to the artifact listed in `tools/artifact
 - HTML, the previews: load `tokens.css`, `components/bundle.css` and `components/bundle.js`, write the markup from a component's README, and call `Kit.hydrate(root)`.
 - Every back end (Rust): `strix-design = { git = "https://github.com/liviosysctl/strixui" }`.
 - StrixOS theme engine: copy `design-system/themes/*` into `themes/` of the strixos repository; `strix-theme check` passes on all eight.
-- Themes from outside: a theme repository in layout 1 ([strix-theme-template](https://github.com/liviosysctl/strix-theme-template), the first one is [strix-theme-lucifer](https://github.com/liviosysctl/strix-theme-lucifer)), made with `cargo strixui pack <repository>`.
+- Themes from outside: a theme repository in layout 1 (`themes/README.md` of StrixOS describes it), made with `cargo strixui pack <repository>`.
 - Hyprland, Ghostty, Plymouth, the installer: take the values from `tokens.json` or the theme engine; `surfaces.md` says what each one reads.
 - The colour names match the theme engine of Strix: the ten required colours of `theme.toml` have the same names, and the `term-` colours map to its `terminal` table.
 
