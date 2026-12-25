@@ -4,6 +4,8 @@
 //                 { title: "Memory", role: "mem", numeric: true, sort: "memGiB" }]
 //       model: instances; onActivated: (row) => open(row)
 //   }
+// A column with `tone` names another role: "error", "warning" or "success" there colours the word of
+// this row, so a machine that is down is found at a glance. The word itself has to say it as well.
 // A header sorts by its column. Up and Down move between rows, Enter or a double click opens one.
 pragma ComponentBehavior: Bound
 
@@ -12,7 +14,7 @@ import QtQuick
 Item {
     id: root
 
-    /// One entry per column: title, role, width (fixed px) or fill, numeric, mono, sort (another role to sort by), sortable
+    /// One entry per column: title, role, width (fixed px) or fill, numeric, mono, tone (the role with the tone), sort (another role to sort by), sortable
     property var columns: []
     /// The records: objects with the roles of the columns
     property var model: []
@@ -144,7 +146,8 @@ Item {
                         rightPadding: Theme.space3
                         text: row.modelData[modelData.role] ?? ""
                         textStyle: modelData.numeric || modelData.mono ? "code" : "body"
-                        color: modelData.numeric ? Theme.textMuted : Theme.text
+                        readonly property string tone: modelData.tone ? row.modelData[modelData.tone] ?? "" : ""
+                        color: tone === "error" ? Theme.error : tone === "warning" ? Theme.warning : tone === "success" ? Theme.success : modelData.numeric ? Theme.textMuted : Theme.text
                         horizontalAlignment: modelData.numeric ? Text.AlignRight : Text.AlignLeft
                         elide: Text.ElideRight
                     }
