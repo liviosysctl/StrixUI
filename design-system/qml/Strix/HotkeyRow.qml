@@ -64,7 +64,7 @@ Item {
                 textStyle: "caption"
                 color: Theme.accentText
                 SequentialAnimation on opacity {
-                    running: root.recording
+                    running: root.recording && !Theme.reducedMotion
                     loops: Animation.Infinite
                     NumberAnimation { from: 1; to: 0.35; duration: 900 }
                     NumberAnimation { from: 0.35; to: 1; duration: 900 }

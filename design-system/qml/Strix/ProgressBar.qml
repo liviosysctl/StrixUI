@@ -38,11 +38,13 @@ T.ProgressBar {
             Rectangle {
                 id: piece
                 visible: control.indeterminate
+                // Under reduced motion it stands in the middle
+                x: Theme.reducedMotion ? (parent.width - width) / 2 : 0
                 width: parent.width * 0.18
                 height: parent.height
                 color: Theme.accent
                 NumberAnimation on x {
-                    running: control.indeterminate && control.visible
+                    running: control.indeterminate && control.visible && !Theme.reducedMotion
                     loops: Animation.Infinite
                     from: -piece.width * 1.1
                     to: piece.width * 5.6

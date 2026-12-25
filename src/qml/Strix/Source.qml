@@ -27,6 +27,7 @@ Row {
             border.color: Theme.textFaint
             SequentialAnimation on opacity {
                 running: root.status === "live" && !Theme.reducedMotion
+                alwaysRunToEnd: true
                 loops: Animation.Infinite
                 NumberAnimation { from: 1; to: 0.35; duration: Theme.durLoop; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeInOut }
                 NumberAnimation { from: 0.35; to: 1; duration: Theme.durLoop; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeInOut }

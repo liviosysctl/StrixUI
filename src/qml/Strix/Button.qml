@@ -87,12 +87,14 @@ T.Button {
 
             Rectangle {
                 id: run
+                // Under reduced motion it stands in the middle: that it waits is still to be seen
+                x: Theme.reducedMotion ? (parent.width - width) / 2 : 0
                 y: parent.height - 1
                 width: parent.width * 0.28
                 height: 1
                 color: control.ink
                 NumberAnimation on x {
-                    running: control.loading
+                    running: control.loading && !Theme.reducedMotion
                     loops: Animation.Infinite
                     from: -run.width * 1.1
                     to: run.width * 4.6

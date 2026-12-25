@@ -58,7 +58,7 @@ What it costs: the cut of Engrave is a shader on the graphics card (`engrave.fra
 - Every motion can be interrupted: a new trigger starts from the current position, never from the start.
 - Things grow from where they were triggered: a panel from its dock symbol, a menu from the pointer, the theme reveal from the click.
 - Lists enter row by row, `stagger` apart, at most eight rows; later rows appear with the eighth.
-- Reduced motion: movement and scaling are removed, and what remains is a fade of at most `dur-fast`. Loops stop. The visualizer stands still. Nothing follows the pointer, no wave runs, nothing is cut in.
+- Reduced motion: movement and scaling are removed, and what remains is a fade of at most `dur-fast`. Loops stop: what runs along a line stands in its middle, what breathes stays lit. The visualizer stands still. Nothing follows the pointer, no wave runs, nothing is cut in.
 - Nothing moves by itself to look alive. A motion answers you, an app or the clock; the loops are the waits and the recording dot.
 
 ## Catalogue
