@@ -139,7 +139,7 @@ FocusScope {
                             Label { text: "Keep this plate"; textStyle: "label" }
                             Label {
                                 readonly property string time: Math.floor(root.nextIn / 60) + ":" + String(root.nextIn % 60).padStart(2, "0")
-                                text: root.kept ? "Kept. The next turn is in " + time : "Next plate in " + time
+                                text: root.kept ? "It stays until you turn this off" : "Next plate in " + time
                                 textStyle: "caption"
                                 color: Theme.textMuted
                             }
