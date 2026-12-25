@@ -1,5 +1,7 @@
 // Two to four short options, one always chosen. The labels never move; the accent thumb glides.
 // model: ["Dark", "Light"] or [{ text: "Light", enabled: false, icon: "sun" }]
+// A press chooses at once. Where `currentIndex` is bound to a value it stays bound, so it follows the
+// value when that changes from elsewhere.
 import QtQuick
 import QtQuick.Templates as T
 
@@ -7,8 +9,13 @@ Rectangle {
     id: root
 
     property var model: []
-    property int currentIndex: 0
+    property alias currentIndex: held.currentIndex
     signal activated(int index)
+    function choose(index) { held.setCurrentIndex(index); root.activated(index) }
+
+    // Holds the index: writing it from here would end the binding of whoever set it, and
+    // setCurrentIndex of a Container is made not to
+    T.Container { id: held; visible: false; currentIndex: 0 }
 
     /// The thumb stands one step inside the track
     readonly property int inset: Theme.space1
@@ -55,9 +62,9 @@ Rectangle {
                 opacity: enabled ? 1 : Theme.dimDisabled
                 hoverEnabled: true
                 focusPolicy: Qt.StrongFocus
-                onClicked: { root.currentIndex = index; root.activated(index) }
-                Keys.onLeftPressed: if (index > 0) { root.currentIndex = index - 1; root.activated(index - 1) }
-                Keys.onRightPressed: if (index < rep.count - 1) { root.currentIndex = index + 1; root.activated(index + 1) }
+                onClicked: root.choose(index)
+                Keys.onLeftPressed: if (index > 0) root.choose(index - 1)
+                Keys.onRightPressed: if (index < rep.count - 1) root.choose(index + 1)
                 contentItem: Row {
                     spacing: Theme.space2
                     Icon { visible: !!seg.e.icon; name: seg.e.icon || ""; hovered: seg.hovered; tinted: !seg.selected; color: label.color; anchors.verticalCenter: parent.verticalCenter }
