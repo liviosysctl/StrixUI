@@ -67,7 +67,6 @@ T.Button {
 
     background: Rectangle {
         radius: Theme.radiusMd
-        clip: true
         color: control.primary ? (control.down ? Theme.accentPressed : control.hovered ? Theme.accentHover : Theme.accent)
              : control.danger ? (control.hovered ? Theme.accentSoft : "transparent")
              : control.quiet ? "transparent"
@@ -80,21 +79,27 @@ T.Button {
         Behavior on color { ColorAnimation { duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
         Behavior on border.color { ColorAnimation { duration: Theme.durFast } }
 
-        Rectangle {
-            id: run
+        // Clipped on its own: the focus ring stands outside the button
+        Item {
+            anchors.fill: parent
+            clip: true
             visible: control.loading
-            y: parent.height - 1
-            width: parent.width * 0.28
-            height: 1
-            color: control.ink
-            NumberAnimation on x {
-                running: control.loading
-                loops: Animation.Infinite
-                from: -run.width * 1.1
-                to: run.width * 4.6
-                duration: Theme.durLoop
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theme.easeInOut
+
+            Rectangle {
+                id: run
+                y: parent.height - 1
+                width: parent.width * 0.28
+                height: 1
+                color: control.ink
+                NumberAnimation on x {
+                    running: control.loading
+                    loops: Animation.Infinite
+                    from: -run.width * 1.1
+                    to: run.width * 4.6
+                    duration: Theme.durLoop
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theme.easeInOut
+                }
             }
         }
 

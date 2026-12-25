@@ -16,7 +16,6 @@ Item {
     implicitWidth: 300
     implicitHeight: head.height + (open ? body.height + Theme.space2 : 0)
     height: implicitHeight
-    clip: true
     Behavior on implicitHeight { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
 
     Rectangle { width: parent.width; height: Theme.lineHair; color: Theme.alpha(Theme.text, 0.1) }
@@ -61,10 +60,17 @@ Item {
             }
         }
     }
-    Column {
-        id: body
+    // Only what opens is clipped: the focus ring stands outside the head
+    Item {
         y: head.height
         width: parent.width
-        visible: root.open || root.height > head.height
+        height: root.height - head.height
+        clip: true
+        visible: root.open || height > 0
+
+        Column {
+            id: body
+            width: parent.width
+        }
     }
 }
