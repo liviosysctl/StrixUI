@@ -25,9 +25,10 @@ Row {
             color: root.status === "live" ? Theme.textMuted : root.status === "offline" ? Theme.warning : "transparent"
             border.width: root.status === "stale" ? Theme.lineHair : 0
             border.color: Theme.textFaint
-            SequentialAnimation on opacity {
+            property real breath: 1
+            opacity: root.status === "live" && !Theme.reducedMotion ? breath : 1
+            SequentialAnimation on breath {
                 running: root.status === "live" && !Theme.reducedMotion
-                alwaysRunToEnd: true
                 loops: Animation.Infinite
                 NumberAnimation { from: 1; to: 0.35; duration: Theme.durLoop; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeInOut }
                 NumberAnimation { from: 0.35; to: 1; duration: Theme.durLoop; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeInOut }

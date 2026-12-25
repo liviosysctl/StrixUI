@@ -36,18 +36,18 @@ T.ProgressBar {
                 Behavior on width { NumberAnimation { duration: Theme.durSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
             }
             Rectangle {
-                id: piece
                 visible: control.indeterminate
                 // Under reduced motion it stands in the middle
-                x: Theme.reducedMotion ? (parent.width - width) / 2 : 0
+                x: Theme.reducedMotion ? (parent.width - width) / 2 : (6.7 * way - 1.1) * width
+                property real way: 0
                 width: parent.width * 0.18
                 height: parent.height
                 color: Theme.accent
-                NumberAnimation on x {
+                NumberAnimation on way {
                     running: control.indeterminate && control.visible && !Theme.reducedMotion
                     loops: Animation.Infinite
-                    from: -piece.width * 1.1
-                    to: piece.width * 5.6
+                    from: 0
+                    to: 1
                     duration: Theme.durLoop
                     easing.type: Easing.BezierSpline
                     easing.bezierCurve: Theme.easeInOut

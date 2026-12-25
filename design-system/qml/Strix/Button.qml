@@ -86,18 +86,19 @@ T.Button {
             visible: control.loading
 
             Rectangle {
-                id: run
                 // Under reduced motion it stands in the middle: that it waits is still to be seen
-                x: Theme.reducedMotion ? (parent.width - width) / 2 : 0
+                x: Theme.reducedMotion ? (parent.width - width) / 2 : (5.7 * way - 1.1) * width
+                /// How far along it is: a share, so a button that is made loading runs from the start
+                property real way: 0
                 y: parent.height - 1
                 width: parent.width * 0.28
                 height: 1
                 color: control.ink
-                NumberAnimation on x {
+                NumberAnimation on way {
                     running: control.loading && !Theme.reducedMotion
                     loops: Animation.Infinite
-                    from: -run.width * 1.1
-                    to: run.width * 4.6
+                    from: 0
+                    to: 1
                     duration: Theme.durLoop
                     easing.type: Easing.BezierSpline
                     easing.bezierCurve: Theme.easeInOut
