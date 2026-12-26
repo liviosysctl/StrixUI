@@ -100,13 +100,13 @@ Item {
     }
 
     // Where a panel meets the frame the corner runs the other way, as if both were cut from one piece.
-    // Drawn for the left side; `right` turns it over
+    // Drawn for the left side; `turned` for the right one
     component Bend: Shape {
-        property bool right: false
+        property bool turned: false
         width: root.bend
         height: root.bend
         preferredRendererType: Shape.CurveRenderer
-        transform: Scale { origin.x: root.bend / 2; xScale: right ? -1 : 1 }
+        transform: Scale { origin.x: root.bend / 2; xScale: turned ? -1 : 1 }
         ShapePath {
             fillColor: Theme.surface
             strokeColor: "transparent"
@@ -118,10 +118,10 @@ Item {
     }
     // Beside the panel, under the bar
     Bend { visible: root.fromTop || root.fromRight; x: -root.bend }
-    Bend { visible: root.fromTop || root.fromLeft; x: root.width; right: true }
+    Bend { visible: root.fromTop || root.fromLeft; x: root.width; turned: true }
     // Under the panel, at the side of the frame it lies on
     Bend { visible: root.fromRight; x: root.width - root.lap - root.bend; y: root.height - 1; z: 2 }
-    Bend { visible: root.fromLeft; x: root.lap; y: root.height; right: true }
+    Bend { visible: root.fromLeft; x: root.lap; y: root.height; turned: true }
 
     // Made the first time it is cut in: most plates never are
     Loader {
