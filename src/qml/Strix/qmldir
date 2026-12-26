@@ -115,3 +115,5 @@ Diff 1.0 Diff.qml
 CommitLine 1.0 CommitLine.qml
 Gauge 1.0 Gauge.qml
 SunArcs 1.0 SunArcs.qml
+Readout 1.0 Readout.qml
+GlowLine 1.0 GlowLine.qml
