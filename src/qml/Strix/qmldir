@@ -118,3 +118,4 @@ SunArcs 1.0 SunArcs.qml
 Readout 1.0 Readout.qml
 GlowLine 1.0 GlowLine.qml
 Bars 1.0 Bars.qml
+CardStack 1.0 CardStack.qml
