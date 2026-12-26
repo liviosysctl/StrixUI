@@ -24,7 +24,7 @@ const LINE: [f64; 3] = [214.0, 208.0, 196.0];
 
 /// A plate source: aic:<IIIF id>, rijks:<Micrio id>:<width>, met:<path of the image>, nga:<image id>
 /// (National Gallery of Art, 4000 wide), cma:<accession number> (Cleveland), si:<id of the
-/// Smithsonian's picture service>, getty:<image id> (4000 wide), commons:<file name, written as in an
+/// Smithsonian's picture service>, getty:<image id> and ycba:<image id> (Yale Center for British Art), 4000 wide, commons:<file name, written as in an
 /// address> (3840 wide) or file:<path>
 pub fn fetch(cache: &Path, base: &Path, source: &str) -> PathBuf {
     let (kind, rest) = source
@@ -62,6 +62,12 @@ pub fn fetch(cache: &Path, base: &Path, source: &str) -> PathBuf {
         "commons" => (
             cache.join(format!("commons-{}.jpg", rest.trim_end_matches(".jpg"))),
             format!("https://commons.wikimedia.org/wiki/Special:FilePath/{rest}?width=3840"),
+        ),
+        "ycba" => (
+            cache.join(format!("ycba-{rest}.jpg")),
+            format!(
+                "https://images.collections.yale.edu/iiif/2/ycba:{rest}/full/4000,/0/default.jpg"
+            ),
         ),
         "getty" => (
             cache.join(format!("getty-{rest}.jpg")),
