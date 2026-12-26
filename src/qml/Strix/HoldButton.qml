@@ -76,7 +76,7 @@ T.AbstractButton {
         component Word: Label {
             anchors.centerIn: parent
             textStyle: "label"
-            color: control.hot ? Theme.inkOnAccent : Theme.accentText
+            color: control.hot ? Theme.inkOnAlert : Theme.alertText
             Behavior on color { ColorAnimation { duration: Theme.durFast } }
             Behavior on opacity { NumberAnimation { duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
         }
@@ -86,9 +86,9 @@ T.AbstractButton {
 
     background: Rectangle {
         radius: Theme.radiusMd
-        color: control.hovered && control.share === 0 ? Theme.accentSoft : "transparent"
+        color: control.hovered && control.share === 0 ? Theme.alertSoft : "transparent"
         border.width: Theme.lineHair
-        border.color: Theme.accent
+        border.color: Theme.alert
         Behavior on color { ColorAnimation { duration: Theme.durFast } }
         ShaderEffect {
             anchors.fill: parent
@@ -97,7 +97,7 @@ T.AbstractButton {
             property real radius: Theme.radiusMd
             property real share: control.share
             property real pitch: 5
-            property color ink: Theme.accent
+            property color ink: Theme.alert
             fragmentShader: Qt.resolvedUrl("hold.frag.qsb")
         }
         FocusRing { target: control; hovers: true }
