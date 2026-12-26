@@ -99,3 +99,4 @@ Stepper 1.0 Stepper.qml
 DropZone 1.0 DropZone.qml
 HoldButton 1.0 HoldButton.qml
 LineChart 1.0 LineChart.qml
+Contours 1.0 Contours.qml
