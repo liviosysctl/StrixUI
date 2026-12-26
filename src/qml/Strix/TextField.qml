@@ -99,7 +99,7 @@ Column {
                 verticalAlignment: TextInput.AlignVCenter
                 color: Theme.text
                 placeholderTextColor: Theme.textFaint
-                selectionColor: Theme.accentSoft
+                selectionColor: Theme.alpha(Theme.light, 0.3)
                 selectedTextColor: Theme.text
                 font.family: Theme.styles[root.textStyle].family
                 font.weight: Theme.styles[root.textStyle].weight
