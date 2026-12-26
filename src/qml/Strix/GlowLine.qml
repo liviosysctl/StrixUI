@@ -32,6 +32,10 @@ T.Control {
     /// How a value is written, and how long ago it was
     property var figure: value => String(value)
     property var words: ago => ago < 1 ? "now" : ago + " s ago"
+    /// Off, it takes a step with every value and stands between them: for what is always in sight
+    property bool wanders: true
+    /// Off, there is a readout only while one reads: for a curve with the newest figure written beside it
+    property bool tells: true
     /// How far the readout may stand out at the right
     property real out: Theme.space5
 
@@ -40,8 +44,8 @@ T.Control {
     readonly property bool reading: place >= 0
     /// The time at the right edge, in beats. It runs after `tick`
     property real at: tick
-    /// The time the readout is on: a little before the edge, so that its point is seen whole
-    readonly property real when: Math.max(tick - values.length + 1, reading ? at - wide * (1 - place) : at - 1.4)
+    /// The time the readout is on: a little before the edge, so that its point is seen whole while the curve wanders
+    readonly property real when: Math.max(tick - values.length + 1, reading ? at - wide * (1 - place) : wanders ? at - 1.4 : at)
 
     readonly property int newest: values.length - 1
     function indexOf(time) { return newest - (tick - time) }
@@ -59,12 +63,12 @@ T.Control {
         return most
     }
     property real scale1: ceiling
-    Behavior on scale1 { enabled: root.newest > 0; NumberAnimation { duration: Theme.durSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
+    Behavior on scale1 { enabled: root.wanders && root.newest > 0; NumberAnimation { duration: Theme.durSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
     property real scale0: low
-    Behavior on scale0 { enabled: root.newest > 0; NumberAnimation { duration: Theme.durSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
+    Behavior on scale0 { enabled: root.wanders && root.newest > 0; NumberAnimation { duration: Theme.durSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
 
     readonly property real foot: Theme.space3
-    readonly property real air: Theme.space4 + Theme.space1
+    readonly property real air: tells ? Theme.space4 + Theme.space1 : Theme.space2
     function py(value) {
         const share = Math.max(0, Math.min(1.2, (value - scale0) / Math.max(1e-6, scale1 - scale0)))
         return height - foot - Math.pow(share, bend) * (height - foot - air)
@@ -87,7 +91,7 @@ T.Control {
         run.stop()
         if (reading) return
         const far = tick - at
-        if (far <= 0 || far > 3 * span || Theme.reducedMotion || !visible || beat <= 0) { at = tick; return }
+        if (far <= 0 || far > 3 * span || Theme.reducedMotion || !wanders || !visible || beat <= 0) { at = tick; return }
         // A little slower than the values come: it never stands and waits for a late one
         run.duration = far > 2.5 ? Theme.durReveal : far * beat + 60
         run.easing.type = far > 2.5 ? Easing.InOutQuad : Easing.Linear
@@ -168,7 +172,7 @@ T.Control {
         }
         Readout {
             id: readout
-            visible: spot.visible
+            visible: spot.visible && (root.tells || root.reading)
             // Over the point. While one reads it may stand over the edge, at rest it leaves alone what is written there
             x: Math.max(Theme.space2 - root.out, Math.min(root.width + root.out - width, spot.x - width / 2))
             y: Math.max(root.reading ? -Theme.space5 : -Theme.space2, spot.y - height - Theme.space4 - Theme.space1)
@@ -181,6 +185,8 @@ T.Control {
             id: over
             anchors.fill: parent
             hoverEnabled: true
+            // Without the keyboard it takes no press either: that is for what it stands on
+            acceptedButtons: root.focusPolicy === Qt.NoFocus ? Qt.NoButton : Qt.LeftButton
             cursorShape: Qt.CrossCursor
             function read() { root.place = Math.max(0, Math.min(1, mouseX / width)) }
             onPositionChanged: read()

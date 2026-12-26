@@ -15,11 +15,13 @@ Item {
     property string label
     /// How many strokes the scale has
     property int strokes: 54
+    /// Off, it steps to a new value: for what is always in sight and measured again and again
+    property bool glides: true
 
     readonly property bool told: !isNaN(value)
     /// On a stroke, never between two
     property real shown: told ? Math.round(Math.max(0, Math.min(1, value)) * strokes) / strokes : 0
-    Behavior on shown { NumberAnimation { duration: Theme.durReveal; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
+    Behavior on shown { enabled: root.glides; NumberAnimation { duration: Theme.durReveal; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
 
     implicitWidth: 158
     implicitHeight: Math.round(width * 0.8)
