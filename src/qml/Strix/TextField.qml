@@ -18,6 +18,8 @@ Column {
     property string textStyle: "body"
     /// Drawn as a field; false where the plate it stands on is the field already (a search)
     property bool ruled: true
+    /// A QML file that draws its ground instead of the plain one (FieldSoft); it is given the `field`
+    property string ground: ""
     property alias text: field.text
     property alias placeholderText: field.placeholderText
     property alias echoMode: field.echoMode
@@ -46,11 +48,16 @@ Column {
         height: root.size
         radius: root.shape === "line" ? 0 : Theme.radiusMd
         // Raised a little from the plate; with the keyboard in it more of the light lies on it
-        color: root.shape === "line" || !root.ruled ? "transparent" : field.activeFocus ? Theme.fieldOver : Theme.fieldGround
+        color: root.shape === "line" || !root.ruled || root.ground !== "" ? "transparent" : field.activeFocus ? Theme.fieldOver : Theme.fieldGround
         border.width: root.shape !== "line" && root.error !== "" ? Theme.lineHair : 0
         border.color: Theme.error
 
-        Lit { visible: root.shape !== "line" && root.ruled; radius: parent.radius; dust: field.activeFocus ? 1.5 : 0; lies: field.activeFocus ? 2.6 : 0.6; answers: false }
+        Lit { visible: root.shape !== "line" && root.ruled && root.ground === ""; radius: parent.radius; dust: field.activeFocus ? 1.5 : 0; lies: field.activeFocus ? 2.6 : 0.6; answers: false }
+        Loader {
+            anchors.fill: parent
+            readonly property string file: root.ground
+            onFileChanged: file ? setSource(file, { field: field }) : source = ""
+        }
         HoverHandler { id: hover }
 
         // the line style: only the bottom edge; focus draws a second line out from the middle
