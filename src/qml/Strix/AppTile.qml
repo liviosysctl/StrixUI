@@ -3,6 +3,7 @@
 // The way into a part of an app: a tile with one large symbol. Under the pointer it lifts off towards the light, the
 // light runs over it, and the symbol turns and makes room for the name.
 //   AppTile { iconName: "sun"; text: "Today"; note: "Saturday"; onClicked: pages.open("today") }
+//   AppTile { picture: iconOf(app); text: app.name; named: true }       // an app with a picture of its own
 import QtQuick
 import QtQuick.Templates as T
 
@@ -10,8 +11,12 @@ T.AbstractButton {
     id: control
 
     property string iconName
+    /// A picture in the place of the symbol. It has a top and a bottom, so it does not turn
+    property url picture
     /// A second line under the name
     property string note
+    /// How bright its edge is while it lies, 0 to 1: less where many of them stand side by side
+    property real edge: 1
     /// Always show the name, not only under the pointer
     property bool named: false
 
@@ -19,6 +24,8 @@ T.AbstractButton {
     readonly property bool awake: enabled && (hovered || visualFocus)
     property real up: awake ? 1 : 0
     Behavior on up { NumberAnimation { duration: Theme.durSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
+    /// Too small for the large letters: its name is a small line under the symbol
+    readonly property bool little: width < 3 * Theme.control
     /// 0 only the symbol, 1 the symbol over the name
     readonly property real told: named ? 1 : up
     /// It goes to the side the light comes from
@@ -58,6 +65,7 @@ T.AbstractButton {
                 property real air: Theme.space7
                 property real radius: Theme.radiusLg
                 property real up: control.up
+                property real edge: control.edge
                 property real way: bands.way
                 property vector2d fall: Qt.vector2d(LightFall.x, LightFall.y)
                 property vector2d drop: Qt.vector2d(-control.slant, 1).times(4 + 6 * tile.lift)
@@ -66,8 +74,17 @@ T.AbstractButton {
                 property color near: Theme.mix(ground, Theme.light, 0.24)
                 fragmentShader: Qt.resolvedUrl("tile.frag.qsb")
             }
+            Image {
+                visible: control.picture.toString() !== ""
+                anchors.fill: sign
+                scale: sign.scale
+                source: control.picture
+                sourceSize: Qt.size(2 * width, 2 * height)
+                asynchronous: true
+            }
             Icon {
                 id: sign
+                visible: control.picture.toString() === ""
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: (parent.height - height) / 2 - (words.height + Theme.space2) / 2 * control.told
                 size: 62
@@ -80,7 +97,7 @@ T.AbstractButton {
 
                 // Around once in two pushes. When the pointer goes it takes the short way back
                 SequentialAnimation {
-                    running: control.awake && !Theme.reducedMotion
+                    running: control.awake && sign.visible && !Theme.reducedMotion
                     loops: Animation.Infinite
                     onStopped: rest.start()
                     ParallelAnimation {
@@ -102,9 +119,9 @@ T.AbstractButton {
                 id: words
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: parent.height / 2 + 0.34 * sign.size - Theme.space3 + Theme.space1 * (1 - control.told)
-                width: parent.width - 2 * Theme.space3
+                width: parent.width - 2 * (control.little ? Theme.space1 : Theme.space3)
                 opacity: control.told
-                Label { width: parent.width; text: control.text; textStyle: "heading"; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight }
+                Label { width: parent.width; text: control.text; textStyle: control.little ? "micro" : "heading"; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight }
                 Label { visible: text !== ""; width: parent.width; text: control.note; textStyle: "caption"; color: Theme.mix(Theme.textMuted, Theme.text, 0.6); horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight }
             }
         }

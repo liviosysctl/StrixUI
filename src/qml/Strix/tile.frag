@@ -11,6 +11,7 @@ layout(std140, binding = 0) uniform buf {
     float radius;
     float up;       // 0 lies, 1 lifted
     float way;      // 0 to 1: the two bands, outside of it at either end
+    float edge;     // how bright the edge is while it lies
     vec2 fall;      // the way to the light, one long
     vec2 drop;      // where its shadow lies, in pixels
     vec4 ink; vec4 ground; vec4 near;
@@ -34,7 +35,7 @@ void main() {
     float two = max(0.0, 1.0 - abs(p.x + lean + (2.0 * w - 1.0) * size.x) / h.x);
     lay(ink.rgb, 0.26 * up * one * in1);
     lay(ink.rgb, 0.26 * up * two * in1);
-    lay(ink.rgb, 0.60 * smoothstep(-2.1, -1.3, d) * in1);
+    lay(ink.rgb, 0.60 * mix(edge, 1.0, up) * smoothstep(-2.1, -1.3, d) * in1);
     o.rgb += (rnd(qt_TexCoord0 * size) - 0.5) / 200.0 * o.a;
     fragColor = o * qt_Opacity;
 }
