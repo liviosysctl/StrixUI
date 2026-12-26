@@ -440,7 +440,8 @@
       0.5
      ],
      "tone": {
-      "contrast": 1.3
+      "contrast": 1.3,
+      "saturation": 1.1
      },
      "smooth": 0.004,
      "lens": [
@@ -653,8 +654,8 @@
     {
      "id": "kanagawa",
      "title": "Under the Wave off Kanagawa",
-     "short": "Hokusai, 1831",
-     "credit": "Katsushika Hokusai, Under the Wave off Kanagawa, colour woodblock print, about 1831. Rijksmuseum RP-P-1956-733, public domain",
+     "short": "Hokusai, 1829 to 1833",
+     "credit": "Katsushika Hokusai, Under the Wave off Kanagawa, colour woodblock print, 1829 to 1833. Rijksmuseum RP-P-1956-733, public domain",
      "source": "rijks:MFiyA:4000",
      "crop": [
       0.018,
