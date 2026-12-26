@@ -208,15 +208,15 @@ Rectangle {
                     anchors.fill: parent
                     gradient: Gradient {
                         orientation: Gradient.Horizontal
-                        GradientStop { position: 0; color: Theme.alpha(Theme.light, 0.2) }
-                        GradientStop { position: 1; color: Theme.alpha(Theme.light, 0.08) }
+                        GradientStop { position: 0; color: Theme.alpha(Theme.accentText, 0.18) }
+                        GradientStop { position: 1; color: Theme.alpha(Theme.accentText, 0.07) }
                     }
-                    Rectangle { width: Theme.lineBold; height: parent.height; color: Theme.light }
+                    Rectangle { width: Theme.lineBold; height: parent.height; color: Theme.accentText }
                 }
                 Rectangle { visible: line.kind === "del" || line.kind === "cut"; anchors.fill: parent; color: line.kind === "del" ? Theme.surfaceSunken : Theme.rowOver }
 
                 Mono { visible: line.modelData.n > 0; width: root.numbers; horizontalAlignment: Text.AlignRight; text: line.modelData.n; color: Theme.textFaint; opacity: line.kind === "del" ? 0.6 : 1 }
-                Mono { visible: line.kind === "add" || line.kind === "del"; x: root.numbers + root.letter; text: line.kind === "add" ? "+" : "−"; color: line.kind === "add" ? Theme.light : Theme.textFaint }
+                Mono { visible: line.kind === "add" || line.kind === "del"; x: root.numbers + root.letter; text: line.kind === "add" ? "+" : "−"; color: line.kind === "add" ? Theme.accentText : Theme.textFaint }
                 Item {
                     x: root.gutter
                     width: parent.width - x
@@ -228,7 +228,7 @@ Rectangle {
                         width: (line.modelData.to - line.modelData.from) * root.letter
                         height: parent.height
                         radius: Theme.space1 - 1
-                        color: line.kind === "add" ? Theme.alpha(Theme.light, 0.28) : Theme.alpha(Theme.text, 0.13)
+                        color: line.kind === "add" ? Theme.alpha(Theme.accentText, 0.28) : Theme.alpha(Theme.text, 0.13)
                     }
                     Mono {
                         x: -root.side

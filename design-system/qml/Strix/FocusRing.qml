@@ -29,7 +29,7 @@ Item {
         property real radius: Math.min(ring.radius, width / 2, height / 2)
         property real arm: 5
         property real wide: ring.keyed ? 2 : 1.5
-        property color ink: ring.keyed ? Theme.text : Theme.alpha(Theme.light, 0.75)
+        property color ink: ring.keyed ? Theme.focus : Theme.alpha(Theme.light, 0.75)
         fragmentShader: Qt.resolvedUrl("corners.frag.qsb")
     }
 }

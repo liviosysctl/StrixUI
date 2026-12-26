@@ -15,7 +15,7 @@ T.AbstractButton {
     property string iconName
     /// What it switches is on: it lies in the light
     property bool on: false
-    /// Something runs right now that one should know of (a recording, a microphone): the accent
+    /// Something runs right now that one should know of (a recording, a microphone): red in every album
     property bool live: false
     /// What it opened is open: it stays lit
     property bool open: false
@@ -27,8 +27,8 @@ T.AbstractButton {
     default property alias extra: row.data
 
     readonly property bool lit: hovered || visualFocus || open
-    readonly property color ink: live ? Theme.accentText : on ? Theme.light : faint && !lit ? Theme.textFaint : Theme.text
-    readonly property color symbolInk: live ? Theme.accentText : on ? Theme.light : faint && !lit ? Theme.textFaint : lit ? Theme.text : Theme.textMuted
+    readonly property color ink: live ? Theme.alertText : on ? Theme.light : faint && !lit ? Theme.textFaint : Theme.text
+    readonly property color symbolInk: live ? Theme.alertText : on ? Theme.accentText : faint && !lit ? Theme.textFaint : lit ? Theme.text : Theme.textMuted
 
     implicitHeight: Theme.control
     implicitWidth: Math.max(Theme.control, row.implicitWidth + 2 * Theme.space2)
@@ -78,7 +78,7 @@ T.AbstractButton {
             anchors.fill: parent
             radius: Theme.radiusMd
             color: control.lit ? Theme.fieldOver : control.on ? Theme.chosen : "transparent"
-            Lit { visible: control.on; radius: parent.radius; lies: 1.8; dust: 0; answers: false }
+            Lit { visible: control.on; radius: parent.radius; lies: 1.8; dust: 0; answers: false; ink: LightFall.glow }
             Behavior on color { ColorAnimation { duration: Theme.durFast } }
             Echo { radius: parent.radius }
         }

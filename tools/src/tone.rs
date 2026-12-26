@@ -8,16 +8,16 @@ use serde_json::Value;
 /// The values of an album; a plate that needs another one names it in a `tone` of its own
 #[derive(Clone, Copy)]
 pub struct Tone {
-    /// How bright a plate is on average, 0 to 1. A picture that is darker is lifted a little at most
+    /// How bright a plate is on average, 0 to 1, before `deep` is laid under it
     pub depth: f64,
     /// The brightness that nothing passes: foam and suns bend towards it and keep their forms
     pub ceiling: f64,
     /// The grey of the scan that is the bare ink of a night sky, 0 to 1, and becomes the deepest
-    /// shadow. Missing it is 0, for a painting that has its own black
-    pub black: f64,
-    /// Above 1 the darks fall away from the lights, for a pale sheet or a flat calm
+    /// shadow. Missing it is measured, for a painting whose darkest place is a shadow
+    pub black: Option<f64>,
+    /// Above 1 the darks fall away from the lights
     pub contrast: f64,
-    /// How much of its colour the picture keeps, 0 to 1
+    /// How much of its colour the picture keeps, above 1 for the thin inks of a lithograph
     pub saturation: f64,
     /// The colour of the deepest shadow: varnish and printing ink both turn to it
     pub deep: [f64; 3],
@@ -27,7 +27,12 @@ pub struct Tone {
 }
 
 /// A picture that is dark by itself is not made brighter than this
-const LIFT: f64 = 1.35;
+const LIFT: f64 = 1.15;
+/// How much of the darkening its colours follow: less than all of it, so deep water stays blue or
+/// green where the brightness alone would leave it black
+const HOLD: f64 = 0.6;
+/// Every so many points are enough to measure a picture
+const STEP: usize = 16;
 
 impl Tone {
     /// The treatment of a plate: the values of its album with its own over them, none where the album
@@ -44,7 +49,7 @@ impl Tone {
             black: plate
                 .get("black")
                 .or_else(|| album.get("black"))
-                .map_or(0.0, |v| v.as_f64().expect("a number")),
+                .map(|v| v.as_f64().expect("a number")),
             depth: number("depth"),
             ceiling: number("ceiling"),
             contrast: number("contrast"),
@@ -55,9 +60,9 @@ impl Tone {
         })
     }
 
-    /// The brightness `y` under `light`, bent below the ceiling
+    /// The brightness `y`, 0 to 1 between the darkest and the lightest of the picture, under `light`
+    /// and bent below the ceiling
     fn curve(&self, y: f64, light: f64) -> f64 {
-        let y = ((y - self.black) / (1.0 - self.black)).max(0.0);
         let lit = y.powf(self.contrast) * light;
         self.ceiling * (1.0 - (-lit / self.ceiling).exp())
     }
@@ -80,14 +85,22 @@ impl Tone {
     /// The picture in the tones of the album, each channel 0 to 1 and without the steps of eight bits
     pub fn develop(&self, img: &RgbImage) -> [Vec<f64>; 3] {
         let ys: Vec<f64> = img.pixels().map(|p| brightness(p.0.map(share))).collect();
-        let light = self.light(&ys);
+        let mut some: Vec<f64> = ys.iter().copied().step_by(STEP).collect();
+        some.sort_unstable_by(f64::total_cmp);
+        // A few points beyond it, a crack or a speck, do not count as the darkest and the lightest
+        let [dark, bright] = [0.005, 0.995].map(|p| some[(p * (some.len() - 1) as f64) as usize]);
+        let dark = self.black.unwrap_or(dark);
+        let spread = |y: f64| ((y - dark) / (bright - dark)).clamp(0.0, 1.1);
+        some.iter_mut().for_each(|y| *y = spread(*y));
+        let light = self.light(&some);
+        let toned: Vec<f64> = ys.iter().map(|y| self.curve(spread(*y), light)).collect();
         [0, 1, 2].map(|k| {
             img.pixels()
-                .zip(&ys)
-                .map(|(p, y)| {
-                    let pale = y + (share(p.0[k]) - y) * self.saturation;
-                    let toned = pale * self.curve(*y, light) / y.max(1e-4);
-                    self.deep[k] + toned.clamp(0.0, 1.0) * (1.0 - self.deep[k])
+                .zip(ys.iter().zip(&toned))
+                .map(|(p, (y, toned))| {
+                    let held = (toned / y.max(1e-3)).powf(HOLD);
+                    let v = toned + (share(p.0[k]) - y) * self.saturation * held;
+                    self.deep[k] + v.clamp(0.0, 1.0) * (1.0 - self.deep[k])
                 })
                 .collect()
         })

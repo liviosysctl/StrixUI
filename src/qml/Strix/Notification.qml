@@ -62,7 +62,7 @@ Surface {
     implicitWidth: 320
     implicitHeight: col.implicitHeight + 2 * Theme.space3
     elevation: "panel"
-    borderColor: urgency === "critical" ? Theme.accent : Theme.glassEdge
+    borderColor: urgency === "critical" ? Theme.alert : Theme.glassEdge
     clip: true
 
     // The symbol plays its motion once when the message has slid in (the bell rings), and again under the pointer.
@@ -72,7 +72,7 @@ Surface {
         y: Theme.space3 + (Theme.styles.label.lineHeight - Theme.icon) / 2
         name: root.iconName
         hovered: here.hovered
-        color: root.urgency === "critical" ? Theme.accentText : Theme.textMuted
+        color: root.urgency === "critical" ? Theme.alertText : Theme.textMuted
     }
 
     HoverHandler { id: here; cursorShape: Qt.PointingHandCursor }
@@ -143,7 +143,7 @@ Surface {
         x: root.radius
         anchors.bottom: parent.bottom
         height: Theme.lineBold
-        color: Theme.accent
+        color: Theme.alert
         width: run
         NumberAnimation on width {
             running: root.urgency === "critical" && root.visible

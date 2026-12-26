@@ -39,7 +39,7 @@ Item {
         height: root.step + Theme.space2
         radius: Theme.radiusMd
         color: Theme.chosen
-        Lit { radius: parent.radius; lies: 2.4; dust: 0; answers: false }
+        Lit { radius: parent.radius; lies: 2.4; dust: 0; answers: false; ink: LightFall.glow }
     }
 
     Row {

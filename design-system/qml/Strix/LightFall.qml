@@ -9,11 +9,12 @@ QtObject {
     readonly property real x: Math.max(-0.94, Math.min(0.94, (Theme.lightAt.x - 0.5) * 2.4))
     readonly property real y: -Math.sqrt(1 - x * x)
 
-    /// The second colour of what glows: the red of the evening, and at dusk, when the light itself has it, a deeper one
-    readonly property color ember: {
-        const c = Theme.lightDusk, dusk = Theme.night ? 0 : Math.max(0, Math.min(1, (3 - Theme.sunAlt) / 5))
-        return Qt.hsva((c.hsvHue - 0.014 * dusk + 1) % 1, Math.min(1, c.hsvSaturation * (1 + 0.19 * dusk)), c.hsvValue * (1 - 0.25 * dusk), 1)
-    }
+    /// A plate or a moon that is lit because it is chosen, on, or the one main action: the light, further into the
+    /// colour of the picture. `inkOnLight` is written on it. A thin mark (a stroke, a caret, a symbol) takes accentText
+    readonly property color glow: Theme.mix(Theme.light, Theme.accentText, Theme.lightGlow)
+
+    /// The second colour of what glows: that of the picture as it burns, and at dusk, when the light itself is red, deeper
+    readonly property color ember: Theme.mix(Theme.accentText, Theme.accent, Theme.night ? 0.35 : 0.35 + 0.4 * Math.max(0, Math.min(1, (3 - Theme.sunAlt) / 5)))
     /// What it burns down to
     readonly property color ash: Theme.mix(Theme.surface, ember, 0.24)
 

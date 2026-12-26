@@ -22,10 +22,11 @@ const INK: [f64; 3] = [8.0, 7.0, 7.0];
 const PAPER: [f64; 3] = [186.0, 184.0, 178.0];
 const LINE: [f64; 3] = [214.0, 208.0, 196.0];
 
-/// A plate source: aic:<IIIF id>, rijks:<Micrio id>:<width>, met:<path of the image>, nga:<image id>
-/// (National Gallery of Art, 4000 wide), cma:<accession number> (Cleveland), si:<id of the
-/// Smithsonian's picture service>, getty:<image id> (4000 wide), commons:<file name, written as in an address> (3840 wide, also of a TIFF) or
-/// file:<path>
+/// A plate source: `file:<path>`, or a scan by its id in the picture service of a collection:
+/// `aic` (Art Institute of Chicago), `rijks:<Micrio id>:<width>` (Rijksmuseum), `met:<path>`,
+/// `nga` (National Gallery of Art), `cma` (Cleveland, by accession number), `si` (Smithsonian),
+/// `getty`, `ycba` (Yale Center for British Art) and `commons:<file name>` (Wikimedia Commons).
+/// Where a service scales, the scan comes 3840 or 4000 wide.
 pub fn fetch(cache: &Path, base: &Path, source: &str) -> PathBuf {
     let (kind, rest) = source
         .split_once(':')
@@ -62,6 +63,12 @@ pub fn fetch(cache: &Path, base: &Path, source: &str) -> PathBuf {
         "getty" => (
             cache.join(format!("getty-{rest}.jpg")),
             format!("https://media.getty.edu/iiif/image/{rest}/full/4000,/0/default.jpg"),
+        ),
+        "ycba" => (
+            cache.join(format!("ycba-{rest}.jpg")),
+            format!(
+                "https://images.collections.yale.edu/iiif/2/ycba:{rest}/full/4000,/0/default.jpg"
+            ),
         ),
         "commons" => (
             cache.join(format!("commons-{}.jpg", rest.trim_end_matches(".jpg"))),

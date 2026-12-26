@@ -34,7 +34,7 @@ T.Switch {
         radius: control.plain ? height / 2 : Theme.radiusMd
         color: !control.plain ? "transparent" : Theme.alpha(Theme.text, control.hovered ? 0.09 : 0.06)
         border.width: control.plain ? Theme.lineHair : 0
-        border.color: Theme.mix(Theme.alpha(Theme.text, 0.16), Theme.alpha(Theme.light, 0.42), track.way)
+        border.color: Theme.mix(Theme.alpha(Theme.text, 0.16), Theme.alpha(Theme.accentText, 0.5), track.way)
         Behavior on color { ColorAnimation { duration: Theme.durFast } }
 
         /// How far the moon is on its way
@@ -55,8 +55,8 @@ T.Switch {
             opacity: track.way
             gradient: Gradient {
                 orientation: Gradient.Horizontal
-                GradientStop { position: 0; color: Theme.alpha(Theme.light, 0.03) }
-                GradientStop { position: 1; color: Theme.alpha(Theme.light, 0.34) }
+                GradientStop { position: 0; color: Theme.alpha(Theme.accent, 0.04) }
+                GradientStop { position: 1; color: Theme.alpha(Theme.accentText, 0.36) }
             }
         }
         Phase {
@@ -67,6 +67,8 @@ T.Switch {
             // It climbs a little on its way
             y: control.rim - 1.5 * Math.sin(Math.PI * track.way)
             full: track.way
+            ink: LightFall.glow
+            halo: Theme.accentText
             glow: 0.9
             scale: control.down ? 0.9 : 1
             Behavior on scale { NumberAnimation { duration: Theme.durFast } }

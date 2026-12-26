@@ -134,12 +134,11 @@ FocusScope {
                     // The two colours the plate brings
                     Repeater {
                         model: root.plates.length ? [root.plates[root.plateAt].accent, root.plates[root.plateAt].second].filter(c => c) : []
-                        Rectangle {
+                        Dot {
                             required property color modelData
                             anchors.verticalCenter: parent.verticalCenter
                             width: Theme.space2 + 2
                             height: width
-                            radius: width / 2
                             color: modelData
                         }
                     }

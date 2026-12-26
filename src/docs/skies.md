@@ -20,9 +20,11 @@ A sun or moon at `alt` degrees stands at `horizon - rise * (alt / 68) ^ 0.78` ab
 
 ## Plates without a sky
 
-*The Lonely Tower* and *Summer Evening* have a moon of their own, and *Lake of Thun* is lit by a flash of lightning: a second light would be wrong there. Such a plate can say in albums.json where its own light is, `glow` as shares of the width and the height: the edges of the interface are lit from there (`Theme.lightAt`).
+*The Lonely Tower* and *Summer Evening* have a moon of their own, and *Lake of Thun* is lit by a flash of lightning: a second light would be wrong there. Of *Alpenglow*, the *Matterhorn* has the first sun on its summit, *Flüelen* and *The Lake of Zug* a sun of their own in the haze, and four more have clouds all over or too small a piece of sky. Such a plate says in albums.json where its own light is, `glow` as shares of the width and the height: the edges of the interface are lit from there (`Theme.lightAt`).
 
-All plates of Firmament are of this kind: aurora, comet, eclipse and moon are the light of the picture.
+In Tides, *The North Cape by Moonlight* and *Keelmen by Moonlight* have their own moon, *The Stranded Ship* and *Flying Dutchman* their own sun, and *The Whirlpools of Naruto* shows no sky at all.
+
+No plate of *Firmament* has a sky: aurora, comet, eclipse and moon are the light of the picture.
 
 ## A new one
 

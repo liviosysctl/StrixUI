@@ -126,7 +126,8 @@ fn main() -> ExitCode {
         ["check"] => {
             let design = read_json(&src.root.join("design/tokens.json"));
             let tint = tokens::opacity(&design, "light-tint");
-            status(check::albums(&albums, &palette, tint) == 0)
+            let glow = tokens::opacity(&design, "light-glow");
+            status(check::albums(&albums, &palette, tint, glow) == 0)
         }
         ["wallpapers", names @ ..] => {
             let names: Vec<String> = names.iter().map(|s| s.to_string()).collect();

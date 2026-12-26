@@ -49,13 +49,13 @@ Item {
                         width: Theme.control
                         height: Theme.control
                         radius: Theme.radiusMd
-                        color: hh.hovered ? (modelData[1] === "close" ? Theme.accent : Theme.surfaceRaised) : "transparent"
+                        color: hh.hovered ? (modelData[1] === "close" ? Theme.alert : Theme.surfaceRaised) : "transparent"
                         HoverHandler { id: hh }
                         TapHandler { onTapped: root[modelData[1]]() }
                         Icon {
                             anchors.centerIn: parent
                             name: modelData[0]
-                            color: hh.hovered ? (modelData[1] === "close" ? Theme.inkOnAccent : Theme.text) : Theme.textMuted
+                            color: hh.hovered ? (modelData[1] === "close" ? Theme.inkOnAlert : Theme.text) : Theme.textMuted
                         }
                     }
                 }

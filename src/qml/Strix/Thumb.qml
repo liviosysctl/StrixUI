@@ -28,5 +28,5 @@ Rectangle {
     radius: Theme.radiusMd - Theme.space1
     color: Theme.alpha(Theme.text, 0.10)
     visible: !!at
-    Lit { radius: root.radius; lies: 1.6; dust: 0; answers: false }
+    Lit { radius: root.radius; lies: 1.6; dust: 0; answers: false; ink: LightFall.glow }
 }

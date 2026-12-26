@@ -1,5 +1,6 @@
-// Two curves over time: the first one in the light, glowing, with its light running out under it; the second one quiet
-// behind it; under both a stroke for each step. The curves leave every value level and arrive level at the next.
+// Two curves over time: the first one glows in the colour of the picture, with its light running out under it; the
+// second one quiet behind it, in the partner of that colour; under both a stroke for each step. The curves leave every
+// value level and arrive level at the next.
 // Compiled with: qsb --qt6 -o glowline.frag.qsb glowline.frag
 #version 440
 layout(location = 0) in vec2 qt_TexCoord0;
@@ -16,7 +17,7 @@ layout(std140, binding = 0) uniform buf {
     float bend;     // below 1 it lifts what is small
     float first;    // the time at the left edge: every tenth stroke is longer
     float fine;     // one pixel of the screen
-    vec4 ink; vec4 dim;
+    vec4 ink; vec4 halo; vec4 other; vec4 dim;   // the first curve and its glow, the second one, the strokes
 };
 const float NONE = -1e8;
 float cell(mat4 m, float i) { vec4 c = m[int(floor(i / 4.0 + 0.01))]; float r = i - 4.0 * floor(i / 4.0 + 0.01); return r < 0.5 ? c.x : r < 1.5 ? c.y : r < 2.5 ? c.z : c.w; }
@@ -55,9 +56,9 @@ void main() {
     c = lay(c, dim.rgb, 0.16 * (1.0 - smoothstep(0.7 - 0.5 * fine, 0.7 + 0.5 * fine, abs(p.x - n * pitch))) * step(size.y - long_, p.y));
     vec2 q = curve(p, true), l = curve(p, false);
     // The light under the curve
-    c = lay(c, ink.rgb, 0.30 * (1.0 - p.y / size.y) * step(l.y, p.y));
-    c = lay(c, dim.rgb, 0.45 * (1.0 - smoothstep(0.65 - 0.5 * fine, 0.65 + 0.5 * fine, q.x)));
-    c = lay(c, ink.rgb, 0.36 * exp(-l.x * l.x / 12.0) + 0.17 * exp(-l.x * l.x / 130.0));
+    c = lay(c, halo.rgb, 0.40 * (1.0 - p.y / size.y) * step(l.y, p.y));
+    c = lay(c, other.rgb, 0.80 * (1.0 - smoothstep(0.65 - 0.5 * fine, 0.65 + 0.5 * fine, q.x)));
+    c = lay(c, halo.rgb, 0.46 * exp(-l.x * l.x / 12.0) + 0.24 * exp(-l.x * l.x / 130.0));
     c = lay(c, ink.rgb, 1.0 - smoothstep(1.0 - 0.5 * fine, 1.0 + 0.5 * fine, l.x));
     fragColor = c * qt_Opacity;
 }

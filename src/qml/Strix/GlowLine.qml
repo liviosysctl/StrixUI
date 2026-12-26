@@ -1,6 +1,7 @@
-// Values that come live, as a glowing curve that wanders to the left without a jerk. A second one runs quietly behind
-// it, a stroke under it stands for every value, every tenth is longer. The readout stands on the newest value; it
-// follows the pointer or the keys to any other one, and the curve waits as long as one reads.
+// Values that come live, as a curve that glows in the colour of the picture and wanders to the left without a jerk. A
+// second one runs quietly behind it in the partner of that colour (Theme.second), a stroke under it stands for every
+// value, every tenth is longer. The readout stands on the newest value; it follows the pointer or the keys to any other
+// one, and the curve waits as long as one reads.
 //   GlowLine { values: Traffic.downs; quiet: Traffic.ups; tick: Traffic.count; beat: 1000
 //              least: 2e6; bend: 0.36; figure: v => Bytes.rate(v) }
 // `values` has the newest one last; NaN where there was none. `tick` counts them: it goes up by one with every new
@@ -158,7 +159,9 @@ T.Control {
                 property real bend: root.bend
                 property real first: ((root.base - steps) % 10 + 10) % 10
                 property real fine: 1 / Screen.devicePixelRatio
-                property color ink: Theme.light
+                property color ink: Theme.accentText
+                property color halo: Theme.accent
+                property color other: Theme.second
                 property color dim: Theme.alpha(Theme.text, 1)
                 fragmentShader: Qt.resolvedUrl("glowline.frag.qsb")
             }
@@ -170,7 +173,7 @@ T.Control {
             visible: root.newest >= 0 && !isNaN(root.valueAt(root.when))
             x: root.width - (root.at - root.when) * root.step
             y: root.newest >= 0 ? root.curveAt(root.when) : 0
-            Rectangle { visible: root.reading; x: -width / 2; y: -parent.y; width: Theme.lineHair; height: root.height; color: Theme.alpha(Theme.light, 0.5) }
+            Rectangle { visible: root.reading; x: -width / 2; y: -parent.y; width: Theme.lineHair; height: root.height; color: Theme.alpha(Theme.accentText, 0.5) }
             Phase { anchors.centerIn: parent; width: 9; full: 1 }
         }
         Readout {

@@ -34,8 +34,8 @@ Item {
         transformOrigin: Item.TopLeft
         preferredRendererType: Shape.CurveRenderer
         // Its shine: the same line, wider and faint
-        Line { strokeWidth: 21; strokeColor: Theme.alpha(Theme.light, 0.06 * root.way) }
-        Line { strokeWidth: 12; strokeColor: Theme.alpha(Theme.light, 0.10 * root.way) }
-        Line { strokeWidth: 5; strokeColor: Theme.mix(Theme.mix(Theme.surface, Theme.text, 0.55), Theme.light, root.near) }
+        Line { strokeWidth: 21; strokeColor: Theme.alpha(Theme.accentText, 0.06 * root.way) }
+        Line { strokeWidth: 12; strokeColor: Theme.alpha(Theme.accentText, 0.10 * root.way) }
+        Line { strokeWidth: 5; strokeColor: Theme.mix(Theme.mix(Theme.surface, Theme.text, 0.55), Theme.accentText, root.near) }
     }
 }

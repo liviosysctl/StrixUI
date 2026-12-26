@@ -6,7 +6,7 @@ import QtQuick
 Item {
     id: root
 
-    property color ink: Theme.light
+    property color ink: Theme.accentText
     /// How strong it shines, and how far
     property real glow: 0.5
     property real air: Theme.space4

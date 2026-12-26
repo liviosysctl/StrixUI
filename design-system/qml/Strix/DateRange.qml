@@ -137,7 +137,7 @@ Column {
                     y: index * grid.tall + (grid.tall - height) / 2
                     height: grid.disc
                     radius: height / 2
-                    color: Theme.alpha(Theme.light, root.waits ? 0.10 : 0.17)
+                    color: Theme.alpha(Theme.accentText, root.waits ? 0.10 : 0.18)
                     visible: lies
                 }
             }
@@ -170,7 +170,8 @@ Column {
                         active: cell.end || root.number(cell.modelData) === root.number(root.today)
                         sourceComponent: Phase {
                             width: grid.disc
-                            glow: 0.35
+                            ink: LightFall.glow
+                            glow: 0.5
                             full: cell.end ? 1 : 0
                             Behavior on full { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
                         }

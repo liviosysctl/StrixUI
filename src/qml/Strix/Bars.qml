@@ -57,7 +57,7 @@ T.Control {
                     Behavior on opacity { NumberAnimation { duration: Theme.durFast } }
                     radius: body.radius
                     blur: Theme.space5
-                    color: Theme.alpha(Theme.light, 0.45)
+                    color: Theme.alpha(Theme.accent, 0.55)
                 }
                 Rectangle {
                     id: body
@@ -68,8 +68,8 @@ T.Control {
                     Behavior on height { NumberAnimation { duration: Theme.durSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
                     radius: Math.min(Theme.radiusSm, width / 2, height / 2)
                     gradient: Gradient {
-                        GradientStop { position: 0; color: bar.lit ? Theme.light : Theme.alpha(Theme.text, 0.24); Behavior on color { ColorAnimation { duration: Theme.durFast } } }
-                        GradientStop { position: 1; color: bar.lit ? Theme.alpha(Theme.light, 0.55) : Theme.alpha(Theme.text, 0.08); Behavior on color { ColorAnimation { duration: Theme.durFast } } }
+                        GradientStop { position: 0; color: bar.lit ? LightFall.glow : Theme.alpha(Theme.text, 0.24); Behavior on color { ColorAnimation { duration: Theme.durFast } } }
+                        GradientStop { position: 1; color: bar.lit ? Theme.alpha(Theme.accentText, 0.6) : Theme.alpha(Theme.text, 0.08); Behavior on color { ColorAnimation { duration: Theme.durFast } } }
                     }
                 }
             }

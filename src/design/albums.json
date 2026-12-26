@@ -166,6 +166,10 @@
      "lens": [
       0.62,
       0.52
+     ],
+     "glow": [
+      0.65,
+      0.56
      ]
     },
     {
@@ -232,6 +236,10 @@
      "lens": [
       0.45,
       0.28
+     ],
+     "glow": [
+      0.68,
+      0.16
      ]
     },
     {
@@ -330,6 +338,10 @@
      "lens": [
       0.6,
       0.32
+     ],
+     "glow": [
+      0.7,
+      0.25
      ]
     },
     {
@@ -395,6 +407,781 @@
      "lens": [
       0.62,
       0.42
+     ]
+    }
+   ]
+  },
+  {
+   "id": "alps",
+   "name": "Alpenglow",
+   "description": "Mountains in the last and the first light, by the painters who climbed after it.",
+   "accent": "#ec907e",
+   "second": "#9b8cbe",
+   "tone": {
+    "depth": 0.185,
+    "ceiling": 0.72,
+    "contrast": 1.55,
+    "saturation": 0.85,
+    "deep": "#0a0c14",
+    "grain": 0.012
+   },
+   "plates": [
+    {
+     "id": "matterhorn",
+     "title": "Sunrise on the Matterhorn",
+     "short": "Bierstadt, after 1875",
+     "credit": "Albert Bierstadt, Sunrise on the Matterhorn, oil on canvas, after 1875. The Metropolitan Museum of Art 66.114, public domain",
+     "source": "met:ad/original/DT218107.jpg",
+     "crop": [
+      0.012,
+      0.03,
+      0.985,
+      0.98
+     ],
+     "anchor": [
+      0.5,
+      0.03
+     ],
+     "lens": [
+      0.68,
+      0.3
+     ],
+     "glow": [
+      0.66,
+      0.3
+     ],
+     "tone": {
+      "contrast": 1.9,
+      "depth": 0.17
+     },
+     "accent": "#ec907e",
+     "second": "#9b8cbe"
+    },
+    {
+     "id": "fluelen",
+     "title": "Flüelen",
+     "short": "Turner, 1845",
+     "credit": "Joseph Mallord William Turner, Flüelen, from the Lake of Lucerne, watercolour, 1845. The Cleveland Museum of Art 1954.129, CC0",
+     "source": "cma:1954.129",
+     "crop": [
+      0.02,
+      0.03,
+      0.98,
+      0.97
+     ],
+     "anchor": [
+      0.5,
+      0.6
+     ],
+     "lens": [
+      0.63,
+      0.35
+     ],
+     "glow": [
+      0.71,
+      0.36
+     ],
+     "tone": {
+      "saturation": 1.1
+     },
+     "accent": "#e1b66c",
+     "second": "#9292b0"
+    },
+    {
+     "id": "zug",
+     "title": "The Lake of Zug",
+     "short": "Turner, 1843",
+     "credit": "Joseph Mallord William Turner, The Lake of Zug, watercolour over graphite, 1843. The Metropolitan Museum of Art 59.120, public domain",
+     "source": "met:dp/original/DP821057.jpg",
+     "crop": [
+      0.015,
+      0.03,
+      0.985,
+      0.97
+     ],
+     "anchor": [
+      0.5,
+      0.4
+     ],
+     "lens": [
+      0.62,
+      0.4
+     ],
+     "glow": [
+      0.55,
+      0.12
+     ],
+     "tone": {
+      "saturation": 1
+     },
+     "accent": "#78a8df",
+     "second": "#dcb688"
+    },
+    {
+     "id": "spring",
+     "title": "Spring in the Alps",
+     "short": "Segantini, 1897",
+     "credit": "Giovanni Segantini, Spring in the Alps, oil on canvas, 1897. The J. Paul Getty Museum, Los Angeles 2019.3, CC0",
+     "source": "getty:e9fcad31-3ce6-45c2-91db-611ecdf14aea",
+     "crop": [
+      0.01,
+      0.015,
+      0.99,
+      0.985
+     ],
+     "anchor": [
+      0.4,
+      0.5
+     ],
+     "lens": [
+      0.5,
+      0.3
+     ],
+     "glow": [
+      0.12,
+      0.3
+     ],
+     "tone": {
+      "saturation": 0.62
+     },
+     "accent": "#a5c78b",
+     "second": "#83a7d6"
+    },
+    {
+     "id": "glacier",
+     "title": "The Glacier at Grindelwald",
+     "short": "Descourtis after Wolf, 1785",
+     "credit": "Charles-Melchior Descourtis after Caspar Wolf, La Lutschinen sortant du Glacier inférieur du Grindelwald, colour etching, 1785. National Gallery of Art, Washington 2006.18.1, CC0",
+     "source": "nga:e3b660c1-c6cf-402d-ab09-c4de1bac2666",
+     "crop": [
+      0.1385,
+      0.158,
+      0.8635,
+      0.812
+     ],
+     "smooth": 0.0006,
+     "anchor": [
+      0.5,
+      0.08
+     ],
+     "lens": [
+      0.5,
+      0.5
+     ],
+     "accent": "#90cacf",
+     "second": "#af8a6e"
+    },
+    {
+     "id": "chexbres",
+     "title": "Lake Geneva from Chexbres",
+     "short": "Hodler, 1905",
+     "credit": "Ferdinand Hodler, Der Genfersee von Chexbres aus, oil on canvas, 1905. Kunstmuseum Basel 290, public domain",
+     "source": "commons:Ferdinand_Hodler_-_Der_Genfersee_von_Chexbres_aus.jpg",
+     "crop": [
+      0.012,
+      0.01,
+      0.97,
+      0.985
+     ],
+     "anchor": [
+      0.5,
+      0.6
+     ],
+     "lens": [
+      0.5,
+      0.45
+     ],
+     "tone": {
+      "contrast": 1.25,
+      "saturation": 0.8
+     },
+     "accent": "#63c6af",
+     "second": "#8b9add"
+    },
+    {
+     "id": "panorama",
+     "title": "Panoramic View of the Alps",
+     "short": "Courbet, 1877",
+     "credit": "Gustave Courbet, Panoramic View of the Alps, Les Dents du Midi, oil on canvas, 1877. The Cleveland Museum of Art 1964.420, CC0",
+     "source": "cma:1964.420",
+     "crop": [
+      0.006,
+      0.006,
+      0.994,
+      0.994
+     ],
+     "anchor": [
+      0.5,
+      0.3
+     ],
+     "lens": [
+      0.52,
+      0.4
+     ],
+     "glow": [
+      0.45,
+      0.12
+     ],
+     "accent": "#9bc5db",
+     "second": "#a5a976"
+    },
+    {
+     "id": "handegg",
+     "title": "The Handegg",
+     "short": "Gérôme, 1850s",
+     "credit": "Jean-Léon Gérôme, Alpine Landscape: The Handegg, Switzerland, oil on canvas, 1850s. The Cleveland Museum of Art 1980.262, CC0",
+     "source": "cma:1980.262",
+     "crop": [
+      0.006,
+      0.006,
+      0.994,
+      0.994
+     ],
+     "anchor": [
+      0.5,
+      0.35
+     ],
+     "lens": [
+      0.55,
+      0.4
+     ],
+     "accent": "#de98a0",
+     "second": "#82b0db"
+    },
+    {
+     "id": "lucerne",
+     "title": "Lake Lucerne",
+     "short": "Bierstadt, 1858",
+     "credit": "Albert Bierstadt, Lake Lucerne, oil on canvas, 1858. National Gallery of Art, Washington 1990.50.1, CC0",
+     "source": "nga:5f1692b3-d8ed-4a65-a4f5-281387550c8d",
+     "crop": [
+      0.005,
+      0.005,
+      0.995,
+      0.995
+     ],
+     "anchor": [
+      0.5,
+      0.4
+     ],
+     "lens": [
+      0.42,
+      0.3
+     ],
+     "accent": "#cac483",
+     "second": "#6aada3"
+    },
+    {
+     "id": "lauterbrunnen",
+     "title": "The Valley of Lauterbrunnen",
+     "short": "Ruskin, about 1866",
+     "credit": "John Ruskin, The Valley of Lauterbrunnen, Switzerland, watercolour over graphite, about 1866. The Metropolitan Museum of Art 48.149.22, public domain",
+     "source": "met:dp/original/DP804920.jpg",
+     "crop": [
+      0.015,
+      0.025,
+      0.985,
+      0.97
+     ],
+     "anchor": [
+      0.5,
+      0.1
+     ],
+     "lens": [
+      0.3,
+      0.35
+     ],
+     "glow": [
+      0.3,
+      0.08
+     ],
+     "tone": {
+      "contrast": 1.3
+     },
+     "accent": "#9daae4",
+     "second": "#d4c2a0"
+    },
+    {
+     "id": "mer-de-glace",
+     "title": "Mer de Glace",
+     "short": "Turner, about 1815",
+     "credit": "Joseph Mallord William Turner, Mer de Glace, in the Valley of Chamouni, Switzerland, watercolour and graphite, about 1815. Yale Center for British Art, New Haven B1977.14.4650, public domain",
+     "source": "ycba:754b7be3-71ac-4613-945a-889d59f013a2",
+     "crop": [
+      0.005,
+      0.005,
+      0.995,
+      0.995
+     ],
+     "anchor": [
+      0.5,
+      0.6
+     ],
+     "lens": [
+      0.5,
+      0.45
+     ],
+     "glow": [
+      0.33,
+      0.3
+     ],
+     "accent": "#d9a07a",
+     "second": "#82a9b4"
+    },
+    {
+     "id": "swiss-lake",
+     "title": "A Swiss Lake",
+     "short": "Deshayes, 19th century",
+     "credit": "Eugène Deshayes, A Swiss Lake, oil on panel, 19th century. Clark Art Institute, Williamstown 1955.711, public domain",
+     "source": "commons:Eug%C3%A8ne_Deshayes_-_A_Swiss_Lake_-_1955.711_-_Clark_Art_Institute.tiff",
+     "crop": [
+      0.085,
+      0.045,
+      0.97,
+      0.95
+     ],
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "lens": [
+      0.5,
+      0.35
+     ],
+     "tone": {
+      "contrast": 1.3
+     },
+     "accent": "#daca9a",
+     "second": "#769a9e"
+    }
+   ]
+  },
+  {
+   "id": "tides",
+   "name": "Tides",
+   "description": "The sea in paint and print, from a flat calm under the moon to a storm.",
+   "accent": [
+    0.72,
+    0.065,
+    228
+   ],
+   "second": [
+    0.78,
+    0.065,
+    75
+   ],
+   "ground": 235,
+   "tone": {
+    "depth": 0.17,
+    "ceiling": 0.72,
+    "contrast": 1.7,
+    "saturation": 0.85,
+    "deep": "#06121a",
+    "grain": 0.012
+   },
+   "plates": [
+    {
+     "id": "bognor",
+     "title": "Nocturne, Bognor",
+     "short": "Whistler, 1871 to 1876",
+     "credit": "James McNeill Whistler, Nocturne: Blue and Silver, Bognor, oil on canvas, 1871 to 1876. Freer Gallery of Art, Smithsonian Institution F1906.103a-b, CC0",
+     "source": "si:FS-5502_10",
+     "crop": [
+      0.165,
+      0.228,
+      0.822,
+      0.762
+     ],
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "tone": {
+      "contrast": 1.3,
+      "saturation": 1.1
+     },
+     "smooth": 0.004,
+     "lens": [
+      0.62,
+      0.3
+     ],
+     "accent": [
+      0.72,
+      0.065,
+      228
+     ],
+     "second": [
+      0.78,
+      0.065,
+      75
+     ]
+    },
+    {
+     "id": "north-cape",
+     "title": "The North Cape by Moonlight",
+     "short": "Balke, 1848",
+     "credit": "Peder Balke, The North Cape by Moonlight, oil on canvas, 1848. The Metropolitan Museum of Art 2019.167.4, public domain",
+     "source": "commons:Peder_Balke_-_The_North_Cape_by_Moonlight_-_2019.167.4_-_Metropolitan_Museum_of_Art.jpg",
+     "crop": [
+      0.012,
+      0.02,
+      0.988,
+      0.98
+     ],
+     "anchor": [
+      0.5,
+      0
+     ],
+     "lens": [
+      0.45,
+      0.14
+     ],
+     "glow": [
+      0.455,
+      0.14
+     ],
+     "accent": [
+      0.8,
+      0.065,
+      88
+     ],
+     "second": [
+      0.67,
+      0.05,
+      205
+     ]
+    },
+    {
+     "id": "penobscot",
+     "title": "Evening on Penobscot Bay",
+     "short": "Lane, 1863",
+     "credit": "Fitz Henry Lane, Lumber Schooners at Evening on Penobscot Bay, oil on canvas, 1863. National Gallery of Art, Washington 1980.29.1, CC0",
+     "source": "nga:bb495b04-4887-4089-973c-c8ee58f8aad4",
+     "crop": [
+      0.01,
+      0.02,
+      0.99,
+      0.98
+     ],
+     "anchor": [
+      0.5,
+      0.8
+     ],
+     "lens": [
+      0.58,
+      0.6
+     ],
+     "accent": [
+      0.71,
+      0.095,
+      5
+     ],
+     "second": [
+      0.67,
+      0.06,
+      270
+     ]
+    },
+    {
+     "id": "pourville",
+     "title": "Low Tide at Pourville",
+     "short": "Monet, 1882",
+     "credit": "Claude Monet, Low Tide at Pourville, near Dieppe, 1882, oil on canvas, 1882. The Cleveland Museum of Art 1947.196, CC0",
+     "source": "cma:1947.196",
+     "crop": [
+      0.01,
+      0.15,
+      0.99,
+      0.915
+     ],
+     "anchor": [
+      0.5,
+      0
+     ],
+     "smooth": 0.0006,
+     "lens": [
+      0.62,
+      0.5
+     ],
+     "accent": [
+      0.68,
+      0.1,
+      243
+     ],
+     "second": [
+      0.8,
+      0.1,
+      85
+     ]
+    },
+    {
+     "id": "calm",
+     "title": "Calm Sea",
+     "short": "Courbet, 1866",
+     "credit": "Gustave Courbet, Calm Sea, oil on canvas, 1866. National Gallery of Art, Washington 1985.64.10, CC0",
+     "source": "nga:c790c1ba-9b5f-4275-9f7d-7f501e30992c",
+     "crop": [
+      0.008,
+      0.02,
+      0.992,
+      0.945
+     ],
+     "anchor": [
+      0.5,
+      1
+     ],
+     "smooth": 0.0004,
+     "lens": [
+      0.5,
+      0.68
+     ],
+     "accent": [
+      0.73,
+      0.07,
+      168
+     ],
+     "second": [
+      0.77,
+      0.06,
+      72
+     ]
+    },
+    {
+     "id": "keelmen",
+     "title": "Keelmen by Moonlight",
+     "short": "Turner, 1835",
+     "credit": "Joseph Mallord William Turner, Keelmen Heaving in Coals by Moonlight, oil on canvas, 1835. National Gallery of Art, Washington 1942.9.86, CC0",
+     "source": "nga:c1e33e8d-ffe4-4d20-a267-87ffcf94f7ce",
+     "crop": [
+      0.01,
+      0.15,
+      0.99,
+      0.95
+     ],
+     "anchor": [
+      0.5,
+      0.4
+     ],
+     "lens": [
+      0.35,
+      0.3
+     ],
+     "glow": [
+      0.355,
+      0.265
+     ],
+     "accent": [
+      0.76,
+      0.115,
+      66
+     ],
+     "second": [
+      0.71,
+      0.055,
+      230
+     ]
+    },
+    {
+     "id": "naruto",
+     "title": "The Whirlpools of Naruto",
+     "short": "Hiroshige, 1857",
+     "credit": "Utagawa Hiroshige, View of the Whirlpools at Naruto in Awa Province, middle sheet of a triptych, colour woodblock print, 1857. Rijksmuseum RP-P-1956-803, public domain",
+     "source": "rijks:LuybH:9000",
+     "crop": [
+      0.3465,
+      0.405,
+      0.6515,
+      0.76
+     ],
+     "anchor": [
+      0.5,
+      0
+     ],
+     "tone": {
+      "contrast": 1.3
+     },
+     "smooth": 0.0002,
+     "lens": [
+      0.6,
+      0.55
+     ],
+     "accent": [
+      0.72,
+      0.075,
+      203
+     ],
+     "second": [
+      0.73,
+      0.065,
+      38
+     ]
+    },
+    {
+     "id": "kanagawa",
+     "title": "Under the Wave off Kanagawa",
+     "short": "Hokusai, 1829 to 1833",
+     "credit": "Katsushika Hokusai, Under the Wave off Kanagawa, colour woodblock print, 1829 to 1833. Rijksmuseum RP-P-1956-733, public domain",
+     "source": "rijks:MFiyA:4000",
+     "crop": [
+      0.018,
+      0.05,
+      0.985,
+      0.98
+     ],
+     "anchor": [
+      0.5,
+      0
+     ],
+     "tone": {
+      "contrast": 1.15
+     },
+     "smooth": 0.0004,
+     "lens": [
+      0.6,
+      0.56
+     ],
+     "accent": [
+      0.65,
+      0.11,
+      263
+     ],
+     "second": [
+      0.79,
+      0.068,
+      65
+     ]
+    },
+    {
+     "id": "resounding",
+     "title": "The Much Resounding Sea",
+     "short": "Moran, 1884",
+     "credit": "Thomas Moran, The Much Resounding Sea, oil on canvas, 1884. National Gallery of Art, Washington 1967.9.1, CC0",
+     "source": "nga:05213163-b2fc-4523-b963-575f85884783",
+     "crop": [
+      0.005,
+      0.012,
+      0.995,
+      0.988
+     ],
+     "anchor": [
+      0.2,
+      0.5
+     ],
+     "lens": [
+      0.4,
+      0.45
+     ],
+     "accent": [
+      0.74,
+      0.075,
+      148
+     ],
+     "second": [
+      0.73,
+      0.08,
+      55
+     ]
+    },
+    {
+     "id": "after-storm",
+     "title": "Morning After a Storm",
+     "short": "Homer, 1900 to 1903",
+     "credit": "Winslow Homer, Early Morning After a Storm at Sea, oil on canvas, 1900 to 1903. The Cleveland Museum of Art 1924.195, CC0",
+     "source": "cma:1924.195",
+     "crop": [
+      0.01,
+      0.012,
+      0.99,
+      0.988
+     ],
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "lens": [
+      0.55,
+      0.35
+     ],
+     "accent": [
+      0.75,
+      0.05,
+      275
+     ],
+     "second": [
+      0.73,
+      0.075,
+      65
+     ]
+    },
+    {
+     "id": "stranded",
+     "title": "The Stranded Ship",
+     "short": "Durand, 1844",
+     "credit": "Asher Brown Durand, The Stranded Ship, oil on canvas, 1844. National Gallery of Art, Washington 2003.71.1, CC0",
+     "source": "nga:972b9157-26fc-4f11-9b9b-ab9c2c253e67",
+     "crop": [
+      0.01,
+      0.045,
+      0.99,
+      0.95
+     ],
+     "anchor": [
+      0.5,
+      0
+     ],
+     "lens": [
+      0.7,
+      0.6
+     ],
+     "glow": [
+      0.7,
+      0.71
+     ],
+     "accent": [
+      0.7,
+      0.115,
+      40
+     ],
+     "second": [
+      0.67,
+      0.055,
+      200
+     ]
+    },
+    {
+     "id": "dutchman",
+     "title": "Flying Dutchman",
+     "short": "Ryder, before 1887",
+     "credit": "Albert Pinkham Ryder, Flying Dutchman, oil on canvas, completed by 1887. Smithsonian American Art Museum 1929.6.95, CC0",
+     "source": "si:SAAM-1929.6.95_1",
+     "crop": [
+      0.012,
+      0.1,
+      0.988,
+      0.85
+     ],
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "smooth": 0.0012,
+     "lens": [
+      0.62,
+      0.42
+     ],
+     "glow": [
+      0.6,
+      0.43
+     ],
+     "accent": [
+      0.78,
+      0.12,
+      101
+     ],
+     "second": [
+      0.67,
+      0.06,
+      150
      ]
     }
    ]
@@ -768,9 +1555,9 @@
      "smooth": 0.0001,
      "tone": {
       "black": 0.12,
-      "depth": 0.16,
-      "contrast": 1.15,
-      "saturation": 1.15
+      "depth": 0.1,
+      "contrast": 1.35,
+      "saturation": 1.05
      },
      "lens": [
       0.46,

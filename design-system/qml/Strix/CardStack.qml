@@ -99,15 +99,15 @@ T.Control {
                         Behavior on opacity { NumberAnimation { duration: Theme.durBase } }
                         gradient: Gradient {
                             orientation: Gradient.Horizontal
-                            GradientStop { position: 0; color: Theme.mix(Theme.light, Theme.lightDusk, 0.18) }
-                            GradientStop { position: 1; color: Theme.light }
+                            GradientStop { position: 0; color: Theme.light }
+                            GradientStop { position: 1; color: LightFall.glow }
                         }
                     }
                 }
                 contentItem: Item {
                     Label { id: detail; anchors { right: parent.right; rightMargin: Theme.space4 - 2 } y: Theme.space3 - 1; text: card.modelData.detail || ""; color: card.ink }
                     Label { x: Theme.space4 - 2; y: Theme.space3 - 1; width: detail.x - x - Theme.space2; text: card.modelData.title; textStyle: "heading"; color: card.ink; elide: Text.ElideRight }
-                    Label { x: Theme.space4 - 2; y: Theme.space3 - 1 + Theme.styles.heading.lineHeight; width: parent.width - 2 * x; text: card.modelData.text || ""; textStyle: "caption"; color: Theme.alpha(card.ink, 0.75); elide: Text.ElideRight }
+                    Label { x: Theme.space4 - 2; y: Theme.space3 - 1 + Theme.styles.heading.lineHeight; width: parent.width - 2 * x; text: card.modelData.text || ""; textStyle: "caption"; color: Theme.alpha(card.ink, card.first ? 0.85 : 0.75); elide: Text.ElideRight }
                 }
             }
         }

@@ -129,7 +129,7 @@ Item {
                 Behavior on color { ColorAnimation { duration: Theme.durFast } }
                 Echo { }
             }
-            Lit { visible: row.chosen; radius: Theme.radiusMd; lies: 1.7; dust: 1.4; answers: false }
+            Lit { visible: row.chosen; radius: Theme.radiusMd; lies: 1.7; dust: 1.4; answers: false; ink: LightFall.glow }
             Row {
                 anchors.fill: parent
                 Repeater {
@@ -158,7 +158,7 @@ Item {
                             still: 1
                             pitch: 5
                             high: part / 100
-                            ink: part >= 85 ? Theme.accentText : Theme.alpha(Theme.text, 0.82)
+                            ink: part >= 85 ? Theme.warning : Theme.light
                         }
                     }
                 }

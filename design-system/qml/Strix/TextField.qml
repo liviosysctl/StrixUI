@@ -52,7 +52,7 @@ Column {
         border.width: root.shape !== "line" && root.error !== "" ? Theme.lineHair : 0
         border.color: Theme.error
 
-        Lit { visible: root.shape !== "line" && root.ruled && root.ground === ""; radius: parent.radius; dust: field.activeFocus ? 1.5 : 0; lies: field.activeFocus ? 1.2 : 0.4; answers: false }
+        Lit { visible: root.shape !== "line" && root.ruled && root.ground === ""; radius: parent.radius; dust: field.activeFocus ? 1.5 : 0; lies: field.activeFocus ? 1.2 : 0.4; answers: false; ink: field.activeFocus ? LightFall.glow : Theme.light }
         Loader {
             anchors.fill: parent
             readonly property string file: root.ground
@@ -99,7 +99,7 @@ Column {
                 verticalAlignment: TextInput.AlignVCenter
                 color: Theme.text
                 placeholderTextColor: Theme.textFaint
-                selectionColor: Theme.alpha(Theme.light, 0.3)
+                selectionColor: Theme.alpha(Theme.accentText, 0.3)
                 selectedTextColor: Theme.text
                 font.family: Theme.styles[root.textStyle].family
                 font.weight: Theme.styles[root.textStyle].weight
@@ -107,7 +107,7 @@ Column {
                 font.letterSpacing: root.textStyle !== "body" ? 0.4 : echoMode === TextInput.Password && length > 0 ? 3.6 : 0
                 passwordCharacter: "•"
                 padding: 0
-                cursorDelegate: Rectangle { width: root.textStyle === "body" ? 1 : 2; color: Theme.light; visible: field.cursorVisible }
+                cursorDelegate: Rectangle { width: root.textStyle === "body" ? 1 : 2; color: Theme.accentText; visible: field.cursorVisible }
                 onAccepted: root.accepted()
                 background: Label {
                     visible: !field.length && !field.preeditText

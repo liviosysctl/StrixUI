@@ -84,19 +84,28 @@ QtObject {
         live = null
     }
 
+    /// Names the plate that is on the desktop: the engine's, for a theme from a repository the one
+    /// the shell lists for it
+    function hang(a, p) {
+        for (const more of external ? moreAlbums : []) if (more.plates.some(x => x.id === current)) {
+            a = more.id
+            p = current
+        }
+        if (!albums[a]) return
+        album = a
+        plate = plateOf(a, p).id
+    }
+    onAlbumsChanged: if (external) hang(album, plate)
+
     /// Takes the engine's tokens.json (already parsed). Unknown or missing colours fall back to the built-in ones.
     function apply(tokens) {
         if (!tokens || !tokens.colors) return
         if (tokens.variant) variant = tokens.variant
         if (tokens.theme) {
-            external = ownAlbums[tokens.theme] ? null : { id: tokens.theme, name: tokens.name || tokens.theme, description: tokens.description || "", dir: tokens.dir || "", caption: "" }
+            external = ownAlbums[tokens.theme] ? null : { id: tokens.theme, name: tokens.name || tokens.theme, description: tokens.description || "", dir: tokens.dir || "", caption: tokens.caption || "" }
             current = tokens.theme
         }
-        const a = tokens.album || current
-        if (albums[a]) {
-            album = a
-            plate = plateOf(a, tokens.plate || "").id
-        }
+        hang(tokens.album || current, tokens.plate || "")
         const next = Object.assign({}, builtIn)
         for (const k in tokens.colors) if (k in next) next[k] = tokens.colors[k]
         const t = tokens.terminal || {}

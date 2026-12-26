@@ -18,8 +18,8 @@ Item {
         rise: -1
         radius: Theme.radiusMd
         readonly property color ground: Theme.mix(LightFall.clayFar, LightFall.clayNear, root.control.hovered ? 1 : 0.6)
-        near: Theme.mix(ground, Theme.light, 0.26 * root.way)
-        far: Theme.mix(ground, Theme.light, 0.18 * root.way)
+        near: Theme.mix(ground, Theme.accentText, 0.26 * root.way)
+        far: Theme.mix(ground, Theme.accentText, 0.18 * root.way)
     }
     Ray {
         x: Theme.space2 + (parent.width - 2 * Theme.space2 - width) * root.way
@@ -27,7 +27,7 @@ Item {
         width: 3
         height: 22
         rotation: 360 * root.way
-        ink: Theme.mix(Theme.alpha(Theme.text, 0.55), Theme.light, root.way)
+        ink: Theme.mix(Theme.alpha(Theme.text, 0.55), Theme.accentText, root.way)
         glow: 0.62 * root.way
         scale: root.control.down ? 0.8 : 1
         Behavior on scale { NumberAnimation { duration: Theme.durFast } }
