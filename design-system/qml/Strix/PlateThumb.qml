@@ -1,5 +1,6 @@
 // A plate of an album as a small picture with rounded corners, for the tray of the theme picker.
-// chosen: the one that is looked at, with a ring. current: the one on the desktop, with a dot under it.
+// chosen: the one that is looked at, with a ring. current: the one on the desktop, with a dot under
+// it. Both are in the accent of the picture.
 import QtQuick
 import QtQuick.Shapes
 import QtQuick.Templates as T
@@ -8,6 +9,7 @@ T.AbstractButton {
     id: root
 
     property url source
+    property color accent: Theme.accent
     property bool chosen: false
     property bool current: false
 
@@ -45,7 +47,7 @@ T.AbstractButton {
             radius: Theme.radiusMd + 3
             color: "transparent"
             border.width: 1.5
-            border.color: Theme.text
+            border.color: root.accent
             opacity: root.chosen ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: Theme.durFast } }
         }
@@ -57,7 +59,7 @@ T.AbstractButton {
             width: Theme.space1
             height: width
             radius: width / 2
-            color: Theme.accent
+            color: root.accent
         }
     }
 }

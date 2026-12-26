@@ -1,5 +1,5 @@
 // Facts as label and value, framed by double-line brackets with open corners.
-//   InfoBlock { title: "strix"; model: [["OS", "Strix 0.1"], ["Theme", "Saturnus, dark"]] }
+//   InfoBlock { title: "strix"; model: [["OS", "Strix 0.1"], ["Theme", "Nocturne, dark"]] }
 import QtQuick
 
 Item {

@@ -1,7 +1,9 @@
 //! The design system as files: tokens, fonts, plates, the component bundle with its previews and
 //! READMEs, the docs, and a local preview under build/preview/.
 
-use crate::{Src, gods::Gods, py, read, read_json, tokens, write};
+use crate::albums::{Album, Albums, Plate};
+use crate::themes::{self, Variant, get};
+use crate::{Src, py, read, read_json, targets, tokens, write};
 use regex::Regex;
 use serde_json::{Map, Value, json};
 use std::fs;
@@ -50,23 +52,12 @@ pub fn cards(src: &Src, fills: &[(&str, String)]) -> Vec<Card> {
 }
 
 /// The star-chart drawing: a few fine cream arcs, one graduated circle, a meridian, one flat disc
-pub fn star_chart(inline: bool, palette: &tokens::Palette, stars: &Value) -> String {
+pub fn star_chart(colours: Option<&themes::Tokens>, stars: &Value) -> String {
     let (w, h) = (2560, 1440);
-    let line = if inline {
-        "var(--line)".into()
-    } else {
-        palette.c("line")
-    };
-    let acc = if inline {
-        "var(--accent)".into()
-    } else {
-        palette.c("accent")
-    };
-    let bg = if inline {
-        "var(--background)".into()
-    } else {
-        palette.c("background")
-    };
+    // Without colours it is drawn in those of the page it stands in
+    let colour =
+        |name: &str| colours.map_or_else(|| format!("var(--{name})"), |t| get(t, name).to_string());
+    let (line, acc, bg) = (colour("line"), colour("accent"), colour("background"));
     let st = |col: &str, extra: &str| format!("style=\"stroke:{col};fill:none;{extra}\"");
     let (cx, cy) = (1560.0_f64, 1010.0_f64);
     let mut p = vec![
@@ -174,167 +165,109 @@ pub fn icons(src: &Src, names: &Value) -> Vec<(String, String)> {
 /// The red the eyes of the owl are drawn in, in src/logo/
 const OWL_EYES: &str = "#c8102e";
 
-pub struct Build<'a> {
-    pub src: &'a Src,
-    pub out: &'a Path,
-    pub artifact: bool,
+/// The name of a plate as a theme of the previews (`data-theme`)
+fn theme_id(album: &Album, plate: &Plate) -> String {
+    format!("{}-{}", album.id, plate.id)
 }
 
-pub fn build(b: &Build, gods: &Gods, palette: &tokens::Palette) {
-    let src = b.src;
-    let out = b.out;
+/// The pictures, their skies, the albums as data, the star chart and the owl
+fn assets(src: &Src, out: &Path, albums: &Albums, palette: &tokens::Palette, stars: &Value) {
+    let walls = out.join("assets/Wallpapers");
+    let mut files: Vec<String> = albums.plates().flat_map(|(_, p)| p.files()).collect();
+    files.sort();
+    for f in &files {
+        copy(&src.root.join("wallpapers").join(f), &walls.join(f));
+    }
+    // Every plate of the folder has its entry among the skies
+    crate::skies::build(src, out, &files);
+    let colours = albums.default().colours(palette, Variant::Dark);
+    write(
+        &walls.join("star-chart.svg"),
+        &star_chart(Some(&colours), stars),
+    );
+    // The albums as data, for whoever turns the plates: the theme engine of the distribution
+    let list: Vec<Value> = albums
+        .albums
+        .iter()
+        .map(|a| {
+            let plates: Vec<Value> = a
+                .plates
+                .iter()
+                .map(|p| {
+                    let t = themes::colours(palette, &p.look, Variant::Dark);
+                    json!({
+                        "id": p.id, "title": p.title, "short": p.short, "credit": p.credit,
+                        "accent": get(&t, "accent"), "second": get(&t, "second"),
+                        "file": p.file, "light": p.light, "lens": p.lens,
+                    })
+                })
+                .collect();
+            json!({
+                "id": a.id, "name": a.name, "description": a.description,
+                "accent": a.accent, "second": a.second, "plates": plates,
+            })
+        })
+        .collect();
+    write(
+        &out.join("albums.json"),
+        &(serde_json::to_string_pretty(&list).expect("albums as JSON") + "\n"),
+    );
+    // the owl, for documents, posters and pages outside the system, and one per album, the drawing and
+    // the reduced one for small sizes: the eyes in the accent of the theme
+    let logo = out.join("assets/Logo");
+    for f in sorted(&src.root.join("logo")) {
+        copy(&src.root.join("logo").join(&f), &logo.join(&f));
+    }
+    for stem in ["strix-owl", "strix-owl-small"] {
+        let owl = read(&src.root.join("logo").join(format!("{stem}.svg")));
+        for a in &albums.albums {
+            let t = a.colours(palette, Variant::Dark);
+            write(
+                &logo.join(format!("{stem}-{}.svg", a.id)),
+                &owl.replace(OWL_EYES, get(&t, "accent")),
+            );
+        }
+    }
+}
+
+pub fn build(src: &Src, out: &Path, albums: &Albums, palette: &tokens::Palette) {
     if out.exists() {
         fs::remove_dir_all(out).expect("remove the old output");
     }
     let design = read_json(&src.root.join("design/tokens.json"));
     let meta = read_json(&src.root.join("design/build.json"));
-    let plates = read_json(&src.root.join("design/plates.json"));
     let hotkeys = read_json(&src.root.join("design/hotkeys.json"));
-    let albums = crate::albums::Albums::load(
-        &read_json(&src.root.join("design/albums.json")),
-        gods,
-        &plates,
-    );
     let title = meta["title"].as_str().expect("title");
-    let blobs = meta["blobs"].as_object().expect("blobs");
 
-    let t = tokens::tokens(&design, palette, gods);
+    let t = tokens::tokens(&design, palette, albums);
     write(&out.join("tokens.json"), &(py::json(&t, Some(1)) + "\n"));
-    let fonts = out.join("fonts");
-    for f in meta["fonts"].as_array().expect("fonts") {
-        copy(
-            &src.root.join("fonts").join(f.as_str().expect("font")),
-            &fonts.join(f.as_str().expect("font")),
-        );
-    }
-    // wallpapers: in the artifact they are uploads named by the index, in the repository plain files
-    let walls: Vec<(String, String)> = blobs
-        .iter()
-        .map(|(bid, f)| {
-            (
-                f.as_str().expect("file").to_string(),
-                format!("/_blob/{bid}"),
-            )
-        })
-        .collect();
-    if !b.artifact {
-        for f in sorted(&src.root.join("fonts")) {
-            if f.starts_with("LICENSE") {
-                copy(&src.root.join("fonts").join(&f), &fonts.join(&f));
-            }
-        }
-        let wd = out.join("assets/Wallpapers");
-        for (f, _) in &walls {
-            copy(&src.root.join("wallpapers").join(f), &wd.join(f));
-        }
-        for g in &gods.gods {
-            let f = format!("{}-light.jpg", g.id);
-            copy(&src.root.join("wallpapers").join(&f), &wd.join(&f));
-        }
-        for (_, p) in albums.made() {
-            copy(
-                &src.root.join("wallpapers").join(&p.file),
-                &wd.join(&p.file),
-            );
-        }
-        // Every plate of the folder above has its entry among the skies
-        let mut plates: Vec<String> = walls.iter().map(|(f, _)| f.clone()).collect();
-        plates.extend(gods.gods.iter().map(|g| format!("{}-light.jpg", g.id)));
-        plates.extend(albums.made().map(|(_, p)| p.file.clone()));
-        plates.retain(|f| f.ends_with(".jpg"));
-        plates.sort();
-        plates.dedup();
-        crate::skies::build(src, out, &plates);
-        // The albums as data, for whoever turns the plates: the theme engine of the distribution
-        let list: Vec<Value> = albums
-            .albums
+    for f in sorted(&src.root.join("fonts")) {
+        let shipped = meta["fonts"]
+            .as_array()
+            .expect("fonts")
             .iter()
-            .map(|a| {
-                let plates: Vec<Value> = a
-                    .plates
-                    .iter()
-                    .map(|p| {
-                        json!({
-                            "id": p.id, "title": p.title, "short": p.short, "credit": p.credit,
-                            "theme": p.theme, "file": p.file, "lens": p.lens,
-                        })
-                    })
-                    .collect();
-                json!({ "id": a.id, "name": a.name, "description": a.description, "plates": plates })
-            })
-            .collect();
-        write(
-            &out.join("albums.json"),
-            &(serde_json::to_string_pretty(&list).expect("albums as JSON") + "\n"),
-        );
-        write(
-            &wd.join("star-chart.svg"),
-            &star_chart(false, palette, &meta["stars"]),
-        );
-        // the owl, for documents, posters and pages outside the system
-        for f in sorted(&src.root.join("logo")) {
+            .any(|n| *n == f.as_str());
+        if shipped || f.starts_with("LICENSE") {
             copy(
-                &src.root.join("logo").join(&f),
-                &out.join("assets/Logo").join(&f),
+                &src.root.join("fonts").join(&f),
+                &out.join("fonts").join(&f),
             );
         }
-        // one owl per god, the drawing and the reduced one for small sizes: the eyes in the accent of the theme
-        for stem in ["strix-owl", "strix-owl-small"] {
-            let owl = read(&src.root.join("logo").join(format!("{stem}.svg")));
-            for g in &gods.gods {
-                let accent = crate::gods::get(&gods.colours(&g.id), "accent").to_string();
-                write(
-                    &out.join("assets/Logo").join(format!("{stem}-{}.svg", g.id)),
-                    &owl.replace(OWL_EYES, &accent),
-                );
-            }
-        }
     }
-    let fix = |html: &str| {
-        let mut html = html.to_string();
-        for (f, url) in &walls {
-            let to = if b.artifact {
-                url.clone()
-            } else {
-                format!("../../assets/Wallpapers/{f}")
-            };
-            html = html.replace(url.as_str(), &to);
-        }
-        html
-    };
+    assets(src, out, albums, palette, &meta["stars"]);
 
-    // the values the previews take from the themes: the picker's plates, the lock screen's gods, the hotkeys
-    let url = |gid: &str| {
-        walls
-            .iter()
-            .find(|(f, _)| *f == format!("{gid}.jpg"))
-            .map(|(_, u)| u.clone())
-            .expect("a plate")
-    };
-    let plate = |gid: &str| {
-        plates[gid]["caption"]
-            .as_str()
-            .expect("caption")
-            .to_string()
-    };
-    let picker: Vec<Value> = gods
-        .gods
+    // the values the previews take from the albums and the hotkeys
+    let first = albums.default();
+    let shown: Vec<Value> = first
+        .plates
         .iter()
-        .map(|g| {
-            json!([
-                g.id,
-                url(&g.id),
-                g.name,
-                "dark",
-                plate(&g.id),
-                crate::gods::get(&gods.colours(&g.id), "accent")
-            ])
+        .map(|p| {
+            let t = themes::colours(palette, &p.look, Variant::Dark);
+            json!({
+                "id": theme_id(first, p), "name": p.title, "short": p.short,
+                "wall": format!("../../assets/Wallpapers/{}", p.file), "accent": get(&t, "accent"),
+            })
         })
-        .collect();
-    let lock: Vec<Value> = gods
-        .gods
-        .iter()
-        .map(|g| json!([g.id, url(&g.id), plate(&g.id)]))
         .collect();
     let hk: Vec<Value> = hotkeys
         .as_array()
@@ -344,8 +277,7 @@ pub fn build(b: &Build, gods: &Gods, palette: &tokens::Palette) {
         .map(|(i, h)| json!({"g": h["group"], "t": h["action"], "k": h["keys"], "w": h["target"], "id": i}))
         .collect();
     let fills = [
-        ("{{THEMES}}", py::json_ascii(&Value::Array(picker))),
-        ("{{LOCK_GODS}}", py::json_ascii(&Value::Array(lock))),
+        ("{{PLATES}}", py::json_ascii(&Value::Array(shown))),
         ("{{HOTKEYS}}", py::json_ascii(&Value::Array(hk))),
     ];
     let all = cards(src, &fills);
@@ -365,22 +297,23 @@ pub fn build(b: &Build, gods: &Gods, palette: &tokens::Palette) {
     for (n, s) in &icon_list {
         icon_map.insert(n.clone(), Value::String(s.clone()));
     }
-    let bundle_gods: Vec<Value> = gods
-        .gods
-        .iter()
-        .map(|g| {
-            let file = format!("{}.jpg", g.id);
-            let wall = if b.artifact { url(&g.id) } else { format!("../assets/Wallpapers/{file}") };
-            json!({"id": g.id, "name": g.name, "wall": wall, "plate": plate(&g.id), "disc": plates[&g.id]["disc"]})
+    let plates: Vec<Value> = albums
+        .plates()
+        .map(|(a, p)| {
+            json!({
+                "id": theme_id(a, p), "album": a.id, "name": p.title, "plate": p.caption(),
+                "wall": format!("../assets/Wallpapers/{}", p.file),
+                "lens": [p.lens[0], p.lens[1]],
+            })
         })
         .collect();
     let js = read(&src.root.join("bundle.js"))
         .replace("__ICONS__", &py::json(&Value::Object(icon_map), None))
         .replace(
             "__WALL__",
-            &py::json_ascii(&Value::String(star_chart(true, palette, &meta["stars"]))),
+            &py::json_ascii(&Value::String(star_chart(None, &meta["stars"]))),
         )
-        .replace("__GODS__", &py::json(&Value::Array(bundle_gods), None));
+        .replace("__PLATES__", &py::json(&Value::Array(plates), None));
     assert!(!js.contains("</script") && !js.contains("<!--"));
     write(&out.join("components/bundle.js"), &(header + &js));
     write(
@@ -412,7 +345,7 @@ pub fn build(b: &Build, gods: &Gods, palette: &tokens::Palette) {
         assert!(html.len() < 256_000);
         write(
             &out.join(format!("components/{}/preview.html", c.name)),
-            &fix(&html),
+            &html,
         );
         write(
             &out.join(format!("components/{}/README.md", c.name)),
@@ -429,96 +362,54 @@ pub fn build(b: &Build, gods: &Gods, palette: &tokens::Palette) {
         &read(&src.root.join("docs/cover.html")),
     );
 
-    // the README with the gods' colours, the docs and the plates' list
+    // the README with the colours of the albums, the docs and the list of the plates
     let mut rows = vec![
-        "| God | `accent` | `background` | Colour |".to_string(),
+        "| Album | `accent` | `second` | Pictures |".to_string(),
         "| --- | --- | --- | --- |".to_string(),
     ];
-    let (mut light, mut dark) = (Vec::new(), Vec::new());
-    for g in &gods.gods {
-        let tt = gods.colours(&g.id);
+    for a in &albums.albums {
         rows.push(format!(
-            "| {} | `{}` | `{}` | {} |",
-            g.name,
-            crate::gods::get(&tt, "accent"),
-            crate::gods::get(&tt, "background"),
-            g.description
+            "| {} | `{}` | `{}` | {} {} |",
+            a.name,
+            a.accent,
+            a.second,
+            a.plates.len(),
+            a.description
         ));
-        if crate::gods::get(&tt, "on-accent") != "#ffffff" {
-            light.push(g.name.clone())
-        } else {
-            dark.push(g.name.clone())
-        }
     }
-    let both = |x: &[String]| {
-        if x.len() > 1 {
-            format!("{} and {}", x[..x.len() - 1].join(", "), x[x.len() - 1])
-        } else {
-            x[0].clone()
-        }
-    };
-    let readme = read(&src.root.join("docs/README.md"))
-        .replace("{{GODS_TABLE}}", &rows.join("\n"))
-        .replace("{{LIGHT}}", &both(&light))
-        .replace("{{DARK}}", &both(&dark));
-    write(&out.join("README.md"), &readme);
+    let docs = src.root.join("docs");
+    write(
+        &out.join("README.md"),
+        &read(&docs.join("README.md")).replace("{{ALBUMS}}", &rows.join("\n")),
+    );
     for f in ["motion.md", "surfaces.md"] {
-        write(&out.join(f), &read(&src.root.join("docs").join(f)));
+        write(&out.join(f), &read(&docs.join(f)));
     }
-    let mut list = Vec::new();
-    for g in &gods.gods {
-        let tt = gods.colours(&g.id);
-        let role = if g.id == "saturnus" {
-            " The default desktop."
-        } else {
-            ""
-        };
-        let credit = plates[&g.id]["credit"].as_str().expect("credit");
-        list.push(format!(
-            "- `{}.jpg` — {}: accent `{}` on `{}`.{} {}.",
-            g.id,
-            g.name,
-            crate::gods::get(&tt, "accent"),
-            crate::gods::get(&tt, "background"),
-            role,
-            credit.trim_end_matches('.')
-        ));
-    }
-    for (album, p) in albums.made() {
-        list.push(format!(
-            "- `{}` — {}, {}. {}.",
-            p.file,
-            album.name,
-            p.title,
-            p.credit.trim_end_matches('.')
-        ));
-    }
-    let walls_md = read(&src.root.join("docs/wallpapers.md"))
-        .replace("{{PLATES}}\n", &(list.join("\n") + "\n"));
-    write(&out.join("assets/Wallpapers/README.md"), &walls_md);
+    let list: Vec<String> = albums
+        .plates()
+        .map(|(a, p)| {
+            let credit = p.credit.trim_end_matches('.');
+            format!("- `{}`: {}, {}. {credit}.", p.file, a.name, p.title)
+        })
+        .collect();
+    write(
+        &out.join("assets/Wallpapers/README.md"),
+        &read(&docs.join("wallpapers.md")).replace("{{PLATES}}", &list.join("\n")),
+    );
+    write(&out.join("tokens.css"), &tokens::css(&t, title));
+    write_preview(src, out, &all, &theme_id(first, &first.plates[0]));
+    targets::write_all(&targets::Design {
+        src,
+        out,
+        tokens: &t,
+        order: &tokens::order(&design),
+        albums,
+        palette,
+        hotkeys: &hotkeys,
+        icons: &icon_list,
+    });
 
     let components = all.iter().filter(|c| !c.screen).count();
-    if b.artifact {
-        write_index(src, out, title);
-    } else {
-        write(&out.join("tokens.css"), &tokens::css(&t, title));
-        write_preview(src, out, &all);
-        let plates_by_god: Vec<(String, String)> = gods
-            .gods
-            .iter()
-            .map(|g| (g.id.clone(), plate(&g.id)))
-            .collect();
-        crate::targets::write_all(
-            src,
-            out,
-            &t,
-            gods,
-            &plates_by_god,
-            &albums,
-            &hotkeys,
-            &icon_list,
-        );
-    }
     println!(
         "{}: {components} components, {} screens",
         out.strip_prefix(std::env::current_dir().unwrap_or_default())
@@ -553,37 +444,8 @@ fn usage_section(usage: &Value, name: &str, screen: bool) -> String {
     )
 }
 
-fn write_index(src: &Src, out: &Path, title: &str) {
-    let a = read_json(&src.tools.join("artifact.json"));
-    let mut files = Map::new();
-    let mut order = Vec::new();
-    for (f, rec) in a["wallpapers"].as_object().expect("wallpapers") {
-        files.insert(
-            f.clone(),
-            json!({"name": f, "blob": rec["blob"], "size": rec["size"], "type": rec["type"]}),
-        );
-        order.push(Value::String(f.clone()));
-    }
-    let now = std::process::Command::new("date")
-        .args(["-u", "+%Y-%m-%dT%H:%M:%SZ"])
-        .output()
-        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
-        .unwrap_or_default();
-    let idx = json!({
-        "v": 3, "layout": "files", "createdOnFiles": {"v": 1, "at": a["created"]}, "title": title,
-        "namespace": "Kit", "libraries": [], "sections": {}, "groups": ["Wallpapers"],
-        "assetGroups": {"Wallpapers": {"name": "Wallpapers", "tile": "l", "order": order, "files": files}},
-        "blobs": {}, "docs": {"sections": []},
-        "lastChange": {"by": "Livio", "at": now, "via": "StrixUI repository", "note": "Built from the StrixUI repository."}
-    });
-    write(
-        &out.join("design-system.json"),
-        &(py::json(&idx, Some(1)) + "\n"),
-    );
-}
-
-/// A local copy of what the artifact shows: one page per preview with the tokens, stylesheet and script loaded
-fn write_preview(src: &Src, out: &Path, all: &[Card]) {
+/// One page per preview with the tokens, the stylesheet and the script loaded, to look at from the disk
+fn write_preview(src: &Src, out: &Path, all: &[Card], theme: &str) {
     let preview = src.repo.join("build/preview");
     if preview.exists() {
         fs::remove_dir_all(&preview).expect("remove the old preview");
@@ -602,7 +464,7 @@ fn write_preview(src: &Src, out: &Path, all: &[Card]) {
             .replacen("<head>", &format!("<head>{head}"), 1)
             .replace(
                 "<html lang=\"en\">",
-                "<html lang=\"en\" data-theme=\"saturnus\">",
+                &format!("<html lang=\"en\" data-theme=\"{theme}\">"),
             );
         write(&preview.join(format!("{name}.html")), &page);
         links.push_str(&format!(

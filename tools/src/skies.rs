@@ -60,7 +60,7 @@ pub fn remake(src: &Src, albums: &Albums, names: &[String]) {
     for n in names {
         assert!(skies[n]["mask"].is_array(), "{n} has no mask in skies.json");
     }
-    for (_, plate) in albums.made() {
+    for (_, plate) in albums.plates() {
         let name = plate.file.trim_end_matches(".jpg");
         let sky = &skies[name];
         let Some(steps) = sky["mask"].as_array() else {
@@ -69,8 +69,8 @@ pub fn remake(src: &Src, albums: &Albums, names: &[String]) {
         if !(names.is_empty() || names.iter().any(|n| n == name)) {
             continue;
         }
-        let (source, cut) = plate.source.as_ref().expect("a source");
-        let scan = wallpapers::fetch(&cache, &src.repo, source);
+        let cut = &plate.cut;
+        let scan = wallpapers::fetch(&cache, &src.repo, &plate.source);
         let mut grey = wallpapers::grey(&scan, cut);
         if let Some(eps) = sky["calm"].as_f64() {
             grey = wallpapers::guided(&grey, &grey, SIZE, 4, eps);

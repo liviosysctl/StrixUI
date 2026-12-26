@@ -41,15 +41,15 @@ mod tests {
             assert!(THEMES[i + 1..].iter().all(|b| b.id != a.id), "{} twice", a.id);
             assert_eq!(theme(a.id), Some(a));
         }
-        assert_eq!(theme("chamber"), None);
+        assert_eq!(theme("nothing"), None);
     }
 
     #[test]
     fn names_reach_every_field() {
-        let c = &THEMES[1].colors;
+        let c = &THEMES[0].colors;
         assert_eq!(c.iter().count(), Colors::NAMES.len());
         assert_eq!(c.get("accent"), Some(c.accent));
         assert_eq!(c.get("nothing"), None);
-        assert!(Terminal::NAMES.iter().all(|n| THEMES[1].terminal.get(n).is_some()));
+        assert!(Terminal::NAMES.iter().all(|n| THEMES[0].terminal.get(n).is_some()));
     }
 }

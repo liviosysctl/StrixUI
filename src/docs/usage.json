@@ -18,7 +18,7 @@
   ],
   "Switch": [
    "Switch",
-   "Switch { text: \"Keep this theme\"; checked: theme.kept; onToggled: theme.call(\"keep\", { kept: checked }) }"
+   "Switch { text: \"Keep this plate\"; checked: theme.kept; onToggled: theme.call(\"keep\", { kept: checked }) }"
   ],
   "Checkbox": [
    "CheckBox",
@@ -70,7 +70,7 @@
   ],
   "SettingRow": [
    "SettingRow",
-   "SettingRow { title: \"Change theme\"; text: \"Another god every 10 minutes\"; Switch { checked: true } }"
+   "SettingRow { title: \"Change plate\"; text: \"Another plate every 10 minutes\"; Switch { checked: true } }"
   ],
   "InfoBlock": [
    "InfoBlock",
@@ -110,7 +110,7 @@
   ],
   "SlantCard": [
    "SlantCard",
-   "Row {\n    spacing: -37\n    Repeater {\n        model: Theme.order\n        SlantCard { source: Theme.wallpaper(modelData); name: Theme.gods[modelData].name; caption: \"dark\"; selected: index === picker.index }\n    }\n}"
+   "Row {\n    spacing: -37\n    Repeater {\n        model: Theme.albums[Theme.album].plates\n        SlantCard { source: Theme.plateFile(Theme.album, modelData.id); name: modelData.title; caption: modelData.short; accent: modelData.accent; selected: index === picker.index }\n    }\n}"
   ],
   "WindowFrame": [
    "WindowFrame",
@@ -170,9 +170,9 @@
   ]
  },
  "screens": {
-  "LockScreen": "A `WlSessionLock` from Quickshell with a `WlSessionLockSurface` per screen. Inside: `Wallpaper { dim: true }`, the clock in `Label { textStyle: \"clock\" }`, `TextField { shape: \"line\"; echoMode: TextInput.Password }` with `shake()` after a wrong password, the session `IconButton`s, `Wordmark`, and `Plate` with the caption. Which god comes at each lock is decided by the Rust theme service (`strix_design::LockRotation`); the lock screen only shows it with `Theme.preview(id)`.",
+  "LockScreen": "A `WlSessionLock` from Quickshell with a `WlSessionLockSurface` per screen. Inside: `Wallpaper { dim: true }`, the clock in `Label { textStyle: \"clock\" }`, `TextField { shape: \"line\"; echoMode: TextInput.Password }` with `shake()` after a wrong password, the session `IconButton`s, `Wordmark`, and `Plate` with the caption. Which plate comes at each lock is decided by the Rust theme service (`strix_design::LockRotation`); the lock screen only shows it with `Theme.apply()`.",
   "Desktop": "Several Quickshell windows: a `PanelWindow` at the top for the bar (Workspaces, Meter), one at the bottom for the EdgeDock, one top right for Notification (Quickshell.Services.Notifications), one bottom centre for the Osd. Hyprland frames the app windows.",
-  "ThemePicker": "A full-screen overlay `PanelWindow` (layer overlay, keyboard focus exclusive) with `Wallpaper { dim: true }`, a row of SlantCard, a Segmented for the variant and `Switch { text: \"Keep this theme\" }` with KeyCaps K. The cycle (every 10 minutes, Keep) runs in the Rust theme service (`strix_design::Cycle`); the picker sends the choice and the keep flag over its Backend socket.",
+  "ThemePicker": "A full-screen overlay `PanelWindow` (layer overlay, keyboard focus exclusive) with `Wallpaper { dim: true }` and an AlbumPicker: a row of SlantCard, a tray of PlateThumb, a Segmented for the variant and `Switch { text: \"Keep this theme\" }` with KeyCaps K. The cycle (every 10 minutes, Keep) runs in the Rust theme service (`strix_design::Cycle`); the picker sends the choice and the keep flag over its Backend socket.",
   "Cheatsheet": "A full-screen overlay `PanelWindow` with a Surface, a SearchField as filter, and the groups of `strix_design::HOTKEYS` in three columns of rows with KeyCaps. Hyprland opens it: `bind = SUPER, K, exec, qs ipc call cheatsheet toggle` to an `IpcHandler` in the shell.",
   "SettingsHotkeys": "The Settings app, a Quickshell `FloatingWindow`: a WindowFrame body with a navigation of ListRow and a column of HotkeyRow. The Rust settings back end owns the bindings, starts from `strix_design::HOTKEYS`, checks for clashes and writes the Hyprland binds.",
   "Terminal": "Not a component: Ghostty reads the `term-` colours from the theme engine; see surfaces.md.",

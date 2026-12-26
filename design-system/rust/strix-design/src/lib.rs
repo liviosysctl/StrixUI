@@ -1,4 +1,4 @@
-//! The Strix design system for Rust: every token, the eight god themes, the albums of plates, the
+//! The Strix design system for Rust: every token, the albums with their themes and plates, the
 //! cycle and the default hotkeys.
 //!
 //! The same values as `tokens.json`, the QML module and the web bundle, generated from one source.
@@ -6,11 +6,11 @@
 //!
 //! ```
 //! let theme = strix_design::default_theme();
-//! assert_eq!(theme.id, "saturnus");
-//! assert_eq!(theme.colors.accent.hex(), "#c43a24");
+//! assert_eq!(theme.id, "nocturne");
+//! assert_eq!(theme.colors.alert.hex(), "#c43a24");
 //! assert!(theme.colors.text.contrast(theme.colors.background) >= 4.5);
 //! let plate = &strix_design::default_album().plates[0];
-//! assert!(strix_design::theme(plate.theme).is_some());
+//! assert_eq!(plate.accent, theme.colors.accent);
 //! ```
 
 pub mod albums;

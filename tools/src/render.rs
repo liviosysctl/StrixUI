@@ -1,5 +1,5 @@
 //! strixui render: every preview to PNG with a headless Chromium.
-//! strixui render-qml: the QML gallery to PNG for every theme with Qt's qml tool; fails on any QML error.
+//! strixui render-qml: the QML gallery to PNG for every album with Qt's qml tool; fails on any QML error.
 
 use crate::{Src, read_json, write};
 use serde_json::Value;
@@ -138,11 +138,17 @@ fn json_str(s: &str) -> String {
     serde_json::to_string(s).expect("a string")
 }
 
-/// strixui render-qml [theme ...] [--tokens FILE]
-pub fn qml(src: &Src, gods: &crate::gods::Gods, themes: &[String], tokens: Option<&Path>) -> bool {
+/// strixui render-qml [album[:plate] ...] [--tokens FILE]
+pub fn qml(
+    src: &Src,
+    albums: &crate::albums::Albums,
+    shown: &[String],
+    tokens: Option<&Path>,
+) -> bool {
     let qml = tool("QML", &["qml"]);
     let module = src.repo.join("design-system/qml");
     let out_dir = src.repo.join("build/renders");
+    std::fs::create_dir_all(&out_dir).expect("build/renders");
     let jobs: Vec<(String, Option<Value>)> = match tokens {
         Some(file) => {
             let mut t = read_json(file);
@@ -170,18 +176,22 @@ pub fn qml(src: &Src, gods: &crate::gods::Gods, themes: &[String], tokens: Optio
                 Some(t),
             )]
         }
-        None if themes.is_empty() => gods.gods.iter().map(|g| (g.id.clone(), None)).collect(),
-        None => themes.iter().map(|t| (t.clone(), None)).collect(),
+        None if shown.is_empty() => albums.albums.iter().map(|a| (a.id.clone(), None)).collect(),
+        None => shown.iter().map(|t| (t.clone(), None)).collect(),
     };
     let mut bad = 0;
     for (theme, tok) in jobs {
         let out = out_dir.join(format!(
-            "qml-{theme}{}.png",
+            "qml-{}{}.png",
+            theme.replace(':', "-"),
             if tok.is_some() { "-tokens" } else { "" }
         ));
         let apply = match &tok {
             Some(t) => format!("Theme.apply({})", t),
-            None => format!("Theme.preview({})", json_str(&theme)),
+            None => {
+                let (album, plate) = theme.split_once(':').unwrap_or((&theme, ""));
+                format!("Theme.show({}, {})", json_str(album), json_str(plate))
+            }
         };
         let runner = src.repo.join("build/render-qml.qml");
         let text = RUNNER

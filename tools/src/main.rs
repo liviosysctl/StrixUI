@@ -1,28 +1,27 @@
 //! The tools of the Strix design system.
 //!
 //!     strixui build                  writes design-system/ and a local preview under build/preview/
-//!     strixui build --artifact DIR   the same system as the Claude Design System artifact expects it
-//!     strixui check                  contrast of every colour pair and of every god theme
-//!     strixui wallpapers [name ...]  remakes the plates of a god or of an album in src/wallpapers/
+//!     strixui check                  contrast of every colour pair of every plate, dark and light
+//!     strixui wallpapers [name ...]  remakes the plates of an album in src/wallpapers/
 //!     strixui skies [plate ...]      remakes the drawing and the mask of the sky of a plate in src/skies/
 //!     strixui pack REPO [--check]    a theme repository from its source.toml
 //!     strixui render [name ...] [--scale N]
 //!                                    PNG of every preview into build/renders/ (headless Chromium)
-//!     strixui render-qml [theme ...] [--tokens FILE]
-//!                                    the QML gallery of every theme into build/renders/, fails on any QML error
+//!     strixui render-qml [album[:plate] ...] [--tokens FILE]
+//!                                    the QML gallery of every album into build/renders/, fails on any QML error
 //!
 //! Every value comes from src/design/; nothing in design-system/ is edited by hand.
 
 mod albums;
 mod check;
 mod colour;
-mod gods;
 mod pack;
 mod py;
 mod render;
 mod site;
 mod skies;
 mod targets;
+mod themes;
 mod tokens;
 mod wallpapers;
 
@@ -60,7 +59,7 @@ fn repo() -> PathBuf {
         return PathBuf::from(dir);
     }
     if let Ok(dir) = std::env::current_dir()
-        && dir.join("src/design/gods.json").is_file()
+        && dir.join("src/design/albums.json").is_file()
     {
         return dir;
     }
@@ -69,8 +68,8 @@ fn repo() -> PathBuf {
 }
 
 const USAGE: &str =
-    "usage: strixui build [--artifact DIR] | check | wallpapers [name ...] | skies [plate ...]
-               | pack REPO [--check] | render [name ...] [--scale N] | render-qml [theme ...] [--tokens FILE]";
+    "usage: strixui build | check | wallpapers [album ...] | skies [plate ...] | pack REPO [--check]
+               | render [name ...] [--scale N] | render-qml [album[:plate] ...] [--tokens FILE]";
 
 fn status(ok: bool) -> ExitCode {
     if ok {
@@ -111,13 +110,8 @@ fn main() -> ExitCode {
         tools: repo.join("tools"),
         repo: repo.clone(),
     };
-    let gods = gods::Gods::load(&read_json(&src.root.join("design/gods.json")));
     let palette = tokens::Palette::load(&read_json(&src.root.join("design/palette.json")));
-    let albums = albums::Albums::load(
-        &read_json(&src.root.join("design/albums.json")),
-        &gods,
-        &read_json(&src.root.join("design/plates.json")),
-    );
+    let albums = albums::Albums::load(&read_json(&src.root.join("design/albums.json")));
     match args
         .iter()
         .map(String::as_str)
@@ -125,46 +119,17 @@ fn main() -> ExitCode {
         .as_slice()
     {
         ["build"] => {
-            let out = repo.join("design-system");
-            site::build(
-                &site::Build {
-                    src: &src,
-                    out: &out,
-                    artifact: false,
-                },
-                &gods,
-                &palette,
-            );
-            ExitCode::SUCCESS
-        }
-        ["build", "--artifact", dir] => {
-            let out = Path::new(dir).join("project");
-            site::build(
-                &site::Build {
-                    src: &src,
-                    out: &out,
-                    artifact: true,
-                },
-                &gods,
-                &palette,
-            );
+            site::build(&src, &repo.join("design-system"), &albums, &palette);
             ExitCode::SUCCESS
         }
         ["check"] => {
-            let fails = check::palette(&palette)
-                + check::themes(
-                    &gods,
-                    &palette,
-                    tokens::opacity(
-                        &read_json(&src.root.join("design/tokens.json")),
-                        "light-tint",
-                    ),
-                );
-            status(fails == 0)
+            let design = read_json(&src.root.join("design/tokens.json"));
+            let tint = tokens::opacity(&design, "light-tint");
+            status(check::albums(&albums, &palette, tint) == 0)
         }
         ["wallpapers", names @ ..] => {
             let names: Vec<String> = names.iter().map(|s| s.to_string()).collect();
-            wallpapers::remake(&src, &gods, &albums, &names);
+            wallpapers::remake(&src, &albums, &names);
             ExitCode::SUCCESS
         }
         ["skies", names @ ..] => {
@@ -172,9 +137,9 @@ fn main() -> ExitCode {
             skies::remake(&src, &albums, &names);
             ExitCode::SUCCESS
         }
-        ["pack", repo] => status(pack::build(&src, &gods, &absolute(repo), false)),
+        ["pack", repo] => status(pack::build(&src, &palette, &absolute(repo), false)),
         ["pack", repo, "--check"] | ["pack", "--check", repo] => {
-            status(pack::build(&src, &gods, &absolute(repo), true))
+            status(pack::build(&src, &palette, &absolute(repo), true))
         }
         ["render", rest @ ..] => {
             let (names, scale) = split_option(rest, "--scale");
@@ -184,11 +149,11 @@ fn main() -> ExitCode {
             status(render::previews(&src, &names, scale))
         }
         ["render-qml", rest @ ..] => {
-            let (themes, tokens) = split_option(rest, "--tokens");
+            let (shown, tokens) = split_option(rest, "--tokens");
             status(render::qml(
                 &src,
-                &gods,
-                &themes,
+                &albums,
+                &shown,
                 tokens.map(|t| absolute(&t)).as_deref(),
             ))
         }

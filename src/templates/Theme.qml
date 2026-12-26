@@ -2,7 +2,7 @@
 //
 // The colours follow the theme engine at runtime: Strix.Shell's ThemeFile reads
 // /run/strix/theme/tokens.json and calls apply(). Without it (a gallery, a test) the
-// built-in themes below are used, picked by `current`.
+// built-in colours below are used, picked by `album`, `plate` and `variant`.
 pragma Singleton
 import QtQuick
 
@@ -10,32 +10,30 @@ QtObject {
     id: theme
 
     // ------------------------------------------------------------ which theme
-    /// Id of the theme in use. Set it to preview a god; apply() sets it from the engine.
-    property string current: "{{default}}"
-    /// Variant of the theme in use: dark or light. apply() sets it from the engine.
+    // A theme is an album: a set of plates in one accent and one second colour, and a plate may have
+    // its own two. show() puts a plate on the desktop, apply() takes what the engine wrote.
+    /// Id of the theme in use: an album, or a theme of a connected theme repository.
+    property string current: "{{album}}"
+    /// Variant of the theme in use: dark or light.
     property string variant: "dark"
-    /// Ids in the order of the theme picker, the default first.
-    readonly property var order: {{order}}
-    /// Name, description, wallpaper file and plate caption of every theme.
-    readonly property var gods: ({
-{{info}}
-    })
-    /// Folder of the wallpapers, with a trailing slash. The shell may point it elsewhere.
-    property url wallpapers: Qt.resolvedUrl("../../assets/Wallpapers/")
-    /// A theme from a connected theme repository: id, name, description, dir (its folder), plate. Set by apply().
+    /// The album and the plate on the desktop.
+    property string album: "{{album}}"
+    property string plate: "{{plate}}"
+    /// A theme from a theme repository: id, name, description, dir (its folder), caption. Set by apply().
     property var external: null
-    /// Name, description and plate of the theme in use, built in or external.
-    readonly property var about: gods[current] || (external && external.id === current ? external : gods["{{default}}"])
+    /// Name and description of the theme in use.
+    readonly property var about: external && external.id === current ? external : albums[current] || albums["{{album}}"]
+
     /// Ids of the albums in the order of the theme picker, the default first.
     readonly property var albumOrder: ownAlbumOrder.concat(moreAlbums.map(a => a.id))
     readonly property var ownAlbumOrder: {{albumOrder}}
     /// Albums the shell adds beside the built-in ones (the themes of theme repositories): each
-    /// { id, name, description, plates }, a plate with id, title, short, theme, lens and `address`,
-    /// where its own picture is.
+    /// { id, name, description, plates }, a plate with id, title, short, theme (the one it is shown
+    /// in), accent, lens and `address`, where its own picture is.
     property var moreAlbums: []
-    /// Name, description and plates of every album. A plate has id, title, short (who and when),
-    /// theme (the colours it is shown in), file, lens (where the lens sits when it follows the
-    /// picture, as shares of the width and the height) and light (it has a plate for the light variant).
+    /// Name, description and plates of every album. A plate has id, title, short (who and when), its
+    /// accent and second, file, lens (where the lens sits when it follows the picture, as shares of
+    /// the width and the height) and light (it has a picture for the light variant).
     readonly property var albums: {
         const all = Object.assign({}, ownAlbums)
         for (const a of moreAlbums) all[a.id] = a
@@ -44,93 +42,121 @@ QtObject {
     readonly property var ownAlbums: ({
 {{albums}}
     })
-    /// The album and the plate on the desktop. show() sets them; apply() takes them from the engine.
-    property string album: "{{album}}"
-    property string plate: "{{plate}}"
+
     /// The plate on the desktop, as the album lists it.
     readonly property var aboutPlate: plateOf(album, plate)
     /// What the plate on the desktop shows and who made it, for a Plate.
     readonly property string plateCaption: {
-        if (external && external.id === current) return external.plate
-        const x = aboutPlate
-        return !x ? "" : gods[x.id] && x.theme === x.id ? gods[x.id].plate : x.title + ". " + x.short
+        if (external && external.id === current) return external.caption
+        return aboutPlate ? aboutPlate.title + ". " + aboutPlate.short : ""
     }
     /// The lens stands where the plate puts it instead of in the middle of the screen.
     property bool lensFollows: false
+    /// Folder of the wallpapers, with a trailing slash. The shell may point it elsewhere.
+    property url wallpapers: Qt.resolvedUrl("../../assets/Wallpapers/")
 
+    /// A plate of an album; its first one for an id it does not have, null without the album.
     function plateOf(a, p) {
         const al = albums[a]
         if (!al) return null
         for (const x of al.plates) if (x.id === p) return x
         return al.plates[0]
     }
-    /// The album that holds the plate of the theme `id`: the album of the gods for a god.
-    function albumOfTheme(id) {
-        for (const a of albumOrder) for (const x of albums[a].plates) if (x.id === id && x.theme === id) return a
-        return ""
-    }
-    /// The file of a plate; the light plate where the plate has one and the variant is light.
+    /// The picture of a plate, for the light variant its light one where it has one.
     function plateFile(a, p) {
-        const x = plateOf(a, p)
-        if (x && x.address) return x.address
-        if (!x) return wallpapers + gods["{{default}}"].wallpaper
+        const x = plateOf(a, p) || plateOf("{{album}}", "")
+        if (x.address) return x.address
         return wallpapers + (variant === "light" && x.light ? x.file.replace(".jpg", "-light.jpg") : x.file)
     }
-    /// Puts a plate of an album on the desktop, in the colours of its theme.
+    /// The picture on the desktop.
+    function wallpaper() {
+        return external && external.id === current ? "file://" + external.dir + "/wallpaper.jpg" : plateFile(album, plate)
+    }
+
+    /// Puts a plate of an album on the desktop, in its colours.
     function show(a, p) {
         const x = plateOf(a, p)
         if (!x) return
         album = a
         plate = x.id
-        preview(x.theme)
-    }
-    /// The wallpaper on the desktop, or the plate of the god or the external theme `id`.
-    function wallpaper(id) {
-        if (!id) return external && external.id === current ? "file://" + external.dir + "/wallpaper.jpg" : plateFile(album, plate)
-        // Every god has two plates: the dark one and, for the light variant, <god>-light.jpg
-        if (gods[id]) return wallpapers + (variant === "light" ? gods[id].wallpaper.replace(".jpg", "-light.jpg") : gods[id].wallpaper)
-        if (external && external.id === id) return "file://" + external.dir + "/wallpaper.jpg"
-        return wallpapers + gods["{{default}}"].wallpaper
+        current = x.theme || a
+        live = null
     }
 
-    /// Colours read from the engine's tokens.json; empty until apply() ran.
-    property var live: null
-    property var liveTerminal: null
-
-    /// Takes the engine's tokens.json (already parsed). Unknown or missing colours fall back to the built-in theme.
+    /// Takes the engine's tokens.json (already parsed). Unknown or missing colours fall back to the built-in ones.
     function apply(tokens) {
         if (!tokens || !tokens.colors) return
-        if (tokens.theme && !themes[tokens.theme])
-            external = { id: tokens.theme, name: tokens.name || tokens.theme, description: tokens.description || "", dir: tokens.dir || "", plate: tokens.plate || "", wallpaper: "wallpaper.jpg" }
-        if (tokens.theme) current = tokens.theme
         if (tokens.variant) variant = tokens.variant
-        // An engine that knows the albums names the plate; one that knows only themes shows the god
-        if (tokens.album && albums[tokens.album]) {
-            album = tokens.album
-            plate = plateOf(album, tokens.plate || "").id
-        } else if (albumOfTheme(current)) {
-            album = albumOfTheme(current)
-            plate = current
+        if (tokens.theme) {
+            external = ownAlbums[tokens.theme] ? null : { id: tokens.theme, name: tokens.name || tokens.theme, description: tokens.description || "", dir: tokens.dir || "", caption: "" }
+            current = tokens.theme
         }
-        const base = themes[current] || themes["{{default}}"]
-        const merged = Object.assign({}, base)
-        for (const k in tokens.colors) if (k in base) merged[k] = tokens.colors[k]
-        live = merged
-        const t = tokens.terminal
-        if (t) {
-            const term = Object.assign({}, terminals[current] || terminals["{{default}}"])
-            for (const k of ["background", "foreground", "cursor", "selection"]) if (t[k]) term[k] = t[k]
-            const names = {{palette}}
-            if (t.palette) for (let i = 0; i < names.length && i < t.palette.length; i++) term[names[i]] = t.palette[i]
-            liveTerminal = term
+        const a = tokens.album || current
+        if (albums[a]) {
+            album = a
+            plate = plateOf(a, tokens.plate || "").id
         }
+        const next = Object.assign({}, builtIn)
+        for (const k in tokens.colors) if (k in next) next[k] = tokens.colors[k]
+        const t = tokens.terminal || {}
+        for (const k of ["background", "foreground", "cursor", "selection"]) if (t[k]) next["term-" + k] = t[k]
+        const names = {{palette}}
+        for (let i = 0; i < names.length && i < (t.palette || []).length; i++) next["term-" + names[i]] = t.palette[i]
+        live = next
+        settled = true
     }
 
-    /// Back to the built-in theme of `id` (or of `current`).
-    function preview(id) {
-        live = null
-        liveTerminal = null
-        if (id) current = id
+    // ------------------------------------------------------------ the colours in use
+    /// Colours by the names of the tokens: what the engine wrote, else the built-in ones of the plate
+    property var live: null
+    readonly property var builtIn: {
+        const of = tables[album] ? album : "{{album}}"
+        const table = Object.assign({}, tables[of][variant] || tables[of].dark)
+        const look = looks[of + "/" + plate]
+        if (look) ofAPlate.forEach((name, i) => table[name] = (look[variant] || look.dark)[i])
+        return table
+    }
+    readonly property var wanted: live || builtIn
+    onWantedChanged: turnTo(wanted)
+
+    // A change of plate turns the colours over in the time the picture takes, in a few steps: what
+    // follows a colour is drawn anew at every one of them
+    /// The colours turned to, and those it turns from
+    property var to: null
+    property var from: null
+    property real turned: 1
+    readonly property int turnSteps: 24
+    readonly property real turn: Math.round(turned * turnSteps) / turnSteps
+    /// The first colours stand at once: false until the engine has said which
+    property bool settled: false
+    readonly property NumberAnimation turning: NumberAnimation {
+        target: theme
+        property: "turned"
+        from: 0
+        to: 1
+        duration: theme.durReveal
+        easing.type: Easing.InOutQuad
+    }
+
+    function turnTo(next) {
+        turning.stop()
+        if (to && settled && !reducedMotion) {
+            const now = {}
+            for (const name in next) if (name in to && (to[name] !== next[name] || turned < 1)) now[name] = colour(name)
+            from = now
+            turned = 0
+            to = next
+            turning.start()
+        } else {
+            to = next
+            from = null
+            turned = 1
+        }
+    }
+    /// A colour of the tokens as it is at this moment of the turn
+    function colour(name) {
+        const c = Qt.color(css((to || wanted)[name]))
+        return turn < 1 && from && from[name] ? mix(from[name], c, turn) : c
     }
 
     /// a mixed with b: t = 0 gives a, t = 1 gives b (CSS color-mix in srgb)
@@ -139,17 +165,14 @@ QtObject {
     function alpha(c, a) { return Qt.rgba(c.r, c.g, c.b, a) }
     /// The colour of a floating surface: `c` as far as `glass` lets it cover
     function smoke(c) { return alpha(c, glass) }
-    /// A colour of the tokens as QML reads it: CSS writes the opacity last (#rrggbbaa), QML first
-    /// (#aarrggbb), so the scrim would turn into a clear blue.
     /// The Stage an item stands on (the surface it moves with), or null
     function stageOf(item) {
         for (let p = item ? item.parent : null; p; p = p.parent) if (p.strixStage === true) return p
         return null
     }
+    /// A colour of the tokens as QML reads it: CSS writes the opacity last (#rrggbbaa), QML first
+    /// (#aarrggbb), so the scrim would turn into a clear blue.
     function css(v) { return typeof v === "string" && v.length === 9 ? "#" + v.slice(7) + v.slice(1, 7) : v }
-
-    readonly property var c: live || themes[current] || themes["{{default}}"]
-    readonly property var tc: liveTerminal || terminals[current] || terminals["{{default}}"]
 
     // ------------------------------------------------------------ colours
 {{colours}}
@@ -235,11 +258,14 @@ QtObject {
 {{fonts}}
     ]
 
-    // ------------------------------------------------------------ the built-in themes
-    readonly property var themes: ({
-{{themes}}
+    // ------------------------------------------------------------ the built-in colours
+    /// Every album, dark and light, in the colours of its first plate
+    readonly property var tables: ({
+{{tables}}
     })
-    readonly property var terminals: ({
-{{terms}}
+    /// The colours that change from plate to plate, and of every plate its own in that order
+    readonly property var ofAPlate: {{ofAPlate}}
+    readonly property var looks: ({
+{{looks}}
     })
 }

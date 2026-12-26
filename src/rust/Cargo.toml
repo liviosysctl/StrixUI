@@ -3,7 +3,7 @@ name = "strix-design"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "The Strix design system for Rust: tokens, the god themes, the theme cycle, the default hotkeys"
+description = "The Strix design system for Rust: tokens, the albums and their themes, the theme cycle, the default hotkeys"
 license = "MIT"
 publish = false
 

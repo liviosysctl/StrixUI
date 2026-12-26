@@ -14,60 +14,60 @@
 </style></head>
 <body>
 <div class="k-screen" id="scr">
-  <div class="k-wall" data-follow id="base" style="background-image:url(../../assets/Wallpapers/saturnus.jpg);background-position:center"></div>
+  <div class="k-wall" data-follow id="base" style="background-image:url(../../assets/Wallpapers/nocturne-battersea.jpg);background-position:center"></div>
   <div class="k-reveal" id="rev" style="background:var(--background) center / cover no-repeat"></div>
   <div id="picker">
     <div class="k-scrim" style="animation:none"></div>
-    <div class="tools"><div class="k-toolbar"><div class="k-seg" id="variant" aria-label="Variant"><button aria-selected="true" value="dark">Dark</button><button value="light" disabled title="Comes later">Light</button></div></div></div>
-    <div class="k-carousel" id="car" tabindex="-1" aria-label="Themes"><div class="k-carousel-track" id="track"></div></div>
-    <div class="cycle"><label class="k-switch"><input type="checkbox" id="keep"><span></span>Keep this theme</label><span class="k-kbd">K</span><span class="caption k-muted" id="next"></span></div>
+    <div class="tools"><div class="k-toolbar"><div class="k-seg" id="variant" aria-label="Variant"><button aria-selected="true" value="dark">Dark</button><button value="light">Light</button></div></div></div>
+    <div class="k-carousel" id="car" tabindex="-1" aria-label="Plates of Nocturne"><div class="k-carousel-track" id="track"></div></div>
+    <div class="cycle"><label class="k-switch"><input type="checkbox" id="keep"><span></span>Keep this plate</label><span class="k-kbd">K</span><span class="caption k-muted" id="next"></span></div>
     <label class="k-switch micro demo"><input type="checkbox" id="fast"><span></span>Preview only: one minute in one second</label>
   </div>
   <button class="k-btn k-btn-primary" id="reopen" style="position:absolute;left:50%;bottom:40px;transform:translateX(-50%);display:none"><span>Open theme picker</span></button>
 </div>
 <script>
 Kit.hydrate(document);
-var P = [["saturnus", "../../assets/Wallpapers/saturnus.jpg", "Saturnus", "dark", "Saturnus devours one of his children, his scythe beside him in the niche. Jacob Binck after Rosso Fiorentino, 1530", "#c43a24"], ["janus", "../../assets/Wallpapers/janus.jpg", "Janus", "dark", "Janus with both faces opens the door of the year. Engraved by Robert van Audenaerd after Carlo Maratta", "#688f7f"], ["apollo", "../../assets/Wallpapers/apollo.jpg", "Apollo", "dark", "Apollo with his laurel wreath on the chariot of the sun, in his niche. Jacob Binck after Rosso Fiorentino", "#b5925a"], ["mars", "../../assets/Wallpapers/mars.jpg", "Mars", "dark", "Mars with helmet, shield and sword, seen from behind in his niche. Jacob Binck after Rosso Fiorentino, 1530", "#9f5836"], ["vulcanus", "../../assets/Wallpapers/vulcanus.jpg", "Vulcanus", "dark", "Vulcanus swings his hammers over the anvil in his niche. Jacob Binck after Rosso Fiorentino, 1530", "#878a5d"], ["neptunus", "../../assets/Wallpapers/neptunus.jpg", "Neptunus", "dark", "Neptunus with trident and hippocamp in his niche. Jacob Binck after Rosso Fiorentino, 1530", "#546d85"], ["pluto", "../../assets/Wallpapers/pluto.jpg", "Pluto", "dark", "Pluto with his two-pronged fork and Cerberus in his niche. Jacob Binck after Rosso Fiorentino, 1530", "#746388"], ["bacchus", "../../assets/Wallpapers/bacchus.jpg", "Bacchus", "dark", "Bacchus with drinking bowl and vines, a small satyr at his feet, in his niche. Jacob Binck after Rosso Fiorentino, 1530", "#93535e"]];
+var P = [{"id": "nocturne-battersea", "name": "Nocturne", "short": "Whistler, 1878", "wall": "../../assets/Wallpapers/nocturne-battersea.jpg", "accent": "#c19f66"}, {"id": "nocturne-trees", "name": "The Three Trees", "short": "Rembrandt, 1643", "wall": "../../assets/Wallpapers/nocturne-trees.jpg", "accent": "#96a76e"}, {"id": "nocturne-venice", "name": "Nocturne, Venice", "short": "Whistler, 1879 to 1880", "wall": "../../assets/Wallpapers/nocturne-venice.jpg", "accent": "#cf8c6a"}, {"id": "nocturne-limehouse", "name": "Limehouse", "short": "Whistler, 1878", "wall": "../../assets/Wallpapers/nocturne-limehouse.jpg", "accent": "#c39464"}, {"id": "nocturne-tower", "name": "The Lonely Tower", "short": "Palmer, 1879", "wall": "../../assets/Wallpapers/nocturne-tower.jpg", "accent": "#d5a276"}, {"id": "nocturne-weymouth", "name": "Weymouth Bay", "short": "Lucas after Constable, 1830", "wall": "../../assets/Wallpapers/nocturne-weymouth.jpg", "accent": "#5ea2ac"}, {"id": "nocturne-evening", "name": "Summer Evening", "short": "Lucas after Constable, 1829", "wall": "../../assets/Wallpapers/nocturne-evening.jpg", "accent": "#8c94ca"}, {"id": "nocturne-spring", "name": "Spring", "short": "Lucas after Constable, 1829", "wall": "../../assets/Wallpapers/nocturne-spring.jpg", "accent": "#80ac7b"}, {"id": "nocturne-ploughman", "name": "The Early Ploughman", "short": "Palmer, before 1861", "wall": "../../assets/Wallpapers/nocturne-ploughman.jpg", "accent": "#d49970"}, {"id": "nocturne-thun", "name": "Lake of Thun", "short": "Turner, 1808", "wall": "../../assets/Wallpapers/nocturne-thun.jpg", "accent": "#c07e9b"}, {"id": "nocturne-pond", "name": "A Pond with a Fisherman", "short": "Appian, 1868 to 1870", "wall": "../../assets/Wallpapers/nocturne-pond.jpg", "accent": "#a6a266"}, {"id": "nocturne-sunset", "name": "Sunset", "short": "Lalanne, 1882", "wall": "../../assets/Wallpapers/nocturne-sunset.jpg", "accent": "#d98854"}];   // the plates of the default album
 
 (function () {
   var scr = document.getElementById('scr'), track = document.getElementById('track'), car = document.getElementById('car'), rev = document.getElementById('rev'), base = document.getElementById('base');
   var picker = document.getElementById('picker'), reopen = document.getElementById('reopen');
   track.innerHTML = P.map(function (p, i) {
-    return '<button class="k-slant" aria-selected="' + (p[0] === Kit.theme()) + '" aria-label="' + p[2] + '"><span class="k-slant-art"><img alt="" src="' + p[1] + '"></span><span class="k-slant-edge"></span><span class="k-slant-name">' + p[2] + '<small><i class="dot" style="background:' + p[5] + '"></i>' + p[3] + '</small></span></button>';
+    return '<button class="k-slant" aria-selected="' + (p.id === Kit.theme()) + '" aria-label="' + p.name + '"><span class="k-slant-art"><img alt="" src="' + p.wall + '"></span><span class="k-slant-edge"></span><span class="k-slant-name">' + p.name + '<small><i class="dot" style="background:' + p.accent + '"></i>' + p.short + '</small></span></button>';
   }).join('');
   Kit.hydrate(document);
-  // the theme on the desktop: set by hand, or by the cycle every 10 minutes
+  // the plate on the desktop: set by hand, or by the cycle every 10 minutes
   var cur = 0, PERIOD = 10 * 60 * 1000, speed = 1, last = Date.now(), virt = 0, prev = Date.now();
-  // the picker opens on the theme the page shows, and follows the page when it switches
+  // the picker opens on the plate the page shows, and follows the page when it switches
   Kit.onTheme(function (id) {
-    for (var i = 0; i < P.length; i++) if (P[i][0] === id) { cur = i; car._k.select(i, true); }
+    for (var i = 0; i < P.length; i++) if (P[i].id === id) { cur = i; car._k.select(i, true); }
     scr.removeAttribute('data-theme'); rev.removeAttribute('data-on'); virt = 0;
   });
   var keep = document.getElementById('keep'), fast = document.getElementById('fast'), next = document.getElementById('next');
   function show(i, x, y, close) {
     var p = P[i]; cur = i;
-    rev.style.backgroundImage = 'url("' + p[1] + '")';
+    rev.style.backgroundImage = 'url("' + p.wall + '")';
     return Kit.reveal(rev, x, y).then(function () {
-      base.style.backgroundImage = 'url("' + p[1] + '")'; scr.setAttribute('data-theme', p[0]);
+      base.style.backgroundImage = 'url("' + p.wall + '")'; scr.setAttribute('data-theme', p.id);
       if (close) picker.setAttribute('data-out', '');
       setTimeout(function () { rev.removeAttribute('data-on'); if (close) reopen.style.display = 'inline-flex'; }, 260);
     });
   }
   car.addEventListener('apply', function (e) {
     show(e.detail.index, e.detail.x, e.detail.y, true);
-    virt = 0;                                    // a theme chosen by hand starts a new cycle
+    virt = 0;                                    // a plate chosen by hand starts a new cycle
   });
   function mmss(ms) { var t = Math.ceil(ms / 1000); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
   setInterval(function () {
     var now = Date.now(); virt += (now - prev) * speed; prev = now;
     if (virt >= PERIOD) {
-      virt -= PERIOD;                            // the cycle keeps counting whether the theme is kept or not
+      virt -= PERIOD;                            // the cycle keeps counting whether the plate is kept or not
       if (!keep.checked) {
         var i; do { i = Math.floor(Math.random() * P.length); } while (i === cur);
         var r = scr.getBoundingClientRect(); show(i, r.left + r.width / 2, r.top + r.height / 2, false);
       }
     }
-    next.textContent = (keep.checked ? 'Kept. The cycle still counts: ' : 'Next theme in ') + mmss(PERIOD - virt);
+    next.textContent = (keep.checked ? 'Kept. The cycle still counts: ' : 'Next plate in ') + mmss(PERIOD - virt);
   }, 200);
   fast.addEventListener('change', function () { speed = fast.checked ? 60 : 1; });
   document.addEventListener('keydown', function (e) {

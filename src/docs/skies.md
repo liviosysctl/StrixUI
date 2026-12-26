@@ -20,7 +20,7 @@ A sun or moon at `alt` degrees stands at `horizon - rise * (alt / 68) ^ 0.78` ab
 
 ## Plates without a sky
 
-The gods stand in niches and halls. Janus in his light variant has clouds, but they belong to the figures. *The Lonely Tower* and *Summer Evening* have a moon of their own, and *Lake of Thun* is lit by a flash of lightning: a second light would be wrong there.
+*The Lonely Tower* and *Summer Evening* have a moon of their own, and *Lake of Thun* is lit by a flash of lightning: a second light would be wrong there.
 
 ## A new one
 

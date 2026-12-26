@@ -59,6 +59,17 @@ pub fn to_oklch(h: &str) -> (f64, f64, f64) {
     (ll, a.hypot(bb), bb.atan2(a).to_degrees().rem_euclid(360.0))
 }
 
+/// How far two colours lie apart for the eye: their distance in OKLab
+pub fn apart(a: &str, b: &str) -> f64 {
+    let lab = |h: &str| {
+        let (l, c, hue) = to_oklch(h);
+        let (sin, cos) = hue.to_radians().sin_cos();
+        [l, c * cos, c * sin]
+    };
+    let (a, b) = (lab(a), lab(b));
+    (0..3).map(|i| (a[i] - b[i]).powi(2)).sum::<f64>().sqrt()
+}
+
 fn oklch_rgb(l: f64, c: f64, h: f64) -> [f64; 3] {
     let (a, b) = (c * h.to_radians().cos(), c * h.to_radians().sin());
     let l_ = (l + 0.3963377774 * a + 0.2158037573 * b).powi(3);
