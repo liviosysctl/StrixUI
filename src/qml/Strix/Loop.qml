@@ -46,5 +46,7 @@ Item {
         alwaysRunToEnd: !Theme.reducedMotion
         running: root.running && !Theme.reducedMotion
         paused: running && !root.seen
+        // Also when it was cut short, as less motion does it
+        onStopped: root.way = 0
     }
 }
