@@ -47,6 +47,8 @@ Item {
     HoverHandler {
         enabled: root.strixStage
         onPointChanged: {
+            // After every frame Qt says again where the pointer is: only a movement is news, or it would draw for ever
+            if (point.position.x === raw.x && point.position.y === raw.y) return
             raw.x = point.position.x
             raw.y = point.position.y
             raw.fresh = true

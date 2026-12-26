@@ -75,7 +75,7 @@ T.ItemDelegate {
         // A press nearby runs past it
         Echo { radius: parent.radius }
 
-        Lit { visible: control.selected && !control.glide; radius: Theme.radiusMd; lies: 2.4; dust: 1.4; answers: false }
+        Lit { visible: control.selected && !control.glide; radius: Theme.radiusMd; lies: 1.7; dust: 1.4; answers: false }
         FocusRing { target: control }
     }
 }

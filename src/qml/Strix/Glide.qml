@@ -20,7 +20,11 @@ Rectangle {
     visible: !target || target.visible
     radius: Theme.radiusMd
     color: Theme.chosen
-    Lit { radius: root.radius; lies: 2.4; dust: 1.4; answers: false }
+    Lit { id: light; radius: root.radius; lies: 1.7; dust: 1.4; answers: false }
+    // The light runs along the row it has come to
+    onTargetChanged: light.shine()
+    onYChanged: if (!target) come.restart()
+    Timer { id: come; interval: 40; onTriggered: light.shine() }
 
     Behavior on y { enabled: !!root.target; NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
     Behavior on height { enabled: !!root.target; NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }

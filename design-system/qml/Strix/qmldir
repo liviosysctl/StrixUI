@@ -97,6 +97,7 @@ Drum 1.0 Drum.qml
 DateRange 1.0 DateRange.qml
 Stepper 1.0 Stepper.qml
 DropZone 1.0 DropZone.qml
+Dust 1.0 Dust.qml
 HoldButton 1.0 HoldButton.qml
 LineChart 1.0 LineChart.qml
 Contours 1.0 Contours.qml

@@ -1,10 +1,11 @@
 // The light of the sky on a plate (Theme.sky). The sun and the moon of the picture shine on everything
-// that lies on it: the edge that looks at them is lit, a little of the light lies on the plate there, and
-// a fine field of dots shows in it. The same dots come up around the pointer where the plate is a stage.
+// that lies on it: the edge that looks at them is lit, and a little of the light lies on the plate there.
+// A fine field of dots is in it, unseen until something calls them (Dust): the light goes through them once as
+// the plate appears, and where it is a stage they come up around the pointer and run out from a press.
 // It fills its parent, the plate, and draws again only when the light, the plate or the pointer moves;
 // where Qt draws in software it shows nothing.
 //   Rectangle { radius: Theme.radiusMd; Lit { radius: parent.radius } }
-//   Lit { radius: parent.radius; lies: 2.4; dust: 1.4; answers: false }      // a chosen row
+//   Lit { radius: parent.radius; lies: 1.7; dust: 1.4; answers: false }      // a chosen row
 import QtQuick
 import QtQuick.Window
 
@@ -16,12 +17,14 @@ ShaderEffect {
     property vector4d corners: Qt.vector4d(radius, radius, radius, radius)
     /// 0 for a side that joins another plate: left, top, right, bottom
     property vector4d open: Qt.vector4d(1, 1, 1, 1)
-    /// How strong the edge, the light on the plate and the dots are
+    /// How strong the edge, the light on the plate and the dots are. A plate stays dark: 1.7 is a chosen row
     property real edge: 1
-    property real lies: 1
+    property real lies: 0.35
     property real dust: 1
     /// The dots answer the pointer
     property bool answers: true
+    /// The stage of the plate, where it lies beside this and not around it (Surface)
+    property Item holds: null
     /// Off: the light is not that of the sky; whoever draws the plate says where it stands (`from`)
     property bool aimed: true
     /// -1: the plate lies around the outside, its edge looks inwards
@@ -36,10 +39,16 @@ ShaderEffect {
     property real rim: edge * Theme.lightPower
     property real pool: lies * Theme.lightPower
     property real dots: dust * Theme.lightPower
-    readonly property Item stage: answers ? Theme.stageOf(root) : null
-    property point pointer: stage && near > 0 ? root.mapFromItem(stage, stage.pointer.x, stage.pointer.y) : Qt.point(-9999, -9999)
-    property real near: stage && stage.pointer.over ? 1 : 0
-    Behavior on near { NumberAnimation { duration: Theme.durSlow } }
+    property point pointer: motes.item ? motes.item.pointer : Qt.point(-9999, -9999)
+    property point tail: motes.item ? motes.item.tail : pointer
+    property vector4d wave: motes.item ? motes.item.wave : Qt.vector4d(0, 0, 0, 0)
+    property real near: motes.item ? motes.item.near : 0
+    property real stir: motes.item ? motes.item.stir : 0
+    property real time: motes.item ? motes.item.time : 0
+    /// The light goes through the dots once more: what it lies on has moved
+    function shine() { if (motes.item) motes.item.shine() }
+    // Most plates are small and have no dots
+    Loader { id: motes; active: root.dust > 0; sourceComponent: Dust { plate: root; from: root.from; answers: root.answers; holds: root.holds } }
     fragmentShader: Qt.resolvedUrl("lit.frag.qsb")
 
     /// Where the light stands, seen from here. A window does not know its place: a large one is taken to stand in the

@@ -96,7 +96,8 @@ Item {
     Lit {
         corners: Qt.vector4d(ground.topLeftRadius, ground.topRightRadius, ground.bottomRightRadius, ground.bottomLeftRadius)
         open: Qt.vector4d(root.fromLeft ? 0 : 1, root.joined ? 0 : 1, root.fromRight ? 0 : 1, 1)
-        answers: root.stage
+        // Its own stage, or the one it stands on
+        holds: root.stage ? inner : null
     }
 
     // Where a panel meets the frame the corner runs the other way, as if both were cut from one piece.
