@@ -12,6 +12,8 @@ Item {
     property bool running: true
     property int duration: Theme.durLoop
     property real way: 0
+    /// How it goes round; at one speed, if not told otherwise
+    property alias easing: turning.easing
     /// How far outside of the window it already runs
     property real margin: 80
     /// It moves at this moment

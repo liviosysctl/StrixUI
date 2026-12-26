@@ -19,15 +19,8 @@ Item {
     property bool lines: true
 
     /// How far the light is on its way. Under reduced motion it stands on the bars
-    property real way: 0.32
-    NumberAnimation on way {
-        running: root.visible && !Theme.reducedMotion
-        loops: Animation.Infinite
-        from: 0; to: 1
-        duration: Theme.durLoop
-        easing.type: Easing.BezierSpline
-        easing.bezierCurve: Theme.easeInOut
-    }
+    readonly property real way: Theme.reducedMotion ? 0.32 : loop.way
+    Loop { id: loop; running: root.visible; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeInOut }
     /// How much later it reaches the next row, in pixels, and where it is in the first one. It begins
     /// before the first bar and ends after the last
     readonly property real lag: Theme.space5

@@ -120,7 +120,8 @@ T.Control {
         Item {
             anchors.fill: parent
             clip: true
-            // It is drawn once for every value, a step wider than the view, and then only moved
+            // It is drawn once for every value, a step wider than the view, and then only moved. Where it does not
+            // wander there is nothing to keep it for
             ShaderEffect {
                 id: strip
                 visible: width > 0 && height > 0
@@ -129,7 +130,7 @@ T.Control {
                 x: root.width - steps * root.step + (root.base - root.at) * root.step
                 width: steps * root.step
                 height: root.height
-                layer.enabled: true
+                layer.enabled: root.wanders
                 layer.smooth: true
 
                 /// 48 numbers, the last at the time `base`, as three matrices: a shader takes no list
