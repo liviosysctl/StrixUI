@@ -344,6 +344,39 @@ fn cut_out(scan: &Path, cut: &Cut) -> (RgbImage, f64) {
     (img, (DEPTH / mean).clamp(0.3, 0.8))
 }
 
+/// All plates of all albums on one picture, a row for each album, for the README
+pub fn sheet(src: &crate::Src, albums: &crate::albums::Albums, out: &Path) {
+    const SMALL: [u32; 2] = [160, 90];
+    const GAP: u32 = 4;
+    let across = albums
+        .albums
+        .iter()
+        .map(|a| a.plates.len())
+        .max()
+        .unwrap_or(0) as u32;
+    let mut all = RgbImage::from_pixel(
+        across * (SMALL[0] + GAP) - GAP,
+        albums.albums.len() as u32 * (SMALL[1] + GAP) - GAP,
+        Rgb([11, 10, 9]),
+    );
+    for (row, album) in albums.albums.iter().enumerate() {
+        for (column, plate) in album.plates.iter().enumerate() {
+            let file = src.root.join("wallpapers").join(&plate.file);
+            let picture = image::open(&file)
+                .unwrap_or_else(|e| panic!("{}: {e}", file.display()))
+                .resize_to_fill(SMALL[0], SMALL[1], image::imageops::FilterType::Lanczos3)
+                .to_rgb8();
+            image::imageops::replace(
+                &mut all,
+                &picture,
+                i64::from(column as u32 * (SMALL[0] + GAP)),
+                i64::from(row as u32 * (SMALL[1] + GAP)),
+            );
+        }
+    }
+    save(&all, out);
+}
+
 /// Lays what stands around the second place over the disc around the first, with a soft edge
 fn mend(img: &mut RgbImage, [x, y, r, from_x, from_y]: [f64; 5]) {
     let whole = img.clone();
