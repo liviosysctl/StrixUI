@@ -14,6 +14,18 @@ The plates of the albums, each `<album>-<plate>.jpg`, 2560 by 1440, made by `car
 - `nocturne-thun.jpg`: Nocturne, Lake of Thun. Joseph Mallord William Turner, Lake of Thun, from the Liber Studiorum, etching and mezzotint, 1808. The Metropolitan Museum of Art 17.21.60, public domain.
 - `nocturne-pond.jpg`: Nocturne, A Pond with a Fisherman. Adolphe Appian, A Pond with a Fisherman along the River Ain, charcoal, 1868 to 1870. The Metropolitan Museum of Art 1998.359, public domain.
 - `nocturne-sunset.jpg`: Nocturne, Sunset. Maxime Lalanne, Sunset, etching, 1882. The Metropolitan Museum of Art 1987.1182.10, public domain.
+- `alps-matterhorn.jpg`: Alpenglow, Sunrise on the Matterhorn. Albert Bierstadt, Sunrise on the Matterhorn, oil on canvas, after 1875. The Metropolitan Museum of Art 66.114, public domain.
+- `alps-fluelen.jpg`: Alpenglow, Flüelen. Joseph Mallord William Turner, Flüelen, from the Lake of Lucerne, watercolour, 1845. The Cleveland Museum of Art 1954.129, CC0.
+- `alps-zug.jpg`: Alpenglow, The Lake of Zug. Joseph Mallord William Turner, The Lake of Zug, watercolour over graphite, 1843. The Metropolitan Museum of Art 59.120, public domain.
+- `alps-spring.jpg`: Alpenglow, Spring in the Alps. Giovanni Segantini, Spring in the Alps, oil on canvas, 1897. The J. Paul Getty Museum, Los Angeles 2019.3, CC0.
+- `alps-glacier.jpg`: Alpenglow, The Glacier at Grindelwald. Charles-Melchior Descourtis after Caspar Wolf, La Lutschinen sortant du Glacier inférieur du Grindelwald, colour etching, 1785. National Gallery of Art, Washington 2006.18.1, CC0.
+- `alps-chexbres.jpg`: Alpenglow, Lake Geneva from Chexbres. Ferdinand Hodler, Der Genfersee von Chexbres aus, oil on canvas, 1905. Kunstmuseum Basel 290, public domain.
+- `alps-panorama.jpg`: Alpenglow, Panoramic View of the Alps. Gustave Courbet, Panoramic View of the Alps, Les Dents du Midi, oil on canvas, 1877. The Cleveland Museum of Art 1964.420, CC0.
+- `alps-handegg.jpg`: Alpenglow, The Handegg. Jean-Léon Gérôme, Alpine Landscape: The Handegg, Switzerland, oil on canvas, 1850s. The Cleveland Museum of Art 1980.262, CC0.
+- `alps-lucerne.jpg`: Alpenglow, Lake Lucerne. Albert Bierstadt, Lake Lucerne, oil on canvas, 1858. National Gallery of Art, Washington 1990.50.1, CC0.
+- `alps-lauterbrunnen.jpg`: Alpenglow, The Valley of Lauterbrunnen. John Ruskin, The Valley of Lauterbrunnen, Switzerland, watercolour over graphite, about 1866. The Metropolitan Museum of Art 48.149.22, public domain.
+- `alps-mer-de-glace.jpg`: Alpenglow, Mer de Glace. Joseph Mallord William Turner, Mer de Glace, in the Valley of Chamouni, Switzerland, watercolour and graphite, about 1815. Yale Center for British Art, New Haven B1977.14.4650, public domain.
+- `alps-swiss-lake.jpg`: Alpenglow, A Swiss Lake. Eugène Deshayes, A Swiss Lake, oil on panel, 19th century. Clark Art Institute, Williamstown 1955.711, public domain.
 - `tides-bognor.jpg`: Tides, Nocturne, Bognor. James McNeill Whistler, Nocturne: Blue and Silver, Bognor, oil on canvas, 1871 to 1876. Freer Gallery of Art, Smithsonian Institution F1906.103a-b, CC0.
 - `tides-north-cape.jpg`: Tides, The North Cape by Moonlight. Peder Balke, The North Cape by Moonlight, oil on canvas, 1848. The Metropolitan Museum of Art 2019.167.4, public domain.
 - `tides-penobscot.jpg`: Tides, Evening on Penobscot Bay. Fitz Henry Lane, Lumber Schooners at Evening on Penobscot Bay, oil on canvas, 1863. National Gallery of Art, Washington 1980.29.1, CC0.

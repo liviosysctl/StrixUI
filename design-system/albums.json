@@ -198,6 +198,216 @@
     ]
   },
   {
+    "id": "alps",
+    "name": "Alpenglow",
+    "description": "Mountains in the last and the first light, by the painters who climbed after it.",
+    "accent": "#ec907e",
+    "second": "#9b8cbe",
+    "plates": [
+      {
+        "id": "matterhorn",
+        "title": "Sunrise on the Matterhorn",
+        "short": "Bierstadt, after 1875",
+        "credit": "Albert Bierstadt, Sunrise on the Matterhorn, oil on canvas, after 1875. The Metropolitan Museum of Art 66.114, public domain",
+        "accent": "#ec907e",
+        "second": "#9b8cbe",
+        "file": "alps-matterhorn.jpg",
+        "light": false,
+        "lens": [
+          0.68,
+          0.3
+        ],
+        "glow": [
+          0.66,
+          0.3
+        ]
+      },
+      {
+        "id": "fluelen",
+        "title": "Flüelen",
+        "short": "Turner, 1845",
+        "credit": "Joseph Mallord William Turner, Flüelen, from the Lake of Lucerne, watercolour, 1845. The Cleveland Museum of Art 1954.129, CC0",
+        "accent": "#e1b66c",
+        "second": "#9292b0",
+        "file": "alps-fluelen.jpg",
+        "light": false,
+        "lens": [
+          0.63,
+          0.35
+        ],
+        "glow": [
+          0.71,
+          0.36
+        ]
+      },
+      {
+        "id": "zug",
+        "title": "The Lake of Zug",
+        "short": "Turner, 1843",
+        "credit": "Joseph Mallord William Turner, The Lake of Zug, watercolour over graphite, 1843. The Metropolitan Museum of Art 59.120, public domain",
+        "accent": "#78a8df",
+        "second": "#dcb688",
+        "file": "alps-zug.jpg",
+        "light": false,
+        "lens": [
+          0.62,
+          0.4
+        ],
+        "glow": [
+          0.55,
+          0.12
+        ]
+      },
+      {
+        "id": "spring",
+        "title": "Spring in the Alps",
+        "short": "Segantini, 1897",
+        "credit": "Giovanni Segantini, Spring in the Alps, oil on canvas, 1897. The J. Paul Getty Museum, Los Angeles 2019.3, CC0",
+        "accent": "#a5c78b",
+        "second": "#83a7d6",
+        "file": "alps-spring.jpg",
+        "light": false,
+        "lens": [
+          0.5,
+          0.3
+        ],
+        "glow": [
+          0.12,
+          0.3
+        ]
+      },
+      {
+        "id": "glacier",
+        "title": "The Glacier at Grindelwald",
+        "short": "Descourtis after Wolf, 1785",
+        "credit": "Charles-Melchior Descourtis after Caspar Wolf, La Lutschinen sortant du Glacier inférieur du Grindelwald, colour etching, 1785. National Gallery of Art, Washington 2006.18.1, CC0",
+        "accent": "#90cacf",
+        "second": "#af8a6e",
+        "file": "alps-glacier.jpg",
+        "light": false,
+        "lens": [
+          0.5,
+          0.5
+        ],
+        "glow": null
+      },
+      {
+        "id": "chexbres",
+        "title": "Lake Geneva from Chexbres",
+        "short": "Hodler, 1905",
+        "credit": "Ferdinand Hodler, Der Genfersee von Chexbres aus, oil on canvas, 1905. Kunstmuseum Basel 290, public domain",
+        "accent": "#63c6af",
+        "second": "#8b9add",
+        "file": "alps-chexbres.jpg",
+        "light": false,
+        "lens": [
+          0.5,
+          0.45
+        ],
+        "glow": null
+      },
+      {
+        "id": "panorama",
+        "title": "Panoramic View of the Alps",
+        "short": "Courbet, 1877",
+        "credit": "Gustave Courbet, Panoramic View of the Alps, Les Dents du Midi, oil on canvas, 1877. The Cleveland Museum of Art 1964.420, CC0",
+        "accent": "#9bc5db",
+        "second": "#a5a976",
+        "file": "alps-panorama.jpg",
+        "light": false,
+        "lens": [
+          0.52,
+          0.4
+        ],
+        "glow": [
+          0.45,
+          0.12
+        ]
+      },
+      {
+        "id": "handegg",
+        "title": "The Handegg",
+        "short": "Gérôme, 1850s",
+        "credit": "Jean-Léon Gérôme, Alpine Landscape: The Handegg, Switzerland, oil on canvas, 1850s. The Cleveland Museum of Art 1980.262, CC0",
+        "accent": "#de98a0",
+        "second": "#82b0db",
+        "file": "alps-handegg.jpg",
+        "light": false,
+        "lens": [
+          0.55,
+          0.4
+        ],
+        "glow": null
+      },
+      {
+        "id": "lucerne",
+        "title": "Lake Lucerne",
+        "short": "Bierstadt, 1858",
+        "credit": "Albert Bierstadt, Lake Lucerne, oil on canvas, 1858. National Gallery of Art, Washington 1990.50.1, CC0",
+        "accent": "#cac483",
+        "second": "#6aada3",
+        "file": "alps-lucerne.jpg",
+        "light": false,
+        "lens": [
+          0.42,
+          0.3
+        ],
+        "glow": null
+      },
+      {
+        "id": "lauterbrunnen",
+        "title": "The Valley of Lauterbrunnen",
+        "short": "Ruskin, about 1866",
+        "credit": "John Ruskin, The Valley of Lauterbrunnen, Switzerland, watercolour over graphite, about 1866. The Metropolitan Museum of Art 48.149.22, public domain",
+        "accent": "#9daae4",
+        "second": "#d4c2a0",
+        "file": "alps-lauterbrunnen.jpg",
+        "light": false,
+        "lens": [
+          0.3,
+          0.35
+        ],
+        "glow": [
+          0.3,
+          0.08
+        ]
+      },
+      {
+        "id": "mer-de-glace",
+        "title": "Mer de Glace",
+        "short": "Turner, about 1815",
+        "credit": "Joseph Mallord William Turner, Mer de Glace, in the Valley of Chamouni, Switzerland, watercolour and graphite, about 1815. Yale Center for British Art, New Haven B1977.14.4650, public domain",
+        "accent": "#d9a07a",
+        "second": "#82a9b4",
+        "file": "alps-mer-de-glace.jpg",
+        "light": false,
+        "lens": [
+          0.5,
+          0.45
+        ],
+        "glow": [
+          0.33,
+          0.3
+        ]
+      },
+      {
+        "id": "swiss-lake",
+        "title": "A Swiss Lake",
+        "short": "Deshayes, 19th century",
+        "credit": "Eugène Deshayes, A Swiss Lake, oil on panel, 19th century. Clark Art Institute, Williamstown 1955.711, public domain",
+        "accent": "#daca9a",
+        "second": "#769a9e",
+        "file": "alps-swiss-lake.jpg",
+        "light": false,
+        "lens": [
+          0.5,
+          0.35
+        ],
+        "glow": null
+      }
+    ]
+  },
+  {
     "id": "tides",
     "name": "Tides",
     "description": "The sea in paint and print, from a flat calm under the moon to a storm.",

@@ -1,4 +1,66 @@
 {
+  "alps-chexbres": {
+    "sky": true,
+    "horizon": 0.52,
+    "rise": 0.35,
+    "shore": 0.545,
+    "disc": 0.85,
+    "left": 0.16,
+    "right": 0.9,
+    "mist": 0.02
+  },
+  "alps-fluelen": {
+    "sky": false
+  },
+  "alps-glacier": {
+    "sky": true,
+    "horizon": 0.49,
+    "rise": 0.37,
+    "left": 0.46,
+    "right": 0.95
+  },
+  "alps-handegg": {
+    "sky": true,
+    "horizon": 0.66,
+    "rise": 0.5,
+    "left": 0.17,
+    "right": 0.68
+  },
+  "alps-lauterbrunnen": {
+    "sky": false
+  },
+  "alps-lucerne": {
+    "sky": true,
+    "horizon": 0.44,
+    "rise": 0.36,
+    "disc": 0.85,
+    "left": 0.19,
+    "right": 0.72
+  },
+  "alps-matterhorn": {
+    "sky": false
+  },
+  "alps-mer-de-glace": {
+    "sky": false
+  },
+  "alps-panorama": {
+    "sky": false
+  },
+  "alps-spring": {
+    "sky": false
+  },
+  "alps-swiss-lake": {
+    "sky": true,
+    "horizon": 0.48,
+    "rise": 0.4,
+    "shore": 0.89,
+    "left": 0.2,
+    "right": 0.76,
+    "mist": 0.03
+  },
+  "alps-zug": {
+    "sky": false
+  },
   "nocturne-battersea": {
     "sky": true,
     "horizon": 0.285,
