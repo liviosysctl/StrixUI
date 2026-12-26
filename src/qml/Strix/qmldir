@@ -120,3 +120,4 @@ internal ButtonWords ButtonWords.qml
 BinButton 1.0 BinButton.qml
 PlayButton 1.0 PlayButton.qml
 AppTile 1.0 AppTile.qml
+ChoiceTile 1.0 ChoiceTile.qml
