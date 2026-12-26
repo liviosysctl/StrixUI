@@ -120,3 +120,4 @@ WaitRing 1.0 WaitRing.qml
 WaitRaised 1.0 WaitRaised.qml
 WaitWell 1.0 WaitWell.qml
 WaitOwl 1.0 WaitOwl.qml
+WaitWindow 1.0 WaitWindow.qml
