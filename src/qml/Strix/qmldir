@@ -115,3 +115,5 @@ Diff 1.0 Diff.qml
 CommitLine 1.0 CommitLine.qml
 Raised 1.0 Raised.qml
 internal Ray Ray.qml
+internal ButtonFace ButtonFace.qml
+internal ButtonWords ButtonWords.qml
