@@ -114,7 +114,9 @@ T.Control {
     onActiveFocusChanged: if (!activeFocus && !over.containsMouse) place = -1
 
     Accessible.role: Accessible.Chart
-    Accessible.name: newest >= 0 ? readout.text + ", " + readout.note : ""
+    Accessible.name: newest >= 0 ? figure(valueAt(reading ? when : tick)) + ", " + words(ago) : ""
+    /// How long ago the value of the readout was, in seconds
+    readonly property int ago: reading ? Math.round((at - when) * beat / 1000) : 0
 
     contentItem: Item {
         Item {
@@ -177,9 +179,10 @@ T.Control {
             // Over the point. While one reads it may stand over the edge, at rest it leaves alone what is written there
             x: Math.max(Theme.space2 - root.out, Math.min(root.width + root.out - width, spot.x - width / 2))
             y: Math.max(root.reading ? -Theme.space5 : -Theme.space2, spot.y - height - Theme.space4 - Theme.space1)
-            // At rest it tells the newest value, also while the point is still on its way there
-            text: spot.visible ? root.figure(root.valueAt(root.reading ? root.when : root.tick)) : ""
-            note: root.words(root.reading ? Math.round((root.at - root.when) * root.beat / 1000) : 0)
+            // At rest it tells the newest value, also while the point is still on its way there. Unseen it has nothing
+            // to say, so no words are set anew with every value
+            text: visible ? root.figure(root.valueAt(root.reading ? root.when : root.tick)) : ""
+            note: visible ? root.words(root.ago) : ""
         }
 
         MouseArea {
