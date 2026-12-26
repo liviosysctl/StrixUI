@@ -1,5 +1,5 @@
-// How far something is on a round scale of strokes: the strokes up to the value are lit, the last one glows, and
-// in the middle stands the figure in words of its own.
+// How far something is on a round scale of strokes: the strokes up to the value are lit, from the light into the colour
+// of the picture, the last one glows, and in the middle stands the figure in words of its own.
 //   Gauge { value: (heat - 20) / 70; figure: "59°"; label: "Load 17%" }
 //   Gauge { value: NaN; figure: "–"; label: "Not measured" }        // there is no value
 // It grows with its width, and its figure with it. For a timer that is turned to set: Dial.
@@ -44,6 +44,7 @@ Item {
         property real at: root.told ? root.shown * root.strokes : -1
         property real fine: 1 / Screen.devicePixelRatio
         property color ink: Theme.light
+        property color heart: Theme.accentText
         property color dim: Theme.alpha(Theme.text, 0.17)
         fragmentShader: Qt.resolvedUrl("gauge.frag.qsb")
     }

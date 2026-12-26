@@ -344,6 +344,7 @@ QtObject {
     readonly property real layFieldOver: 0.085  // The same under the pointer or with the keyboard in it.
     readonly property real layLine: 0.09  // The line between two rows.
     readonly property real lightTint: 0.34  // How far the light of the sky goes toward the colour of the picture (accent-text), in sRGB.
+    readonly property real lightGlow: 0.6  // How much further toward it the plate of what is chosen, on, or the one main action goes.
     readonly property real lensLight: 0.38  // How much brighter the wallpaper is inside the lens.
     readonly property real lensContrast: 0.12  // How much more contrast the wallpaper has inside the lens.
     /// The hair line around a floating surface

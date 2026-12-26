@@ -62,7 +62,7 @@ T.AbstractButton {
             anchors.fill: parent
             preferredRendererType: Shape.CurveRenderer
             ShapePath {
-                strokeColor: Theme.alpha(Theme.light, control.lit ? 1 : 0.38)
+                strokeColor: control.lit ? Theme.accentText : Theme.alpha(Theme.light, 0.38)
                 Behavior on strokeColor { ColorAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
                 strokeWidth: Theme.lineHair
                 strokeStyle: ShapePath.DashLine

@@ -11,6 +11,7 @@ layout(std140, binding = 0) uniform buf {
     vec4 open;      // left, top, right, bottom: 0 where the plate joins another one and has no edge
     vec2 from;      // where the light stands, in pixels of the plate
     vec4 ink;       // its colour
+    vec4 spark;     // that of the dots
     vec2 pointer; vec2 tail;    // the pointer and what trails behind it
     vec4 wave;      // its middle, how far its front is, how strong it is
     float rim; float pool; float dots; float near; float stir; float time; float turn;
@@ -47,13 +48,14 @@ void main() {
     float lies = exp(-length(p - q) / reach) * falls;
     l += pool * inside * lies * 0.15;
     // The dots
+    float k = 0.0;
     if (dots > 0.0) {
         vec2 cell = floor(p / 8.0);
         float has = called((cell + 0.5) * 8.0, rnd(cell + 7.0), pointer, tail, wave.xy);
         float big = mix(0.070, 0.165, has);
-        l += inside * dots * has * 0.34 * (1.0 - smoothstep(big, big + 0.075, length(fract(p / 8.0) - 0.5)));
+        k = inside * dots * has * 0.34 * (1.0 - smoothstep(big, big + 0.075, length(fract(p / 8.0) - 0.5)));
     }
     l += (rnd(p) - 0.5) * 0.006 * inside * step(0.001, pool);
-    l = max(l, 0.0) * qt_Opacity;
-    fragColor = vec4(ink.rgb * l, l);
+    l = max(l, 0.0);
+    fragColor = vec4(ink.rgb * l + spark.rgb * k, l + k) * qt_Opacity;
 }

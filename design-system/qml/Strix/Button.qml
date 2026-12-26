@@ -84,8 +84,8 @@ T.Button {
 
     background: Rectangle {
         radius: Theme.radiusMd
-        color: control.face ? "transparent" : control.primary ? (control.down ? Theme.alpha(Theme.light, 0.8) : Theme.light)
-             : control.danger ? (control.hovered ? Theme.accentSoft : "transparent")
+        color: control.face ? "transparent" : control.primary ? (control.down ? Theme.alpha(LightFall.glow, 0.8) : LightFall.glow)
+             : control.danger ? (control.hovered ? Theme.alertSoft : "transparent")
              : control.quiet ? "transparent"
              : control.hovered ? Theme.fieldOver : Theme.fieldGround
         border.width: control.danger && !control.face ? Theme.lineHair : 0

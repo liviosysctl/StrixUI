@@ -33,7 +33,7 @@ T.AbstractButton {
     Accessible.name: text
 
     background: Raised {
-        readonly property color red: control.down ? Theme.accentPressed : Theme.accent
+        readonly property color red: control.down ? Theme.alertPressed : Theme.alert
         radius: height / 2
         near: Theme.mix(LightFall.clayNear, red, Math.min(1, 1.6 * control.open))
         far: Theme.mix(LightFall.clayFar, red, Math.min(1, 1.6 * control.open))

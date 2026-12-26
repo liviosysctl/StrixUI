@@ -36,7 +36,7 @@ Item {
                 width: root.dot
                 height: root.dot
                 full: slot.here ? 1 : slot.holds ? 0.5 : 0
-                ink: slot.here ? Theme.light : Theme.text
+                ink: slot.here ? LightFall.glow : Theme.text
                 opacity: slot.here || hh.hovered ? 1 : 0.62
                 ring: Theme.alpha(Theme.text, 0.55)
                 glow: slot.here ? 1.2 : 0

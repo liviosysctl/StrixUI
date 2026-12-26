@@ -25,7 +25,7 @@ ButtonFace {
         property real gap: face.gap
         property real wide: face.small + (face.width - 2 * face.gap - face.small) * face.share
         property real press: face.down ? 0.95 : 1
-        property color ink: Theme.light
+        property color ink: LightFall.glow
         property color ground: Theme.mix(Theme.mix(LightFall.clayFar, LightFall.clayNear, 0.4), Theme.light, 0.11)
         property color hair: Theme.rowLine
         fragmentShader: Qt.resolvedUrl("arrow.frag.qsb")

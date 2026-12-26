@@ -8,6 +8,8 @@ Item {
     /// 0 new, 1 full
     property real full: 0
     property color ink: Theme.light
+    /// The colour of the light around it: that of the picture, or its own where it has another one
+    property color halo: Qt.colorEqual(ink, Theme.light) ? Theme.accentText : ink
     property color ring: Theme.alpha(Theme.text, 0.5)
     /// How strong its light around it is
     property real glow: 1
@@ -32,6 +34,7 @@ Item {
         property real blur: root.blur
         property real seas: root.seas
         property color ink: root.ink
+        property color halo: root.halo
         property color ring: root.ring
         fragmentShader: Qt.resolvedUrl("phase.frag.qsb")
     }

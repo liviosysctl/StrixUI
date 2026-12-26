@@ -23,14 +23,14 @@ T.RadioButton {
         radius: height / 2
         color: Theme.surfaceSunken
         border.width: Theme.lineHair
-        border.color: control.checked ? Theme.light : Theme.textFaint
+        border.color: control.checked ? Theme.accentText : Theme.textFaint
 
         Rectangle {
             anchors.centerIn: parent
             width: Theme.space2
             height: Theme.space2
             radius: width / 2
-            color: Theme.light
+            color: LightFall.glow
             scale: control.checked ? 1 : 0
             Behavior on scale { NumberAnimation { duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeSpring } }
         }

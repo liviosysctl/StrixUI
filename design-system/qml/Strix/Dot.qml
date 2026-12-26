@@ -1,4 +1,4 @@
-// A small accent dot: unread, recording. live: it breathes.
+// A small dot: unread, in the accent. live: something is recorded right now, it breathes and is red in every album.
 import QtQuick
 
 Rectangle {
@@ -8,7 +8,7 @@ Rectangle {
     implicitWidth: Theme.space1
     implicitHeight: Theme.space1
     radius: width / 2
-    color: Theme.accent
+    color: live ? Theme.alert : Theme.accent
     opacity: live && !Theme.reducedMotion ? breath : 1
 
     SequentialAnimation on breath {

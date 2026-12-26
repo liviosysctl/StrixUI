@@ -1,5 +1,5 @@
 // One row to pick from: app finder results, clipboard history, networks, devices.
-// The selected row is raised and carries a short accent line on its left edge.
+// The selected row lies in the light, and its symbol has the colour of the picture.
 import QtQuick
 import QtQuick.Templates as T
 
@@ -33,7 +33,7 @@ T.ItemDelegate {
         Icon {
             visible: control.iconName !== "" && !control.busy
             name: control.iconName
-            color: control.selected || control.hovered ? Theme.text : Theme.textMuted
+            color: control.selected ? Theme.accentText : control.hovered ? Theme.text : Theme.textMuted
             hovered: control.hovered
             anchors.verticalCenter: parent.verticalCenter
         }
@@ -75,7 +75,7 @@ T.ItemDelegate {
         // A press nearby runs past it
         Echo { radius: parent.radius }
 
-        Lit { visible: control.selected && !control.glide; radius: Theme.radiusMd; lies: 1.7; dust: 1.4; answers: false }
+        Lit { visible: control.selected && !control.glide; radius: Theme.radiusMd; lies: 1.7; dust: 1.4; answers: false; ink: LightFall.glow }
         FocusRing { target: control }
     }
 }

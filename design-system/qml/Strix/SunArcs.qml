@@ -1,4 +1,5 @@
-// The ways of the sun over the sky through the year, as fine lines from east to west: that of today is lit, and the
+// The ways of the sun over the sky through the year, as fine lines from east to west: that of today is lit in the colour
+// of the picture, and the
 // sun or the moon stands where it stands now. It counts nothing itself; the caller gives every place as a point of
 // its azimuth and its height over the horizon, both in degrees.
 //   SunArcs { days: weeks.map(d => wayOf(d)); today: wayOf(now)
@@ -58,14 +59,15 @@ Item {
     }
     // The light around the way of today, as wide strokes that hardly show
     Repeater {
-        model: [[9, 0.05], [5.5, 0.09], [3.2, 0.16], [1.6, 1]]
+        model: [[9, 0.10], [5.5, 0.16], [3.2, 0.26], [1.6, 1]]
         Shape {
             id: line
             required property var modelData
+            required property int index
             anchors.fill: parent
             preferredRendererType: Shape.CurveRenderer
             ShapePath {
-                strokeColor: Theme.alpha(Theme.light, line.modelData[1])
+                strokeColor: Theme.alpha(line.index < 3 ? Theme.accent : Theme.accentText, line.modelData[1])
                 strokeWidth: line.modelData[0]
                 fillColor: "transparent"
                 joinStyle: ShapePath.RoundJoin

@@ -45,7 +45,7 @@ Item {
                 height: modelData > 0 ? Math.round(Theme.space1 + 1 + (root.height * 0.88 - Theme.space1 - 1) * share) : Theme.space1 - 1
                 radius: width / 2
                 antialiasing: false
-                color: index === root.near ? Theme.text : modelData > 0 ? Theme.alpha(Theme.light, 0.45 + 0.55 * share) : Theme.alpha(Theme.text, 0.17)
+                color: index === root.near ? Theme.text : modelData > 0 ? Theme.alpha(Theme.mix(Theme.light, Theme.accentText, share), 0.5 + 0.5 * share) : Theme.alpha(Theme.text, 0.17)
                 transform: Scale {
                     origin.y: height
                     yScale: root.raised && modelData > 0 ? 1.12 : 1

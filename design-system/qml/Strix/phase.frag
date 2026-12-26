@@ -9,7 +9,7 @@ layout(std140, binding = 0) uniform buf {
     float air; float full; float glow; float lean;
     float blur;     // how far its edge runs, as a share of its radius
     float seas;     // how dark its seas are; 0 for a sun
-    vec4 ink; vec4 ring;
+    vec4 ink; vec4 halo; vec4 ring;
 };
 float rnd(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float soft(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(rnd(i), rnd(i + vec2(1, 0)), f.x), mix(rnd(i + vec2(0, 1)), rnd(i + vec2(1, 1)), f.x), f.y); }
@@ -24,6 +24,6 @@ void main() {
     vec4 c = vec4(ring.rgb / max(ring.a, 0.001) * a, a);
     c = mix(c, vec4(ink.rgb * mix(1.0, dark, seas * step(5.0, r)), 1.0), lit * disc);
     float g = glow * full * exp(-max(len - 1.0, 0.0) * r / max(air * 0.36, 0.5)) * (1.0 - disc) * (1.0 - smoothstep(r + air * 0.7, r + air, len * r));
-    c += vec4(ink.rgb * g, g) * 0.42;
+    c += vec4(halo.rgb * g, g) * 0.42;
     fragColor = c * qt_Opacity;
 }

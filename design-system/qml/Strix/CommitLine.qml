@@ -192,7 +192,7 @@ T.Control {
                     color: row.chosen ? Theme.chosen : over.hovered ? Theme.rowOver : "transparent"
                     Behavior on color { ColorAnimation { duration: Theme.durFast } }
                     Echo { radius: parent.radius }
-                    Lit { visible: row.chosen; radius: parent.radius; lies: 1.7; dust: 1.4; answers: false }
+                    Lit { visible: row.chosen; radius: parent.radius; lies: 1.7; dust: 1.4; answers: false; ink: LightFall.glow }
                     FocusRing { id: ring; target: plate }
                 }
 

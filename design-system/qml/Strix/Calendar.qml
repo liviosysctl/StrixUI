@@ -41,7 +41,7 @@ Column {
                 width: Theme.control
                 height: Theme.control
                 radius: height / 2
-                color: isToday ? Theme.light : tap.hovered ? Theme.surfaceRaised : "transparent"
+                color: isToday ? LightFall.glow : tap.hovered ? Theme.surfaceRaised : "transparent"
                 opacity: out ? 0.6 : 1
                 HoverHandler { id: tap }
                 TapHandler { onTapped: root.picked(modelData) }
