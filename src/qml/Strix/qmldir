@@ -119,3 +119,4 @@ Readout 1.0 Readout.qml
 GlowLine 1.0 GlowLine.qml
 Bars 1.0 Bars.qml
 CardStack 1.0 CardStack.qml
+DotWave 1.0 DotWave.qml
