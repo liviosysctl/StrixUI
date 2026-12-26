@@ -15,7 +15,7 @@ ShellRoot {
 }
 ```
 
-Add this folder to the import path: `QML_IMPORT_PATH=/path/to/design-system/qml`, or a link from the shell's config folder. Needs Qt 6.8 or newer.
+Add this folder to the import path: `QML_IMPORT_PATH=/path/to/design-system/qml`, or a link from the shell's config folder. Needs Qt 6.10 or newer.
 
 | Module | What |
 |---|---|
