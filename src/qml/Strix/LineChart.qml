@@ -87,8 +87,8 @@ T.Control {
                     width: Theme.lineBold
                     height: Math.max(0, plot.ground - y)
                     gradient: Gradient {
-                        GradientStop { position: 0; color: Theme.alpha(Theme.light, 0.36 * stroke.height / Math.max(1, plot.ground - plot.ceiling)) }
-                        GradientStop { position: 1; color: Theme.alpha(Theme.light, 0) }
+                        GradientStop { position: 0; color: Theme.alpha(Theme.accentText, 0.42 * stroke.height / Math.max(1, plot.ground - plot.ceiling)) }
+                        GradientStop { position: 1; color: Theme.alpha(Theme.accentText, 0) }
                     }
                 }
             }
@@ -98,7 +98,7 @@ T.Control {
                 preferredRendererType: Shape.CurveRenderer
                 visible: root.values.length > 1
                 ShapePath {
-                    strokeColor: Theme.light
+                    strokeColor: Theme.accentText
                     strokeWidth: 1.8
                     fillColor: "transparent"
                     joinStyle: ShapePath.RoundJoin
@@ -119,7 +119,7 @@ T.Control {
                 y: ball.y + ball.height / 2
                 width: Theme.lineHair
                 height: plot.ground - y
-                color: Theme.alpha(Theme.light, 0.7)
+                color: Theme.alpha(Theme.accentText, 0.7)
             }
             Phase {
                 id: ball

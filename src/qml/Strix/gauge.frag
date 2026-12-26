@@ -1,4 +1,5 @@
-// A round scale of strokes, open at the bottom: those up to the value are lit, and the last one glows
+// A round scale of strokes, open at the bottom: those up to the value are lit and run from the light into the colour of
+// the picture, and the last one glows
 // Compiled with: qsb --qt6 -o gauge.frag.qsb gauge.frag
 #version 440
 layout(location = 0) in vec2 qt_TexCoord0;
@@ -11,7 +12,7 @@ layout(std140, binding = 0) uniform buf {
     float count;    // strokes, the first one not counted
     float at;       // the stroke the value is on, below 0 for none
     float fine;     // one pixel of the screen
-    vec4 ink; vec4 dim;
+    vec4 ink; vec4 heart; vec4 dim;
 };
 const float OPEN = 2.35619449;  // 135 degrees to both sides of the top
 float stroke(vec2 p, float turn) {
@@ -27,10 +28,10 @@ void main() {
     float s = 1.0 - smoothstep(half_ - 0.5 * fine, half_ + 0.5 * fine, d);
     float here = step(0.0, at);
     float on = here * (1.0 - smoothstep(0.35, 0.65, i - at));
-    vec4 c = mix(dim, ink, on) * s;
+    vec4 c = mix(dim, mix(ink, heart, smoothstep(0.0, 1.0, i / max(at, 1.0))), on) * s;
     // The light of the last stroke
     float h = max(0.0, stroke(p, clamp(at, 0.0, count) * pitch - OPEN) - half_);
     float g = here * (0.34 * exp(-h * h / 9.0) + 0.12 * exp(-h * h / 60.0)) * (1.0 - s * on);
-    c += vec4(ink.rgb * g, g) * (1.0 - c.a * 0.5);
+    c += vec4(heart.rgb * g, g) * (1.0 - c.a * 0.5);
     fragColor = c * qt_Opacity;
 }

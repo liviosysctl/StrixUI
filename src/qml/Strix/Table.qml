@@ -158,7 +158,7 @@ Item {
                             still: 1
                             pitch: 5
                             high: part / 100
-                            ink: part >= 85 ? Theme.accentText : Theme.alpha(Theme.text, 0.82)
+                            ink: part >= 85 ? Theme.warning : Theme.light
                         }
                     }
                 }
