@@ -60,6 +60,10 @@ T.AbstractButton {
     property real wide: playing ? 1 : 0
     Behavior on wide { NumberAnimation { duration: Theme.durSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeInOut } }
 
+    /// The width of the picture at rest, and the room beside the text: less where the button is narrow
+    readonly property real share: Math.min(1.04 * height, 0.36 * width)
+    readonly property real gap: width < 300 ? Theme.space3 : Theme.space4
+
     contentItem: Item {
         Item {
             id: shell
@@ -82,7 +86,7 @@ T.AbstractButton {
             Rectangle {
                 id: picture
                 // Something of the light lies on it
-                width: Math.min(shell.width, 1.04 * shell.height) * (1 - control.wide) + shell.width * control.wide
+                width: control.share * (1 - control.wide) + shell.width * control.wide
                 height: parent.height
                 color: Theme.mix(Theme.surfaceRaised, Theme.light, 0.05)
                 topLeftRadius: Theme.radiusLg
@@ -166,15 +170,15 @@ T.AbstractButton {
                 opacity: 1 - control.wide
                 visible: opacity > 0
                 Label {
-                    x: Theme.space4
-                    width: control.width - 1.04 * control.height - 3 * Theme.space4 - Theme.icon
+                    x: control.gap
+                    width: control.width - control.share - 3 * control.gap - Theme.icon
                     anchors.verticalCenter: parent.verticalCenter
                     text: control.text
                     textStyle: "heading"
                     font.weight: Font.Medium
                     elide: Text.ElideRight
                 }
-                Icon { x: control.width - 1.04 * control.height - Theme.space4 - width; anchors.verticalCenter: parent.verticalCenter; name: "chevron-right"; color: Theme.text }
+                Icon { x: control.width - control.share - control.gap - width; anchors.verticalCenter: parent.verticalCenter; name: "chevron-right"; color: Theme.text }
             }
         }
     }
