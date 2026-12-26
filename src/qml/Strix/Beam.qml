@@ -3,6 +3,7 @@
 // Something is at work here: two lights run around the edge of a card, a row or a field while it lasts. Laid over
 // it, it takes its size and nothing else, and what lies under it can still be pressed.
 //   Surface { id: card; Beam { running: copy.runs; radius: card.radius } }
+//   Beam { running: timer.runs; at: timer.seconds / 60 }        // around once a minute, a step with every second
 // How far something is, it does not say: that is ProgressBar or a figure in the card.
 import QtQuick
 
@@ -13,6 +14,9 @@ Item {
     property bool running: true
     property real radius: Theme.radiusLg
     property real line: Theme.lineBold
+    /// Where the lights are, 0 to 1, when they are to follow something. Below 0 they run by themselves. For what runs
+    /// for long in sight: it is drawn only when this changes
+    property real at: -1
     /// How long one light is, as a share of the way around
     property real span: 0.16
     /// How much light falls beside the line, 0 for none
@@ -28,7 +32,7 @@ Item {
     Accessible.role: Accessible.Animation
     Accessible.name: "Running"
 
-    Loop { id: loop; running: root.running; duration: 2.2 * Theme.durLoop }
+    Loop { id: loop; running: root.running && root.at < 0; duration: 2.2 * Theme.durLoop }
     ShaderEffect {
         anchors.fill: parent
         anchors.margins: -air
@@ -37,7 +41,7 @@ Item {
         property real radius: root.radius
         property real line: root.line
         property real span: root.span
-        property real way: loop.way
+        property real way: root.at < 0 ? loop.way : root.at
         property real glow: root.glow
         property color ink: root.ink
         property color ember: root.second
