@@ -118,3 +118,4 @@ singleton LightFall 1.0 LightFall.qml
 WaitEclipse 1.0 WaitEclipse.qml
 WaitRing 1.0 WaitRing.qml
 WaitRaised 1.0 WaitRaised.qml
+WaitWell 1.0 WaitWell.qml
