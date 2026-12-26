@@ -97,3 +97,4 @@ Drum 1.0 Drum.qml
 DateRange 1.0 DateRange.qml
 Stepper 1.0 Stepper.qml
 DropZone 1.0 DropZone.qml
+HoldButton 1.0 HoldButton.qml
