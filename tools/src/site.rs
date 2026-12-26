@@ -3,7 +3,7 @@
 
 use crate::albums::{Album, Albums, Plate};
 use crate::themes::{self, Variant, get};
-use crate::{Src, py, read, read_json, targets, tokens, write};
+use crate::{Src, logo, py, read, read_json, targets, tokens, write};
 use regex::Regex;
 use serde_json::{Map, Value, json};
 use std::fs;
@@ -162,9 +162,6 @@ pub fn icons(src: &Src, names: &Value) -> Vec<(String, String)> {
         .collect()
 }
 
-/// The red the eyes of the owl are drawn in, in src/logo/
-const OWL_EYES: &str = "#c8102e";
-
 /// The name of a plate as a theme of the previews (`data-theme`)
 fn theme_id(album: &Album, plate: &Plate) -> String {
     format!("{}-{}", album.id, plate.id)
@@ -212,22 +209,20 @@ fn assets(src: &Src, out: &Path, albums: &Albums, palette: &tokens::Palette, sta
         &out.join("albums.json"),
         &(serde_json::to_string_pretty(&list).expect("albums as JSON") + "\n"),
     );
-    // the owl, for documents, posters and pages outside the system, and one per album, the drawing and
-    // the reduced one for small sizes: the eyes in the accent of the theme
-    let logo = out.join("assets/Logo");
-    for f in sorted(&src.root.join("logo")) {
-        copy(&src.root.join("logo").join(&f), &logo.join(&f));
-    }
-    for stem in ["strix-owl", "strix-owl-small"] {
-        let owl = read(&src.root.join("logo").join(format!("{stem}.svg")));
-        for a in &albums.albums {
-            let t = a.colours(palette, Variant::Dark);
-            write(
-                &logo.join(format!("{stem}-{}.svg", a.id)),
-                &owl.replace(OWL_EYES, get(&t, "accent")),
-            );
+    let looks = albums.albums.iter().map(|a| {
+        let t = a.colours(palette, Variant::Dark);
+        logo::Look {
+            name: format!("-{}", a.id),
+            ink: get(&t, "text").into(),
+            beak: get(&t, "accent").into(),
         }
-    }
+    });
+    logo::write_pictures(
+        src,
+        &out.join("assets/Logo"),
+        get(&colours, "text"),
+        looks.collect(),
+    );
 }
 
 pub fn build(src: &Src, out: &Path, albums: &Albums, palette: &tokens::Palette) {

@@ -1303,6 +1303,7 @@ fn write_qml(design: &Design) {
     let m = d.join("Strix");
     write(&m.join("Theme.qml"), &theme_qml(design));
     write(&m.join("Icons.qml"), &icons_qml(design.icons));
+    crate::logo::write_data(src, &m);
     for f in crate::site::sorted(&src.root.join("fonts")) {
         if f.ends_with(".woff2") {
             fs::create_dir_all(m.join("fonts")).expect("fonts");

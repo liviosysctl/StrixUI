@@ -4,6 +4,7 @@
 //!     strixui check                  contrast of every colour pair of every plate, dark and light
 //!     strixui wallpapers [name ...]  remakes the plates of an album in src/wallpapers/
 //!     strixui skies [plate ...]      remakes the drawing and the mask of the sky of a plate in src/skies/
+//!     strixui logo FOLDER            takes the owl and its signs from a folder of drawings into src/logo/
 //!     strixui pack REPO [--check]    a theme repository from its source.toml
 //!     strixui render [name ...] [--scale N]
 //!                                    PNG of every preview into build/renders/ (headless Chromium)
@@ -15,6 +16,7 @@
 mod albums;
 mod check;
 mod colour;
+mod logo;
 mod pack;
 mod py;
 mod render;
@@ -69,7 +71,7 @@ fn repo() -> PathBuf {
 }
 
 const USAGE: &str =
-    "usage: strixui build | check | wallpapers [album ...] | skies [plate ...] | sheet | pack REPO [--check]
+    "usage: strixui build | check | wallpapers [album ...] | skies [plate ...] | sheet | logo FOLDER | pack REPO [--check]
                | render [name ...] [--scale N] | render-qml [album[:plate] ...] [--tokens FILE]";
 
 fn status(ok: bool) -> ExitCode {
@@ -141,6 +143,10 @@ fn main() -> ExitCode {
         }
         ["sheet"] => {
             wallpapers::sheet(&src, &albums, &repo.join("docs/renders/Albums.jpg"));
+            ExitCode::SUCCESS
+        }
+        ["logo", folder] => {
+            logo::take(&src, &absolute(folder));
             ExitCode::SUCCESS
         }
         ["pack", repo] => status(pack::build(&src, &palette, &absolute(repo), false)),
