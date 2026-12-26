@@ -57,6 +57,7 @@ On the plate stands the lens: a circle in which the plate is brighter, in the mi
 | Album | `accent` | `second` | Pictures |
 | --- | --- | --- | --- |
 | Nocturne | `#c19f66` | `#7797ae` | 12 Dusk and weather in etching, lithotint and mezzotint. |
+| Tides | `#79adc5` | `#d0b289` | 12 The sea in paint and print, from a flat calm under the moon to a storm. |
 
 - From the two colours of a plate follow the accent family (`accent`, `accent-hover`, `accent-pressed`, `accent-soft`, `accent-text`, `on-accent`, `focus`, `border-active`), `second`, `second-soft` and `second-text`, the keywords, types, strings, numbers and constants of code, four of the five series of a chart, and `term-cursor` and `term-selection`. Everything else is shared, so text, status and the alert read the same on every plate.
 - The grounds (`background`, the surfaces, `border`) follow the album, never the plate: an album may tint them faintly (`ground`, a hue), and a turn of the plates leaves the sheet as it is.
@@ -96,7 +97,7 @@ On the plate stands the lens: a circle in which the plate is brighter, in the mi
 
 - Wallpapers are prints and paintings that show a place and its weather. The picture fills the screen and its edge never shows. It is greyed a little and darkened, every plate to the same depth, so glass and text read alike on all of them. The light variant shows the same picture, or a light one of its own where a plate brings it.
 - The frame around the picture is `background`, its inner corners are round, and the light lies on its inner edge as on every plate.
-- The plates are in the Wallpapers asset group, album by album: Nocturne, the default, has twelve prints by Whistler, Rembrandt, Palmer, Turner, Lalanne, David Lucas after Constable and a charcoal by Appian, from the open-access collection of the Metropolitan Museum of Art (public domain). The lock screen shows another plate of the album at every lock, never the same twice in a row. The group's README gives title, maker, date, source and licence for each.
+- The plates are in the Wallpapers asset group, album by album: Nocturne, the default, has twelve prints by Whistler, Rembrandt, Palmer, Turner, Lalanne, David Lucas after Constable and a charcoal by Appian, from the open-access collection of the Metropolitan Museum of Art (public domain); Tides has twelve pictures of the sea, from a flat calm to a storm, in the colours of their painters: Whistler, Balke, Lane, Monet, Courbet, Turner, Hiroshige, Hokusai, Moran, Homer, Durand and Ryder, from the open-access collections of six museums (public domain or CC0). The lock screen shows another plate of the album at every lock, never the same twice in a row. The group's README gives title, maker, date, source and licence for each.
 - Crop so that nothing bright lies along the top 110px and the bottom 90px of a wallpaper: the bar and the dock stay readable.
 - Under the lock screen and the theme picker the wallpaper is dimmed to `dim-wallpaper` and softened slightly.
 - Add an album or a plate only from a collection that states public domain or CC0, treated the same way, with its two colours, source and licence in `src/design/albums.json`. An album is one subject and one mood, and its accent lies far enough in hue from the others to be told from them. No photographs, no characters, no artwork of other projects.
