@@ -29,19 +29,11 @@ Item {
     readonly property string outline: !steams || (active && Theme.reducedMotion) ? Icons.path(name)
                                                                                  : Icons.path(name).replace(/M\d+ 2v2 ?/g, "")
 
-    /// The colour a symbol takes under the pointer: what it means where it has a meaning (power and delete in error,
-    /// a warning or a spark in warning, adding and going ahead in success, signals in info), otherwise the light.
+    /// The colour a symbol takes under the pointer: that of the picture, except where it takes something away or warns
     readonly property var tints: ({
-        "power": "error", "log-out": "error", "trash-2": "error", "x": "error", "circle-alert": "error",
-        "zap": "warning", "triangle-alert": "warning", "bell": "warning", "sun": "warning", "cloud-sun": "warning",
-        "thermometer": "warning", "lock": "warning",
-        "plus": "success", "check": "success", "download": "success", "hard-drive-download": "success",
-        "play": "success", "refresh-cw": "success", "rotate-cw": "success", "arrow-right": "success",
-        "wifi": "info", "bluetooth": "info", "info": "info", "search": "info", "eye": "info", "eye-off": "info",
-        "moon": "info", "moon-star": "info", "cloud": "info", "volume-2": "info", "music": "info", "mic": "warning"
+        "power": "error", "log-out": "error", "trash-2": "error", "x": "error", "circle-alert": "error", "triangle-alert": "warning"
     })
-    readonly property color tint: ({ "error": Theme.error, "warning": Theme.warning, "success": Theme.success,
-                                     "info": Theme.info })[tints[name]] || Theme.light
+    readonly property color tint: ({ "error": Theme.error, "warning": Theme.warning })[tints[name]] || Theme.accentText
     readonly property color ink: hovered && tinted ? tint : color
 
     implicitWidth: size
