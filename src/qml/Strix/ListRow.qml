@@ -12,6 +12,10 @@ T.ItemDelegate {
     property string iconName
     /// Small text at the right: a size, a time, a state.
     property string detail
+    /// A symbol at the right end, after the detail: the way in (chevron-right)
+    property string ending
+    /// Something is being done with it (it connects): the light goes through cells in the place of its symbol
+    property bool busy: false
     property bool selected: highlighted
     /// The selected look comes from a Glide that moves between the rows
     property bool glide: false
@@ -27,14 +31,20 @@ T.ItemDelegate {
     contentItem: Row {
         spacing: Theme.space2
         Icon {
-            visible: control.iconName !== ""
+            visible: control.iconName !== "" && !control.busy
             name: control.iconName
             color: control.selected || control.hovered ? Theme.text : Theme.textMuted
             hovered: control.hovered
             anchors.verticalCenter: parent.verticalCenter
         }
+        Loader {
+            active: control.busy
+            visible: active
+            anchors.verticalCenter: parent.verticalCenter
+            sourceComponent: WaitCells { width: Theme.icon }
+        }
         Label {
-            width: parent.width - (control.iconName !== "" ? Theme.icon + parent.spacing : 0) - (d.visible ? d.implicitWidth + parent.spacing : 0)
+            width: parent.width - (control.iconName !== "" || control.busy ? Theme.icon + parent.spacing : 0) - (d.visible ? d.implicitWidth + parent.spacing : 0) - (control.ending !== "" ? Theme.icon + parent.spacing : 0)
             text: control.text
             color: control.selected || control.hovered ? Theme.text : Theme.textMuted
             elide: Text.ElideRight
@@ -47,6 +57,13 @@ T.ItemDelegate {
             text: control.detail
             textStyle: "caption"
             color: control.selected ? Theme.text : Theme.textFaint
+            anchors.verticalCenter: parent.verticalCenter
+        }
+        Icon {
+            visible: control.ending !== ""
+            name: control.ending
+            color: control.selected || control.hovered ? Theme.text : Theme.textFaint
+            hovered: control.hovered
             anchors.verticalCenter: parent.verticalCenter
         }
     }
