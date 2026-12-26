@@ -69,7 +69,7 @@ fn repo() -> PathBuf {
 }
 
 const USAGE: &str =
-    "usage: strixui build | check | wallpapers [album ...] | skies [plate ...] | pack REPO [--check]
+    "usage: strixui build | check | wallpapers [album ...] | skies [plate ...] | sheet | pack REPO [--check]
                | render [name ...] [--scale N] | render-qml [album[:plate] ...] [--tokens FILE]";
 
 fn status(ok: bool) -> ExitCode {
@@ -137,6 +137,10 @@ fn main() -> ExitCode {
         ["skies", names @ ..] => {
             let names: Vec<String> = names.iter().map(|s| s.to_string()).collect();
             skies::remake(&src, &albums, &names);
+            ExitCode::SUCCESS
+        }
+        ["sheet"] => {
+            wallpapers::sheet(&src, &albums, &repo.join("docs/renders/Albums.jpg"));
             ExitCode::SUCCESS
         }
         ["pack", repo] => status(pack::build(&src, &palette, &absolute(repo), false)),

@@ -35,6 +35,7 @@ Strix shows a plate of an album: a picture, and the two colours it is shown in. 
 ```sh
 cargo strixui check                         # contrast of every colour pair of every plate, dark and light, ends with FAILS 0
 cargo strixui wallpapers                    # remakes the plates in src/wallpapers/ (cargo strixui wallpapers nocturne: one album)
+cargo strixui sheet                         # lays all plates out on docs/renders/Albums.jpg, a row for each album
 cargo strixui skies                         # remakes the drawing and the mask of every sky in src/skies/ (cargo strixui skies nocturne-venice: one plate)
 cargo strixui build                         # writes design-system/ and build/preview/
 xdg-open build/preview/index.html           # every preview in the browser
