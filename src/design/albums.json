@@ -434,16 +434,17 @@
      "smooth": 0.0008,
      "tone": {
       "black": 0.055,
-      "depth": 0.17,
-      "saturation": 1.35
+      "depth": 0.2,
+      "contrast": 1.25,
+      "saturation": 1.5
      },
      "lens": [
       0.5,
-      0.5
+      0.45
      ],
      "glow": [
-      0.6,
-      0.2
+      0.3,
+      0.25
      ],
      "accent": "#62c6b6",
      "second": "#e5764a"
@@ -504,12 +505,12 @@
       "saturation": 2
      },
      "lens": [
-      0.5,
+      0.72,
       0.5
      ],
      "glow": [
-      0.75,
-      0.5
+      0.77,
+      0.52
      ],
      "accent": "#8fadd9",
      "second": "#e0bb70"
@@ -538,12 +539,12 @@
       "saturation": 1.3
      },
      "lens": [
-      0.5,
-      0.5
+      0.434,
+      0.3
      ],
      "glow": [
-      0.4,
-      0.3
+      0.434,
+      0.2
      ],
      "accent": "#f0704a",
      "second": "#a9b9b4"
@@ -572,11 +573,11 @@
      },
      "lens": [
       0.5,
-      0.5
+      0.55
      ],
      "glow": [
       0.5,
-      0.75
+      0.7
      ],
      "accent": "#e0907f",
      "second": "#9cc3a5"
@@ -612,10 +613,43 @@
      ],
      "glow": [
       0.5,
-      0.5
+      0.51
      ],
      "accent": "#d8c593",
      "second": "#8fa3c0"
+    },
+    {
+     "id": "wide-tail",
+     "title": "The Great Comet of 1861",
+     "short": "Weiss, 1888",
+     "credit": "Edmund Weiss, The Great Comet of 1861, chromolithograph, from Bilder-Atlas der Sternenwelt, Esslingen, 1888. National Library of Poland, public domain",
+     "source": "commons:Great_Comet_1861_(128495343).jpg",
+     "crop": [
+      0.012,
+      0.012,
+      0.988,
+      0.988
+     ],
+     "anchor": [
+      0.5,
+      0.35
+     ],
+     "smooth": 0.0006,
+     "tone": {
+      "black": 0.05,
+      "depth": 0.14,
+      "saturation": 1.1
+     },
+     "lens": [
+      0.41,
+      0.5
+     ],
+     "glow": [
+      0.41,
+      0.62
+     ],
+     "accent": "#93a4ea",
+     "second": "#e4cf8a"
     },
     {
      "id": "milky-way",
@@ -649,12 +683,12 @@
       "saturation": 1.9
      },
      "lens": [
-      0.5,
-      0.5
+      0.57,
+      0.42
      ],
      "glow": [
-      0.5,
-      0.4
+      0.58,
+      0.38
      ],
      "accent": "#7fb6cf",
      "second": "#d6c8a0"
@@ -676,8 +710,8 @@
       0.42
      ],
      "beside": [
-      0.3,
-      0.06
+      0.2,
+      0.16
      ],
      "mend": [
       [
@@ -703,12 +737,12 @@
       "saturation": 1.3
      },
      "lens": [
-      0.5,
-      0.5
+      0.52,
+      0.52
      ],
      "glow": [
-      0.62,
-      0.35
+      0.66,
+      0.28
      ],
      "accent": "#cf8450",
      "second": "#ddd0b2"
@@ -717,7 +751,7 @@
      "id": "flames",
      "title": "Solar Protuberances",
      "short": "Trouvelot, 1873",
-     "credit": "Étienne Léopold Trouvelot, Solar Protuberances, observed May 5, 1873, plate I of The Trouvelot Astronomical Drawings, chromolithograph, Charles Scribner's Sons, New York, 1882. The New York Public Library, Rare Book Division, public domain",
+     "credit": "Étienne Léopold Trouvelot, Solar Protuberances, observed May 5, 1873, plate II of The Trouvelot Astronomical Drawings, chromolithograph, Charles Scribner's Sons, New York, 1882. The New York Public Library, Rare Book Division, public domain",
      "source": "commons:Trouvelot_-_Solar_protuberances_-_1873.jpg",
      "crop": [
       0.138,
@@ -727,7 +761,7 @@
      ],
      "anchor": [
       0.5,
-      0.3
+      0.75
      ],
      "smooth": 0.0001,
      "tone": {
@@ -737,48 +771,48 @@
       "saturation": 1.15
      },
      "lens": [
-      0.5,
-      0.5
+      0.46,
+      0.52
      ],
      "glow": [
-      0.5,
-      0.9
+      0.46,
+      0.6
      ],
      "accent": "#ee7f86",
      "second": "#c9a27c"
     },
     {
-     "id": "orion",
-     "title": "The Great Nebula in Orion",
-     "short": "Trouvelot, 1875 to 1876",
-     "credit": "Étienne Léopold Trouvelot, The Great Nebula in Orion, from a study made in the years 1875 to 1876, plate XV of The Trouvelot Astronomical Drawings, chromolithograph, Charles Scribner's Sons, New York, 1882. The New York Public Library, Rare Book Division, public domain",
-     "source": "commons:Trouvelot-_The_great_nebula_in_Orion_-_1875.jpg",
+     "id": "rotterdam",
+     "title": "Comet over Rotterdam",
+     "short": "Verschuier, 1680",
+     "credit": "Lieve Verschuier, Staartster (komeet) boven Rotterdam, oil on panel, 1680. Museum Rotterdam 11028-A-B, public domain",
+     "source": "commons:Lieve_Verschuier_-_Staartster_(komeet)_boven_Rotterdam_-_11028-A-B_-_Museum_Rotterdam.jpg",
      "crop": [
-      0.2,
-      0.16,
-      0.87,
-      0.9
+      0.008,
+      0.008,
+      0.992,
+      0.992
      ],
      "anchor": [
       0.5,
-      0.7
+      0.35
      ],
      "smooth": 0.0006,
      "tone": {
-      "black": 0.1,
-      "depth": 0.09,
-      "saturation": 1.9
+      "black": 0.02,
+      "depth": 0.15,
+      "saturation": 0.95
      },
      "lens": [
-      0.5,
-      0.5
+      0.44,
+      0.48
      ],
      "glow": [
-      0.55,
-      0.55
+      0.42,
+      0.5
      ],
-     "accent": "#a6c0a4",
-     "second": "#c3a6cf"
+     "accent": "#f0813f",
+     "second": "#d6d58a"
     },
     {
      "id": "meteors",
@@ -802,47 +836,15 @@
       "depth": 0.1
      },
      "lens": [
-      0.5,
-      0.5
+      0.45,
+      0.42
      ],
      "glow": [
-      0.5,
-      0.2
+      0.45,
+      0.35
      ],
      "accent": "#e0bd7c",
      "second": "#8fb9c9"
-    },
-    {
-     "id": "crater",
-     "title": "Normal Lunar Crater",
-     "short": "Nasmyth, 1874",
-     "credit": "James Nasmyth, Normal Lunar Crater, heliotype after a plaster model, from The Moon: Considered as a Planet, a World, and a Satellite, 1874. Rijksmuseum RP-F-2001-7-489-22, CC0",
-     "source": "rijks:ugknm:5320",
-     "crop": [
-      0.176,
-      0.213,
-      0.832,
-      0.744
-     ],
-     "anchor": [
-      0.5,
-      0.3
-     ],
-     "tone": {
-      "black": 0.06,
-      "depth": 0.14,
-      "saturation": 0.8
-     },
-     "lens": [
-      0.5,
-      0.5
-     ],
-     "glow": [
-      0.1,
-      0.3
-     ],
-     "accent": "#c7b8a4",
-     "second": "#8ea2b8"
     }
    ]
   }

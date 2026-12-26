@@ -157,5 +157,53 @@
   "horizon": 0.635,
   "shore": 0.655,
   "gaps": 1
+ },
+ "sky-borealis": {
+  "sky": false,
+  "why": "Lit by its own aurora"
+ },
+ "sky-eclipse": {
+  "sky": false,
+  "why": "The corona is its light"
+ },
+ "sky-comet": {
+  "sky": false,
+  "why": "It has its own comet and stars"
+ },
+ "sky-moonlight": {
+  "sky": false,
+  "why": "It has its own sun behind the earth"
+ },
+ "sky-aurora": {
+  "sky": false,
+  "why": "Lit by its own aurora"
+ },
+ "sky-saturn": {
+  "sky": false,
+  "why": "The planet is its light"
+ },
+ "sky-wide-tail": {
+  "sky": false,
+  "why": "It has its own comet and stars"
+ },
+ "sky-milky-way": {
+  "sky": false,
+  "why": "It has its own stars"
+ },
+ "sky-moon": {
+  "sky": false,
+  "why": "It is the moon"
+ },
+ "sky-flames": {
+  "sky": false,
+  "why": "It is the sun"
+ },
+ "sky-rotterdam": {
+  "sky": false,
+  "why": "It has its own comet and stars"
+ },
+ "sky-meteors": {
+  "sky": false,
+  "why": "It has its own stars"
  }
 }
