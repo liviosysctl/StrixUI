@@ -36,6 +36,8 @@ T.CheckBox {
             visible: control.drawing === ""
             anchors.fill: parent
             ring: Theme.alpha(Theme.text, control.hovered ? 0.8 : 0.45)
+            ink: control.checked ? LightFall.glow : Theme.light
+            halo: Theme.accentText
             glow: 0.5
             // Under the pointer it begins
             full: control.checked ? 1 : control.down ? 0.5 : control.hovered ? 0.22 : 0

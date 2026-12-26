@@ -20,7 +20,7 @@ Rectangle {
     visible: !target || target.visible
     radius: Theme.radiusMd
     color: Theme.chosen
-    Lit { id: light; radius: root.radius; lies: 1.7; dust: 1.4; answers: false }
+    Lit { id: light; radius: root.radius; lies: 1.7; dust: 1.4; answers: false; ink: LightFall.glow }
     // The light runs along the row it has come to
     onTargetChanged: light.shine()
     onYChanged: if (!target) come.restart()

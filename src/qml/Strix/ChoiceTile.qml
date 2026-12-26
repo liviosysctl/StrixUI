@@ -66,7 +66,7 @@ T.AbstractButton {
                 property real full: control.full
                 property real inset: Theme.space3
                 property vector2d fall: Qt.vector2d(LightFall.x, LightFall.y)
-                property color ink: Theme.light
+                property color ink: Theme.accentText
                 property color high: LightFall.clayNear
                 property color low: LightFall.clayFar
                 property color hair: Theme.rowLine
@@ -81,7 +81,7 @@ T.AbstractButton {
                 name: control.iconName
                 hovered: control.hovered
                 tinted: false
-                color: control.checked || control.hovered || control.visualFocus ? Theme.light : Theme.textMuted
+                color: control.checked ? Theme.accentText : control.hovered || control.visualFocus ? Theme.light : Theme.textMuted
             }
             Column {
                 id: words

@@ -32,7 +32,7 @@ T.Button {
             active: control.checked
             hovered: control.hovered || control.visualFocus
             tinted: !control.raised
-            color: control.raised && control.down ? Theme.inkOnLight : control.checked ? Theme.light : control.danger && (control.hovered || control.visualFocus) ? Theme.accentText : control.hovered ? Theme.text : Theme.textMuted
+            color: control.raised && control.down ? Theme.inkOnLight : control.checked ? Theme.accentText : control.danger && (control.hovered || control.visualFocus) ? Theme.alertText : control.hovered ? Theme.text : Theme.textMuted
         }
     }
 

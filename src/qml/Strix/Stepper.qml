@@ -174,7 +174,7 @@ Row {
             visible: figure.writing
             Label { textStyle: size.textStyle; text: figure.typed.replace("-", "−"); height: size.s.lineHeight }
             // Where one writes
-            Rectangle { anchors.verticalCenter: parent.verticalCenter; width: Theme.lineBold; height: Theme.control; radius: width / 2; color: Theme.light }
+            Rectangle { anchors.verticalCenter: parent.verticalCenter; width: Theme.lineBold; height: Theme.control; radius: width / 2; color: Theme.accentText }
         }
         FocusRing { target: figure }
     }

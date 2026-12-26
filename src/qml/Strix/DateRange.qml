@@ -137,7 +137,7 @@ Column {
                     y: index * grid.tall + (grid.tall - height) / 2
                     height: grid.disc
                     radius: height / 2
-                    color: Theme.alpha(Theme.light, root.waits ? 0.10 : 0.17)
+                    color: Theme.alpha(Theme.accentText, root.waits ? 0.10 : 0.18)
                     visible: lies
                 }
             }

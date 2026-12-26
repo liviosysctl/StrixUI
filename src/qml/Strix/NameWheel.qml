@@ -73,7 +73,7 @@ T.Control {
             property vector2d hub: Qt.vector2d(root.width / 2 + 3, 0)
             property real rim: 155
             property vector2d fall: Qt.vector2d(LightFall.x, LightFall.y)
-            property color ink: Theme.light
+            property color ink: Theme.accentText
             property color ground: Theme.surface
             property color tooth: LightFall.clayNear
             property color hair: Theme.rowLine
@@ -115,7 +115,7 @@ T.Control {
                     blurMax: 24
                     blur: 0.17 * word.dim
                     shadowEnabled: word.dim < 0.98
-                    shadowColor: Theme.alpha(Theme.light, 0.35 * (1 - word.dim))
+                    shadowColor: Theme.alpha(Theme.accentText, 0.4 * (1 - word.dim))
                     shadowBlur: 1
                 }
             }

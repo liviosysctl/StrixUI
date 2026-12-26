@@ -51,7 +51,7 @@ T.AbstractButton {
             readonly property real size: control.width / 62
             property real grown: 1
             ShapePath {
-                fillColor: control.playing ? Theme.light : Theme.text
+                fillColor: control.playing ? Theme.accentText : Theme.text
                 strokeColor: fillColor
                 strokeWidth: 1
                 joinStyle: ShapePath.RoundJoin
