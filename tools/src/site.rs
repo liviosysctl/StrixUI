@@ -237,6 +237,14 @@ pub fn build(b: &Build, gods: &Gods, palette: &tokens::Palette) {
                 &wd.join(&p.file),
             );
         }
+        // Every plate of the folder above has its entry among the skies
+        let mut plates: Vec<String> = walls.iter().map(|(f, _)| f.clone()).collect();
+        plates.extend(gods.gods.iter().map(|g| format!("{}-light.jpg", g.id)));
+        plates.extend(albums.made().map(|(_, p)| p.file.clone()));
+        plates.retain(|f| f.ends_with(".jpg"));
+        plates.sort();
+        plates.dedup();
+        crate::skies::build(src, out, &plates);
         // The albums as data, for whoever turns the plates: the theme engine of the distribution
         let list: Vec<Value> = albums
             .albums
@@ -609,7 +617,7 @@ fn write_preview(src: &Src, out: &Path, all: &[Card]) {
     );
 }
 
-fn copy(from: &Path, to: &Path) {
+pub fn copy(from: &Path, to: &Path) {
     if let Some(dir) = to.parent() {
         fs::create_dir_all(dir).expect("a folder");
     }
