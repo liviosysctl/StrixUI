@@ -1,4 +1,5 @@
 // A control that shows only a symbol. Give it a ToolTip with its name.
+// `raised` makes it a round key that stands out of its plate and glows while it is pressed.
 // checkable + checked shows the pressed state in accent-text, and the cup ("coffee") steams; danger for the power symbol.
 import QtQuick
 import QtQuick.Templates as T
@@ -11,8 +12,10 @@ T.Button {
 
     property string iconName
     property bool danger: false
+    /// A round key that stands out of the plate it lies on: its shadow falls away from the sun or the moon
+    property bool raised: false
 
-    implicitWidth: Theme.control
+    implicitWidth: raised ? Theme.control + Theme.space2 : Theme.control
     implicitHeight: implicitWidth
     padding: 0
     hoverEnabled: true
@@ -27,15 +30,27 @@ T.Button {
             name: control.iconName
             active: control.checked
             hovered: control.hovered || control.visualFocus
-            color: control.danger || control.checked ? Theme.accentText : control.hovered ? Theme.text : Theme.textMuted
+            tinted: !control.raised
+            color: control.raised && control.down ? Theme.inkOnLight : control.danger || control.checked ? Theme.accentText : control.hovered ? Theme.text : Theme.textMuted
         }
     }
 
     background: Rectangle {
-        radius: Theme.radiusMd
-        color: control.hovered ? Theme.fieldOver : "transparent"
+        radius: control.raised ? height / 2 : Theme.radiusMd
+        color: control.hovered && !control.raised ? Theme.fieldOver : "transparent"
         Behavior on color { ColorAnimation { duration: Theme.durFast } }
-        Lit { visible: control.hovered; radius: parent.radius; dust: 0; lies: 1.6; answers: false }
-        FocusRing { target: control }
+        Lit { visible: control.hovered && !control.raised; radius: parent.radius; dust: 0; lies: 1.6; answers: false }
+        Loader {
+            anchors.fill: parent
+            active: control.raised
+            sourceComponent: Raised {
+                radius: height / 2
+                over: control.hovered || control.visualFocus ? 1 : 0
+                hot: control.down ? 1 : 0
+                Behavior on over { NumberAnimation { duration: Theme.durSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
+                Behavior on hot { NumberAnimation { duration: control.down ? Theme.durInstant : Theme.durSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
+            }
+        }
+        FocusRing { target: control; targetRadius: parent.radius }
     }
 }
