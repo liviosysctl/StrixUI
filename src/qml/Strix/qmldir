@@ -113,13 +113,15 @@ Select 1.0 Select.qml
 FileTree 1.0 FileTree.qml
 Diff 1.0 Diff.qml
 CommitLine 1.0 CommitLine.qml
+Loop 1.0 Loop.qml
+singleton LightFall 1.0 LightFall.qml
 Raised 1.0 Raised.qml
-internal Ray Ray.qml
-internal ButtonFace ButtonFace.qml
-internal ButtonWords ButtonWords.qml
 BinButton 1.0 BinButton.qml
 PlayButton 1.0 PlayButton.qml
 AppTile 1.0 AppTile.qml
 ChoiceTile 1.0 ChoiceTile.qml
 NameWheel 1.0 NameWheel.qml
 Swatches 1.0 Swatches.qml
+internal Ray Ray.qml
+internal ButtonFace ButtonFace.qml
+internal ButtonWords ButtonWords.qml
