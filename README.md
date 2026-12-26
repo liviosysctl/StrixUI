@@ -2,11 +2,11 @@
 
 The design system of Strix: tokens, components, screens and motion for every surface of the system, built for Quickshell (QML) with Rust behind it: the shell and every app of Strix. An HTML bundle of the same components draws the previews.
 
-Strix shows a plate of an album: a picture, and the two colours it is shown in. An album is a theme: a set of plates in one accent and one second colour, and a plate may have its own two, as a sunset is not a moonlit river. Nocturne, twelve prints of dusk and weather, is the default. The theme picker leafs through albums and plates, and the desktop moves on to another plate of its album every 10 minutes unless the plate is kept.
+Strix shows a plate of an album: a picture, and the two colours it is shown in. An album is a theme: a set of plates in one accent and one second colour, and a plate may have its own two, as a sunset is not a moonlit river. Nocturne, twelve prints of dusk and weather, is the default; Alpenglow shows the Alps in the last and the first light, Tides the sea from a calm to a storm, Firmament auroras, comets and eclipses. The theme picker leafs through albums and plates, and the desktop moves on to another plate of its album every 10 minutes unless the plate is kept.
 
 ![The albums](docs/renders/Albums.jpg)
 
-![Lock screen](docs/renders/LockScreen.png)
+![Lock screen](docs/renders/LockScreen.jpg)
 
 ## What is here
 
@@ -62,10 +62,10 @@ cargo strixui render-qml                    # the QML gallery for every album in
 
 | | |
 |---|---|
-| ![Desktop](docs/renders/Desktop.png) | ![Theme picker](docs/renders/ThemePicker.png) |
-| ![Lock screen](docs/renders/LockScreen.png) | ![Search](docs/renders/Search.png) |
-| ![Dock](docs/renders/Dock.png) | ![Cheat sheet](docs/renders/Cheatsheet.png) |
-| ![Settings](docs/renders/Settings.png) | ![Boot splash](docs/renders/BootSplash.png) |
+| ![Desktop](docs/renders/Desktop.jpg) | ![Theme picker](docs/renders/ThemePicker.jpg) |
+| ![Lock screen](docs/renders/LockScreen.jpg) | ![Search](docs/renders/Search.jpg) |
+| ![Dock](docs/renders/Dock.jpg) | ![Cheat sheet](docs/renders/Cheatsheet.jpg) |
+| ![Settings](docs/renders/Settings.jpg) | ![Boot splash](docs/renders/BootSplash.png) |
 
 ## Not done yet
 
