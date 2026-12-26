@@ -1234,7 +1234,7 @@ fn theme_qml(d: &Design) -> String {
                 .map(|p| {
                     let t = themes::colours(d.palette, &p.look, Variant::Dark);
                     format!(
-                        "            {{ id: {}, title: {}, short: {}, accent: \"{}\", second: \"{}\", file: {}, lens: [{}, {}], light: {} }}",
+                        "            {{ id: {}, title: {}, short: {}, accent: \"{}\", second: \"{}\", file: {}, lens: [{}, {}], glow: {}, light: {} }}",
                         py::quote(&p.id),
                         py::quote(&p.title),
                         py::quote(&p.short),
@@ -1243,6 +1243,7 @@ fn theme_qml(d: &Design) -> String {
                         py::quote(&p.file),
                         py::g(py::round(p.lens[0], 3)),
                         py::g(py::round(p.lens[1], 3)),
+                        p.glow.map_or("null".into(), |[x, y]| format!("[{}, {}]", py::g(x), py::g(y))),
                         p.light
                     )
                 })
