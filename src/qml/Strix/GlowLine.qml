@@ -81,12 +81,13 @@ T.Control {
 
     onTickChanged: go()
     onReadingChanged: go()
-    /// On to the newest value: at the speed of the values, faster where it has fallen behind
+    onVisibleChanged: go()
+    /// On to the newest value: at the speed of the values, faster where it has fallen behind. Out of sight it does not run
     function go() {
         run.stop()
         if (reading) return
         const far = tick - at
-        if (far <= 0 || far > 3 * span || Theme.reducedMotion || beat <= 0) { at = tick; return }
+        if (far <= 0 || far > 3 * span || Theme.reducedMotion || !visible || beat <= 0) { at = tick; return }
         // A little slower than the values come: it never stands and waits for a late one
         run.duration = far > 2.5 ? Theme.durReveal : far * beat + 60
         run.easing.type = far > 2.5 ? Easing.InOutQuad : Easing.Linear
