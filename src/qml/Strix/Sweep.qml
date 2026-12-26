@@ -18,8 +18,8 @@ Item {
     /// The line between two rows
     property bool lines: true
 
-    /// How far the light is on its way. Under reduced motion it stands in the middle
-    property real way: 0.5
+    /// How far the light is on its way. Under reduced motion it stands on the bars
+    property real way: 0.32
     NumberAnimation on way {
         running: root.visible && !Theme.reducedMotion
         loops: Animation.Infinite
