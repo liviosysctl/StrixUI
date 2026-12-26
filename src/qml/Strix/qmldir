@@ -128,3 +128,4 @@ FlipCard 1.0 FlipCard.qml
 FrameCard 1.0 FrameCard.qml
 GlassCard 1.0 GlassCard.qml
 MoonCard 1.0 MoonCard.qml
+SceneButton 1.0 SceneButton.qml
