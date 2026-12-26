@@ -12,6 +12,14 @@ Rectangle {
     property alias currentIndex: held.currentIndex
     signal activated(int index)
     function choose(index) { held.setCurrentIndex(index); root.activated(index) }
+    /// An arrow goes to the next one that can be chosen, and the keyboard goes with it
+    function step(from, by) {
+        let i = from + by
+        while (i >= 0 && i < rep.count && !rep.itemAt(i).enabled) i += by
+        if (i < 0 || i >= rep.count) return
+        rep.itemAt(i).forceActiveFocus(by > 0 ? Qt.TabFocusReason : Qt.BacktabFocusReason)
+        root.choose(i)
+    }
 
     // Holds the index: writing it from here would end the binding of whoever set it, and
     // setCurrentIndex of a Container is made not to
@@ -55,8 +63,8 @@ Rectangle {
                 hoverEnabled: true
                 focusPolicy: Qt.StrongFocus
                 onClicked: root.choose(index)
-                Keys.onLeftPressed: if (index > 0) root.choose(index - 1)
-                Keys.onRightPressed: if (index < rep.count - 1) root.choose(index + 1)
+                Keys.onLeftPressed: root.step(index, -1)
+                Keys.onRightPressed: root.step(index, 1)
                 contentItem: Row {
                     spacing: Theme.space2
                     Icon { visible: !!seg.e.icon; name: seg.e.icon || ""; hovered: seg.hovered; tinted: !seg.selected; color: label.color; anchors.verticalCenter: parent.verticalCenter }
