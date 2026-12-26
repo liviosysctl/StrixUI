@@ -3,7 +3,7 @@
   "name": "Button",
   "kind": "component",
   "group": "Actions",
-  "height": 110
+  "height": 120
  },
  {
   "name": "IconButton",
@@ -15,7 +15,7 @@
   "name": "TextField",
   "kind": "component",
   "group": "Inputs",
-  "height": 210
+  "height": 300
  },
  {
   "name": "SearchField",
@@ -51,7 +51,7 @@
   "name": "Slider",
   "kind": "component",
   "group": "Inputs",
-  "height": 110
+  "height": 130
  },
  {
   "name": "Progress",
@@ -105,19 +105,19 @@
   "name": "EmptyState",
   "kind": "component",
   "group": "Feedback",
-  "height": 240
+  "height": 280
  },
  {
   "name": "Notice",
   "kind": "component",
   "group": "Feedback",
-  "height": 210
+  "height": 270
  },
  {
   "name": "Source",
   "kind": "component",
   "group": "Feedback",
-  "height": 130
+  "height": 170
  },
  {
   "name": "List",
@@ -129,31 +129,31 @@
   "name": "SettingRow",
   "kind": "component",
   "group": "Data",
-  "height": 260
+  "height": 340
  },
  {
   "name": "InfoBlock",
   "kind": "component",
   "group": "Data",
-  "height": 215
+  "height": 280
  },
  {
   "name": "Card",
   "kind": "component",
   "group": "Data",
-  "height": 150
+  "height": 200
  },
  {
   "name": "Calendar",
   "kind": "component",
   "group": "Data",
-  "height": 220
+  "height": 340
  },
  {
   "name": "ContextMenu",
   "kind": "component",
   "group": "Data",
-  "height": 170
+  "height": 230
  },
  {
   "name": "Table",
@@ -165,25 +165,25 @@
   "name": "Properties",
   "kind": "component",
   "group": "Data",
-  "height": 300
+  "height": 400
  },
  {
   "name": "Agenda",
   "kind": "component",
   "group": "Data",
-  "height": 380
+  "height": 410
  },
  {
   "name": "Timeline",
   "kind": "component",
   "group": "Data",
-  "height": 380
+  "height": 390
  },
  {
   "name": "LogStream",
   "kind": "component",
   "group": "Data",
-  "height": 220
+  "height": 290
  },
  {
   "name": "Metric",
@@ -201,7 +201,7 @@
   "name": "Reference",
   "kind": "component",
   "group": "Data",
-  "height": 210
+  "height": 280
  },
  {
   "name": "Person",
@@ -231,7 +231,7 @@
   "name": "MediaPlayer",
   "kind": "component",
   "group": "Shell",
-  "height": 130
+  "height": 190
  },
  {
   "name": "Visualizer",

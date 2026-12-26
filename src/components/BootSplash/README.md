@@ -1,5 +1,5 @@
 
-The boot splash (Plymouth): the blackletter wordmark on plain `background`, a lozenge rule, the motto, and one hair line.
+The boot splash (Plymouth): the wordmark on plain `background`, a lozenge rule, the motto, and one hair line.
 
 - Start and shut down: no percentage. A short piece in the accent runs along the line (Progress, indeterminate).
 - Disk passphrase: the line becomes the line field; typed characters show as dots.

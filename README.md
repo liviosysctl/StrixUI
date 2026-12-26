@@ -20,11 +20,11 @@ The same system is published as a Claude Design System artifact, where every com
 | `design-system/surfaces.md` | Which surface uses which stack and takes what; how Quickshell front ends talk to Rust back ends; the HTML of the previews |
 | `design-system/albums.json` | The albums and their plates as data: id, title, who and when, theme, file and where the lens sits. The theme engine turns the plates from it |
 | `design-system/tokens.json`, `tokens.css` | Every token: colours (with the terminal colours) in eight themes, one per god, type, spacing, radius, shadow, line, size, duration, easing, opacity |
-| `design-system/qml/` | QML module `Strix` for Quickshell (Theme, Icons and 69 components) and `Strix.Shell` (ThemeFile, Backend), the fonts, `gallery.qml` |
+| `design-system/qml/` | QML module `Strix` for Quickshell (Theme, Icons and 90 components) and `Strix.Shell` (ThemeFile, Backend), the fonts, `gallery.qml` |
 | `design-system/rust/strix-design/` | Rust crate for every back end: tokens, the eight themes, the theme cycle and lock rotation, the default hotkeys. No dependencies |
 | `design-system/themes/` | One `theme.toml` per god in format 1 of the StrixOS theme engine |
 | `design-system/components/` | For the previews and the artifact: `bundle.css` and `bundle.js` (plain HTML with `k-` classes and a small script, `window.Kit`), and for each component and screen a `README.md` (with its QML and HTML use) and a live `preview.html` |
-| `design-system/fonts/` | Hanken Grotesk, Cormorant Garamond, IBM Plex Mono (all SIL Open Font License) |
+| `design-system/fonts/` | Barlow, Big Shoulders Display, IBM Plex Mono (all SIL Open Font License) |
 | `design-system/assets/Wallpapers/` | The eight god plates, each dark and light (`<god>.jpg`, `<god>-light.jpg`), and the star chart, with sources and licences |
 | `src/` | Sources: `bundle.css`, `bundle.js`, the QML components (`src/qml/`), the hand-written Rust (`src/rust/`), fonts, the Lucide symbols in use (ISC), the wallpapers |
 | `src/design/`, `src/components/`, `src/docs/`, `src/templates/` | The data the build reads: gods and their accents, the palette, every other token, the plates, the hotkeys; each component's preview, style and script; the texts; the templates of the generated Rust and QML |
@@ -77,6 +77,6 @@ Then publish `build/artifact/project/` to the artifact listed in `tools/artifact
 ## Not done yet
 
 - A test that compares the QML and HTML renderings pixel by pixel; today they are compared by eye.
-- The grain over the wallpaper in QML (HTML has it).
+- The light of the sky in HTML is drawn with gradients from one fixed side; in QML it follows the sun and the moon of the picture.
 - The HTML previews still draw the gods as the themes and the old theme picker; the albums, the lens, the widget grid and the panel of the top bar exist in QML only.
 - The light plates of Nocturne: in the light variant its plates stay dark.

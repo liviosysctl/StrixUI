@@ -10,7 +10,7 @@ The shell is moved by direct manipulation: it answers when you move, and what th
 |---|---|---|
 | `dur-instant` | 80ms | Press feedback, menu hover |
 | `dur-fast` | 140ms | Hover, focus, tooltips, border colour |
-| `dur-base` | 220ms | Switch, segmented thumb, tabs, dialogs, list rows |
+| `dur-base` | 220ms | Tabs, dialogs, list rows |
 | `dur-slow` | 360ms | Panel out of the dock, carousel, windows, workspaces, rolling numbers |
 | `dur-reveal` | 640ms | Theme reveal, unlock, ring gauges |
 | `dur-flip` | 460ms | Something turning over: a quick panel turning into the next one. Half to its edge, half to its other face |
@@ -54,7 +54,7 @@ What it costs: the cut of Engrave is a shader on the graphics card (`engrave.fra
 ## Rules
 
 - Arriving is slower than leaving. Closing uses the same motion in reverse, one duration step faster, with `ease-in`.
-- Animate transform and opacity. Width and height change only where the shape itself is the message (workspace pill, theme card, progress).
+- Animate transform and opacity. Width and height change only where the shape itself is the message (the thumb of a choice, theme card, progress).
 - Every motion can be interrupted: a new trigger starts from the current position, never from the start.
 - Things grow from where they were triggered: a panel from its dock symbol, a menu from the pointer, the theme reveal from the click.
 - Lists enter row by row, `stagger` apart, at most eight rows; later rows appear with the eighth.
@@ -70,17 +70,17 @@ What it costs: the cut of Engrave is a shader on the graphics card (`engrave.fra
 | Button | loading | a 28% piece runs along the bottom edge | `dur-loop`, repeating | `ease-in-out` | stops with the state |
 | TextField | focus | border colour, ring | `dur-fast` | `ease-out` | reverses |
 | TextField | wrong input | shake, 8px, four swings | `dur-slow` | `ease-out` | restarts |
-| Switch | toggle | thumb slides 16px, track colour | `dur-base` | `ease-spring`, colour `ease-out` | reverses from position |
-| Switch | press | thumb widens to 16px | `dur-fast` | `ease-out` | reverses |
-| Checkbox, Radio | toggle | mark scales from 0, box colour | `dur-fast` | `ease-spring` | reverses |
-| Segmented | select | thumb glides and resizes; labels stay | `dur-base` | `ease-in-out` | retargets |
+| Switch | toggle | the moon crosses the track and fills on its way | `dur-slow` | `ease-in-out` | reverses from position |
+| Switch | press | the moon draws in to 90% | `dur-fast` | linear | reverses |
+| Checkbox, Radio | toggle | the ring fills like the moon; under the pointer it begins | `dur-slow` | `ease-out` | reverses |
+| Segmented | select | the lit thumb runs to the chosen one like a drop, its front ahead, its end after it; labels stay | front `dur-fast`, end `dur-slow` | `ease-out` | retargets |
 | Tabs in a panel | select | old section out, new one slides 16px from the side of travel and fades | `dur-base` | `ease-out` | new section wins |
-| Slider | drag, keys | fill follows directly; handle grows 25% while pressed | `dur-fast` | `ease-spring` | follows |
+| Slider | drag, keys | the strokes light up to the value; around the handle they rise while it is held | `dur-base` | `ease-out` | follows |
 | Progress | value | width | `dur-slow` | `ease-out` | retargets |
 | Progress | unknown | an 18% piece runs along the line | `dur-loop`, repeating | `ease-in-out` | stops with the state |
 | Ring | value | arc length; digits roll | `dur-reveal` | `ease-out` | retargets |
 | Rolling number | value | each digit column slides | `dur-slow` | `ease-in-out` | retargets |
-| List row | hover, select | background; the accent line on its left edge grows in | `dur-fast` | `ease-out` | reverses |
+| List row | hover, select | background; the light glides to the chosen row (`Glide`) | `dur-fast`, glide `dur-base` | `ease-out` | reverses |
 | List row | enter | 6px rise and fade, staggered | `dur-base` + `stagger` | `ease-out` | finishes |
 | List row, card, chip | a press nearby | lights up for a moment when the wave reaches it, fainter the farther | `dur-fast` up, `dur-slow` back | `ease-out`, `ease-in` | restarts |
 | List row | remove | fade and collapse | `dur-base` | `ease-in` | finishes |
@@ -95,7 +95,7 @@ What it costs: the cut of Engrave is a shader on the graphics card (`engrave.fra
 | OSD | key press | line width; number | `dur-fast` | `ease-out` | retargets |
 | OSD | show, hide | fade and 8px rise; showing, it is cut in from its symbol | `dur-base`, cut `dur-resolve` | `ease-out`, `ease-in` | stays while keys repeat |
 | Top bar meter | new value | bar height; digits roll | `dur-slow` | `ease-out` | retargets |
-| Workspace dots | switch | active pill moves by changing widths | `dur-base` | `ease-in-out` | retargets |
+| Workspace moons | switch | the light leaves one moon and fills the other | `dur-base` | `ease-in-out` | retargets |
 | Workspace dot | hover | stretches from 5px to 9px | `dur-base` | `ease-in-out` | reverses |
 | Quick panel of the bar | open | drops 8px and fades in, cut in from the button that opened it | `dur-base`, cut `dur-resolve` | `ease-out` | closes from position |
 | Quick panel of the bar | another button while one is open | the panel turns over to the other one | `dur-flip` | `ease-in`, then `ease-spring` | the newer panel wins |
@@ -104,7 +104,7 @@ What it costs: the cut of Engrave is a shader on the graphics card (`engrave.fra
 | Dock | pointer leaves, after 420ms | content fades, then it sinks and narrows | `dur-base`, `dur-slow` | `ease-out` | rises again |
 | Dock panel | open | scales up from the symbol that opened it and is cut in from there; content fades in `dur-fast` later | `dur-slow`, cut `dur-resolve` | `ease-out` | reverses from position |
 | Dock panel | close | reverse | `dur-base` | `ease-in` | reverses |
-| Dock symbol | active | fills with the accent | `dur-fast` | `ease-out` | reverses |
+| Dock symbol | active | lies in the light | `dur-fast` | `ease-out` | reverses |
 | Dock symbols | dock opens | each rises 4px into place, `stagger` apart after `dur-fast`, at most eight steps | `dur-base` | `ease-spring` | finishes |
 | Search | open (Super Space) | panel drops 8px and fades in, cut in from the top (from the rail when it stands at the side); scrim fades | `dur-base`, cut `dur-resolve` | `ease-out` | closes from position |
 | Search | close | reverse | `dur-fast` | `ease-in` | finishes |
@@ -115,7 +115,7 @@ What it costs: the cut of Engrave is a shader on the graphics card (`engrave.fra
 | Clipboard, switcher, tray, password question | open, close | like the cheat sheet, cut in from where they come from (the switcher and the question from their middle, the tray from its symbol) | `dur-base`, `dur-fast` | `ease-out`, `ease-in` | reverses from position |
 | Cheat sheet | edit a row | the sheet closes, Settings opens at the row; the row is marked in `accent-soft` and fades back | `dur-slow` | `ease-out` | finishes |
 | Hotkeys | record keys | the key field turns to the accent and its prompt pulses until keys are pressed | `0.9s` per pulse | `ease-in-out` | Esc cancels |
-| Search | typing | results update in place, no motion; the accent line follows the chosen row, and its keys go down one after the other | none | none | none |
+| Search | typing | results update in place, no motion; the light follows the chosen row, and its keys go down one after the other | none | none | none |
 | Carousel | browse | row slides; old middle narrows, new one widens; name rises in | `dur-slow` | `ease-in-out` | retargets |
 | Theme card | hover | brightness | `dur-fast` | `ease-out` | reverses |
 | Theme picker | open, close | fades; the plates rise into place in a wave that runs out from the chosen one, the plate below is cut in from its top | `dur-base`, plates `dur-slow` each | `ease-out`, `ease-in` | reverses from position |
@@ -163,7 +163,7 @@ A symbol plays a small motion of its own when the pointer reaches the control th
 | pulse | `wifi`, `bluetooth`, `volume-2`, `music` | breathes out to 120% once | `dur-fast`, then `dur-slow` | `ease-out`, then `ease-spring` |
 | lift | every other symbol | rises 2.5px and settles | `dur-fast`, then `dur-slow` | `ease-out`, then `ease-spring` |
 
-Under the pointer a symbol also takes a colour, in `dur-fast` with `ease-out`: the colour of what it means where it has a meaning, otherwise `accent-text`. Not where it sits on the accent (a primary button, a chosen segment), there it keeps `on-accent`.
+Under the pointer a symbol also takes a colour, in `dur-fast` with `ease-out`: the colour of what it means where it has a meaning, otherwise the light of the sky (`Theme.light`). Not where it sits on the light (a primary button), there it keeps `on-light`.
 
 | Colour | Symbols |
 |---|---|
@@ -171,9 +171,9 @@ Under the pointer a symbol also takes a colour, in `dur-fast` with `ease-out`: t
 | `warning` | `zap`, `triangle-alert`, `bell`, `sun`, `cloud-sun`, `thermometer`, `lock` |
 | `success` | `plus`, `check`, `download`, `hard-drive-download`, `play`, `refresh-cw`, `rotate-cw`, `arrow-right` |
 | `info` | `wifi`, `bluetooth`, `info`, `search`, `eye`, `eye-off`, `moon`, `moon-star`, `cloud`, `volume-2`, `music` |
-| `accent-text` | every other symbol |
+| the light | every other symbol |
 
-In QML bind `hovered` of the Icon to its control (`Icon { hovered: control.hovered }`) and set `tinted: false` on the accent; the components here already do. In HTML the bundle plays them on `:hover` of `.k-iconbtn`, `.k-btn`, `.k-row`, `.k-hit`, menu items and segments.
+In QML bind `hovered` of the Icon to its control (`Icon { hovered: control.hovered }`) and set `tinted: false` on the light; the components here already do. In HTML the bundle plays them on `:hover` of `.k-iconbtn`, `.k-btn`, `.k-row`, `.k-hit`, menu items and segments.
 
 ## Compositor
 
@@ -204,4 +204,4 @@ hl.animation({ leaf = "workspaces",       enabled = true, speed = 3.6, bezier = 
 hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3.6, bezier = "ease-out",    style = "slidefadevert 20%" })
 ```
 
-Shell layers only fade at the compositor level, because the shell animates its own surfaces (a panel growing out of the dock is drawn by the shell, not by Hyprland). Window geometry to match: border 1px, rounding 6, gaps in 6 and out 12, active border `border-active` (the accent quietened, never the full accent), inactive border `border`, shadow range 22 with the colour of `shadow-window`, inactive opacity `dim-inactive`.
+Shell layers only fade at the compositor level, because the shell animates its own surfaces (a panel growing out of the dock is drawn by the shell, not by Hyprland). Window geometry to match: border 1px, rounding 18, both borders `background`, the colour of the frame (the light on the edge of a window of the shell is drawn by the shell), shadow range 22 with the colour of `shadow-window`, inactive opacity `dim-inactive`.
