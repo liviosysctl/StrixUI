@@ -35,6 +35,7 @@ Item {
         property real pitch: step
         property real high: root.height * dots / 1.5
         property real glow: reach
+        property real shine: root.ink.hslLightness > 0.4 ? 1 : 0
         property real way: loop.way
         property color ink: root.ink
         fragmentShader: Qt.resolvedUrl("waitbars.frag.qsb")

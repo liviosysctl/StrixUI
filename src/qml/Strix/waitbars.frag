@@ -10,6 +10,7 @@ layout(std140, binding = 0) uniform buf {
     float pitch;
     float high;     // the middle stroke at rest
     float glow;     // how far its light reaches
+    float shine;    // 1 for light strokes; dark ones give no light
     float way;      // 0 to 1, once through all of them
     vec4 ink;
 };
@@ -23,7 +24,7 @@ void main() {
         float lit = t < 0.2 ? t * 5.0 : (1.0 - t) * 1.25;
         float h = 0.5 * high * (1.0 - 0.2 * abs(n)) * (1.0 + 0.5 * k) - 0.5 * wide;
         float d = length(vec2(p.x - n * pitch, max(abs(p.y) - h, 0.0))) - 0.5 * wide;
-        float a = mix(0.42, 1.0, lit) * (1.0 - smoothstep(-0.5, 0.5, d)) + 0.40 * lit * lit * exp(-max(d, 0.0) / glow) * step(0.0, d);
+        float a = mix(0.42, 1.0, lit) * (1.0 - smoothstep(-0.5, 0.5, d)) + 0.40 * shine * lit * lit * exp(-max(d, 0.0) / glow) * step(0.0, d);
         o = max(o, a);
     }
     // Its light ends before the drawing does
