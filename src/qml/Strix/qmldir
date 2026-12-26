@@ -113,3 +113,23 @@ Select 1.0 Select.qml
 FileTree 1.0 FileTree.qml
 Diff 1.0 Diff.qml
 CommitLine 1.0 CommitLine.qml
+Loop 1.0 Loop.qml
+singleton LightFall 1.0 LightFall.qml
+WaitEclipse 1.0 WaitEclipse.qml
+WaitRing 1.0 WaitRing.qml
+WaitRaised 1.0 WaitRaised.qml
+WaitWell 1.0 WaitWell.qml
+WaitOwl 1.0 WaitOwl.qml
+WaitWindow 1.0 WaitWindow.qml
+WaitCells 1.0 WaitCells.qml
+WaitBars 1.0 WaitBars.qml
+Beam 1.0 Beam.qml
+FlipCard 1.0 FlipCard.qml
+FrameCard 1.0 FrameCard.qml
+GlassCard 1.0 GlassCard.qml
+MoonCard 1.0 MoonCard.qml
+SceneButton 1.0 SceneButton.qml
+Well 1.0 Well.qml
+NoteCard 1.0 NoteCard.qml
+NoticeSweep 1.0 NoticeSweep.qml
+Cubes 1.0 Cubes.qml
