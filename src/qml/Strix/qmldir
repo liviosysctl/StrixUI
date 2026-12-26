@@ -124,3 +124,4 @@ WaitWindow 1.0 WaitWindow.qml
 WaitCells 1.0 WaitCells.qml
 WaitBars 1.0 WaitBars.qml
 Beam 1.0 Beam.qml
+FlipCard 1.0 FlipCard.qml
