@@ -1,5 +1,5 @@
 // Counts side by side as bars: the one under the pointer or the keys is lit, and the readout over it says what it is.
-// When the pointer leaves, it goes back to the newest one.
+// When the pointer or the keyboard leaves, it goes back to the newest one.
 //   Bars { values: [0, 40, 68, 80]; figure: n => n + " commits"; words: i => dates[i] }
 // Keys: Left and Right, Home and End. For work per week in a row of a list: WeekRuler.
 import QtQuick
@@ -33,6 +33,8 @@ T.Control {
         event.accepted = to !== undefined
         if (event.accepted) picked = Math.max(0, Math.min(newest, to))
     }
+    // Without the keys and the pointer it goes back to the newest one
+    onActiveFocusChanged: if (!activeFocus) picked = -1
 
     Accessible.role: Accessible.Chart
     Accessible.name: newest >= 0 ? figure(values[at]) + ", " + words(at) : ""
