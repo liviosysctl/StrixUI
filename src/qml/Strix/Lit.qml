@@ -36,6 +36,8 @@ ShaderEffect {
     property size size: Qt.size(width, height)
     property point from: Qt.point(0, 0)
     property color ink: Theme.light
+    /// The dots that come up around the pointer are in the colour of the picture
+    property color spark: Theme.accentText
     property real rim: edge * Theme.lightPower
     property real pool: lies * Theme.lightPower
     property real dots: dust * Theme.lightPower
