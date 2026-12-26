@@ -406,5 +406,53 @@
    {"solid": [[-32, 633], [0, 633], [64, 604], [107, 569], [156, 548], [206, 530], [249, 548], [306, 562], [356, 576], [391, 597], [427, 583], [498, 580], [548, 590], [583, 626], [640, 661], [711, 647], [775, 647], [796, 654], [868, 640], [939, 636], [1024, 619], [1060, 614], [1124, 633], [1166, 661], [1209, 654], [1244, 619], [1308, 576], [1401, 555], [1436, 526], [1508, 484], [1607, 455], [1678, 472], [1756, 469], [1813, 491], [1920, 474], [1991, 488], [2041, 481], [2091, 505], [2190, 505], [2261, 509], [2304, 476], [2404, 395], [2446, 395], [2496, 370], [2560, 370], [2592, 370], [2592, 1472], [-32, 1472]], "soft": 2},
    {"snap": 5}
   ]
+ },
+ "sky-borealis": {
+  "sky": false,
+  "why": "Lit by its own aurora"
+ },
+ "sky-eclipse": {
+  "sky": false,
+  "why": "The corona is its light"
+ },
+ "sky-comet": {
+  "sky": false,
+  "why": "It has its own comet and stars"
+ },
+ "sky-moonlight": {
+  "sky": false,
+  "why": "It has its own sun behind the earth"
+ },
+ "sky-aurora": {
+  "sky": false,
+  "why": "Lit by its own aurora"
+ },
+ "sky-saturn": {
+  "sky": false,
+  "why": "The planet is its light"
+ },
+ "sky-wide-tail": {
+  "sky": false,
+  "why": "It has its own comet and stars"
+ },
+ "sky-milky-way": {
+  "sky": false,
+  "why": "It has its own stars"
+ },
+ "sky-moon": {
+  "sky": false,
+  "why": "It is the moon"
+ },
+ "sky-flames": {
+  "sky": false,
+  "why": "It is the sun"
+ },
+ "sky-rotterdam": {
+  "sky": false,
+  "why": "It has its own comet and stars"
+ },
+ "sky-meteors": {
+  "sky": false,
+  "why": "It has its own stars"
  }
 }

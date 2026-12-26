@@ -24,6 +24,8 @@ A sun or moon at `alt` degrees stands at `horizon - rise * (alt / 68) ^ 0.78` ab
 
 In Tides, *The North Cape by Moonlight* and *Keelmen by Moonlight* have their own moon, *The Stranded Ship* and *Flying Dutchman* their own sun, and *The Whirlpools of Naruto* shows no sky at all.
 
+No plate of *Firmament* has a sky: aurora, comet, eclipse and moon are the light of the picture.
+
 ## A new one
 
 1. Write an entry for the plate into `src/design/skies.json`: the values above, and the recipe of its two pictures.

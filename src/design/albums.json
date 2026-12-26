@@ -1185,6 +1185,464 @@
      ]
     }
    ]
+  },
+  {
+   "id": "sky",
+   "name": "Firmament",
+   "description": "Auroras, comets and eclipses, as those saw them who drew at the telescope.",
+   "accent": "#6fc4b8",
+   "second": "#e07a52",
+   "tone": {
+    "depth": 0.12,
+    "black": 0.1,
+    "ceiling": 0.85,
+    "contrast": 1.15,
+    "saturation": 1.5,
+    "deep": "#06070a",
+    "grain": 0.008
+   },
+   "plates": [
+    {
+     "id": "borealis",
+     "title": "Aurora Borealis",
+     "short": "Church, 1865",
+     "credit": "Frederic Edwin Church, Aurora Borealis, oil on canvas, 1865. Smithsonian American Art Museum 1911.4.1, CC0",
+     "source": "si:SAAM-1911.4.1_2-000001",
+     "crop": [
+      0.004,
+      0.006,
+      0.996,
+      0.994
+     ],
+     "anchor": [
+      0.5,
+      0.6
+     ],
+     "smooth": 0.0008,
+     "tone": {
+      "black": 0.055,
+      "depth": 0.2,
+      "contrast": 1.25,
+      "saturation": 1.5
+     },
+     "lens": [
+      0.5,
+      0.45
+     ],
+     "glow": [
+      0.3,
+      0.25
+     ],
+     "accent": "#62c6b6",
+     "second": "#e5764a"
+    },
+    {
+     "id": "eclipse",
+     "title": "Total Eclipse of the Sun",
+     "short": "Trouvelot, 1878",
+     "credit": "Étienne Léopold Trouvelot, Total Eclipse of the Sun, observed July 29, 1878, plate III of The Trouvelot Astronomical Drawings, chromolithograph, Charles Scribner's Sons, New York, 1882. The New York Public Library, Rare Book Division, public domain",
+     "source": "commons:Trouvelot_-_Total_eclipse_of_the_sun_-_1878.jpg",
+     "crop": [
+      0.08,
+      0.088,
+      0.924,
+      0.908
+     ],
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "smooth": 0.0006,
+     "tone": {
+      "black": 0.09,
+      "depth": 0.15,
+      "saturation": 1.6
+     },
+     "lens": [
+      0.5,
+      0.5
+     ],
+     "glow": [
+      0.5,
+      0.5
+     ],
+     "accent": "#b4cbb0",
+     "second": "#de8a86"
+    },
+    {
+     "id": "comet",
+     "title": "The Great Comet of 1881",
+     "short": "Trouvelot, 1881",
+     "credit": "Étienne Léopold Trouvelot, The Great Comet of 1881, observed on the night of June 25 to 26, plate XI of The Trouvelot Astronomical Drawings, chromolithograph, Charles Scribner's Sons, New York, 1882. The New York Public Library, Rare Book Division, public domain",
+     "source": "commons:Trouvelot_-_The_great_comet_of_1881_-_1881.jpg",
+     "crop": [
+      0.085,
+      0.075,
+      0.915,
+      0.915
+     ],
+     "anchor": [
+      0.5,
+      0.9
+     ],
+     "smooth": 0.0006,
+     "tone": {
+      "black": 0.09,
+      "depth": 0.115,
+      "saturation": 2
+     },
+     "lens": [
+      0.72,
+      0.5
+     ],
+     "glow": [
+      0.77,
+      0.52
+     ],
+     "accent": "#8fadd9",
+     "second": "#e0bb70"
+    },
+    {
+     "id": "moonlight",
+     "title": "Eclipse Seen from the Moon",
+     "short": "Nasmyth, 1874",
+     "credit": "James Nasmyth, Aspect of an Eclipse of the Sun by the Earth, as It Would Appear as Seen from the Moon, chromolithograph, from The Moon: Considered as a Planet, a World, and a Satellite, 1874. Rijksmuseum RP-F-2001-7-489-23, CC0",
+     "source": "rijks:xvFDl:7500",
+     "turn": 1,
+     "crop": [
+      0.147,
+      0.582,
+      0.85,
+      0.886
+     ],
+     "anchor": [
+      0.5,
+      0.6
+     ],
+     "smooth": 0.0003,
+     "tone": {
+      "black": 0.285,
+      "depth": 0.13,
+      "saturation": 1.3
+     },
+     "lens": [
+      0.434,
+      0.3
+     ],
+     "glow": [
+      0.434,
+      0.2
+     ],
+     "accent": "#f0704a",
+     "second": "#a9b9b4"
+    },
+    {
+     "id": "aurora",
+     "title": "Aurora Borealis",
+     "short": "Trouvelot, 1872",
+     "credit": "Étienne Léopold Trouvelot, Aurora Borealis, observed March 1, 1872, plate IV of The Trouvelot Astronomical Drawings, chromolithograph, Charles Scribner's Sons, New York, 1882. The New York Public Library, Rare Book Division, public domain",
+     "source": "commons:Trouvelot_-_Aurora_Borealis_-_1872.jpg",
+     "crop": [
+      0.075,
+      0.088,
+      0.925,
+      0.902
+     ],
+     "anchor": [
+      0.5,
+      1
+     ],
+     "smooth": 0.0006,
+     "tone": {
+      "black": 0.1,
+      "depth": 0.17,
+      "saturation": 1.8
+     },
+     "lens": [
+      0.5,
+      0.55
+     ],
+     "glow": [
+      0.5,
+      0.7
+     ],
+     "accent": "#e0907f",
+     "second": "#9cc3a5"
+    },
+    {
+     "id": "saturn",
+     "title": "The Planet Saturn",
+     "short": "Trouvelot, 1874",
+     "credit": "Étienne Léopold Trouvelot, The Planet Saturn, observed November 30, 1874, plate X of The Trouvelot Astronomical Drawings, chromolithograph, Charles Scribner's Sons, New York, 1882. The New York Public Library, Rare Book Division, public domain",
+     "source": "commons:Trouvelot_-_The_planet_Saturn_-_1874.jpg",
+     "crop": [
+      0.072,
+      0.066,
+      0.932,
+      0.892
+     ],
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "beside": [
+      0.12,
+      0.12
+     ],
+     "smooth": 0.0006,
+     "tone": {
+      "black": 0.14,
+      "depth": 0.15
+     },
+     "lens": [
+      0.5,
+      0.5
+     ],
+     "glow": [
+      0.5,
+      0.51
+     ],
+     "accent": "#d8c593",
+     "second": "#8fa3c0"
+    },
+    {
+     "id": "wide-tail",
+     "title": "The Great Comet of 1861",
+     "short": "Weiss, 1888",
+     "credit": "Edmund Weiss, The Great Comet of 1861, chromolithograph, from Bilder-Atlas der Sternenwelt, Esslingen, 1888. National Library of Poland, public domain",
+     "source": "commons:Great_Comet_1861_(128495343).jpg",
+     "crop": [
+      0.012,
+      0.012,
+      0.925,
+      0.988
+     ],
+     "anchor": [
+      0.5,
+      0
+     ],
+     "smooth": 0.0006,
+     "tone": {
+      "black": 0.05,
+      "depth": 0.075,
+      "ceiling": 0.6,
+      "contrast": 1.5,
+      "saturation": 1.35
+     },
+     "lens": [
+      0.44,
+      0.6
+     ],
+     "glow": [
+      0.44,
+      0.8
+     ],
+     "accent": "#93a4ea",
+     "second": "#e4cf8a"
+    },
+    {
+     "id": "milky-way",
+     "title": "Part of the Milky Way",
+     "short": "Trouvelot, 1874 to 1876",
+     "credit": "Étienne Léopold Trouvelot, Part of the Milky Way, from a study made during the years 1874, 1875 and 1876, plate XIII of The Trouvelot Astronomical Drawings, chromolithograph, Charles Scribner's Sons, New York, 1882. The New York Public Library, Rare Book Division, public domain",
+     "source": "commons:Trouvelot_-_Part_of_the_Milky_Way.jpg",
+     "crop": [
+      0.067,
+      0.06,
+      0.918,
+      0.916
+     ],
+     "anchor": [
+      0.5,
+      1
+     ],
+     "mend": [
+      [
+       1741,
+       976,
+       90,
+       1741,
+       1126
+      ],
+      [
+       2037,
+       945,
+       24,
+       2037,
+       1010
+      ]
+     ],
+     "smooth": 0.0006,
+     "tone": {
+      "black": 0.11,
+      "depth": 0.12,
+      "saturation": 1.9
+     },
+     "lens": [
+      0.57,
+      0.42
+     ],
+     "glow": [
+      0.58,
+      0.38
+     ],
+     "accent": "#7fb6cf",
+     "second": "#d6c8a0"
+    },
+    {
+     "id": "moon",
+     "title": "Partial Eclipse of the Moon",
+     "short": "Trouvelot, 1874",
+     "credit": "Étienne Léopold Trouvelot, Partial Eclipse of the Moon, observed October 24, 1874, plate VII of The Trouvelot Astronomical Drawings, chromolithograph, Charles Scribner's Sons, New York, 1882. The New York Public Library, Rare Book Division, public domain",
+     "source": "commons:Trouvelot_-_Partial_eclipse_of_the_moon_-_1874.jpg",
+     "crop": [
+      0.085,
+      0.07,
+      0.912,
+      0.915
+     ],
+     "anchor": [
+      0.5,
+      0.42
+     ],
+     "beside": [
+      0.2,
+      0.16
+     ],
+     "mend": [
+      [
+       562,
+       130,
+       48,
+       644,
+       60
+      ],
+      [
+       578,
+       256,
+       24,
+       644,
+       60
+      ]
+     ],
+     "smooth": 0.0006,
+     "tone": {
+      "black": 0.052,
+      "depth": 0.12,
+      "contrast": 0.85,
+      "saturation": 1.3
+     },
+     "lens": [
+      0.52,
+      0.52
+     ],
+     "glow": [
+      0.66,
+      0.28
+     ],
+     "accent": "#cf8450",
+     "second": "#ddd0b2"
+    },
+    {
+     "id": "flames",
+     "title": "Solar Protuberances",
+     "short": "Trouvelot, 1873",
+     "credit": "Étienne Léopold Trouvelot, Solar Protuberances, observed May 5, 1873, plate II of The Trouvelot Astronomical Drawings, chromolithograph, Charles Scribner's Sons, New York, 1882. The New York Public Library, Rare Book Division, public domain",
+     "source": "commons:Trouvelot_-_Solar_protuberances_-_1873.jpg",
+     "crop": [
+      0.138,
+      0.175,
+      0.848,
+      0.915
+     ],
+     "anchor": [
+      0.5,
+      0.75
+     ],
+     "smooth": 0.0001,
+     "tone": {
+      "black": 0.12,
+      "depth": 0.1,
+      "contrast": 1.35,
+      "saturation": 1.05
+     },
+     "lens": [
+      0.46,
+      0.52
+     ],
+     "glow": [
+      0.46,
+      0.6
+     ],
+     "accent": "#ee7f86",
+     "second": "#c9a27c"
+    },
+    {
+     "id": "rotterdam",
+     "title": "Comet over Rotterdam",
+     "short": "Verschuier, 1680",
+     "credit": "Lieve Verschuier, Staartster (komeet) boven Rotterdam, oil on panel, 1680. Museum Rotterdam 11028-A-B, public domain",
+     "source": "commons:Lieve_Verschuier_-_Staartster_(komeet)_boven_Rotterdam_-_11028-A-B_-_Museum_Rotterdam.jpg",
+     "crop": [
+      0.008,
+      0.008,
+      0.992,
+      0.992
+     ],
+     "anchor": [
+      0.5,
+      0.35
+     ],
+     "smooth": 0.0006,
+     "tone": {
+      "black": 0.02,
+      "depth": 0.15,
+      "saturation": 0.95
+     },
+     "lens": [
+      0.44,
+      0.48
+     ],
+     "glow": [
+      0.42,
+      0.5
+     ],
+     "accent": "#f0813f",
+     "second": "#d6d58a"
+    },
+    {
+     "id": "meteors",
+     "title": "The November Meteors",
+     "short": "Trouvelot, 1868",
+     "credit": "Étienne Léopold Trouvelot, The November Meteors, observed between midnight and five on the night of November 13 to 14, 1868, plate XII of The Trouvelot Astronomical Drawings, chromolithograph, Charles Scribner's Sons, New York, 1882. The New York Public Library, Rare Book Division, public domain",
+     "source": "commons:Trouvelot-_The_November_meteors._-_1868.jpg",
+     "crop": [
+      0.07,
+      0.066,
+      0.918,
+      0.916
+     ],
+     "anchor": [
+      0.5,
+      1
+     ],
+     "smooth": 0.0006,
+     "tone": {
+      "black": 0.11,
+      "depth": 0.1
+     },
+     "lens": [
+      0.45,
+      0.42
+     ],
+     "glow": [
+      0.45,
+      0.35
+     ],
+     "accent": "#e0bd7c",
+     "second": "#8fb9c9"
+    }
+   ]
   }
  ]
 }

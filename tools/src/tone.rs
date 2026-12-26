@@ -12,9 +12,12 @@ pub struct Tone {
     pub depth: f64,
     /// The brightness that nothing passes: foam and suns bend towards it and keep their forms
     pub ceiling: f64,
+    /// The grey of the scan that is the bare ink of a night sky, 0 to 1, and becomes the deepest
+    /// shadow. Missing it is measured, for a painting whose darkest place is a shadow
+    pub black: Option<f64>,
     /// Above 1 the darks fall away from the lights
     pub contrast: f64,
-    /// How much of its colour the picture keeps, 0 to 1
+    /// How much of its colour the picture keeps, above 1 for the thin inks of a lithograph
     pub saturation: f64,
     /// The colour of the deepest shadow: varnish and printing ink both turn to it
     pub deep: [f64; 3],
@@ -43,6 +46,10 @@ impl Tone {
         };
         let number = |key: &str| of(key).as_f64().expect("a number");
         album.is_object().then(|| Tone {
+            black: plate
+                .get("black")
+                .or_else(|| album.get("black"))
+                .map(|v| v.as_f64().expect("a number")),
             depth: number("depth"),
             ceiling: number("ceiling"),
             contrast: number("contrast"),
@@ -82,6 +89,7 @@ impl Tone {
         some.sort_unstable_by(f64::total_cmp);
         // A few points beyond it, a crack or a speck, do not count as the darkest and the lightest
         let [dark, bright] = [0.005, 0.995].map(|p| some[(p * (some.len() - 1) as f64) as usize]);
+        let dark = self.black.unwrap_or(dark);
         let spread = |y: f64| ((y - dark) / (bright - dark)).clamp(0.0, 1.1);
         some.iter_mut().for_each(|y| *y = spread(*y));
         let light = self.light(&some);
@@ -113,7 +121,7 @@ pub fn brightness(c: [f64; 3]) -> f64 {
 }
 
 /// An even chance from 0 to 1 for a point: a hash with good spread between neighbours
-fn chance(x: u32, y: u32, salt: u32) -> f64 {
+pub fn chance(x: u32, y: u32, salt: u32) -> f64 {
     let mut h = x
         .wrapping_mul(0x9E37_79B1)
         .wrapping_add(y.wrapping_mul(0x85EB_CA77))

@@ -104,6 +104,13 @@ fn plate(album: &str, look: &Look, tone: &Value, p: &Value) -> Plate {
             anchor: numbers(p, "anchor"),
             grey: p["grey"].as_f64().unwrap_or(0.0),
             smooth: p["smooth"].as_f64().unwrap_or(0.0),
+            turn: p["turn"].as_u64().unwrap_or(0),
+            beside: p.get("beside").map_or([0.0; 2], |_| numbers(p, "beside")),
+            mend: p["mend"].as_array().map_or(Vec::new(), |list| {
+                list.iter()
+                    .map(|m| std::array::from_fn(|i| m[i].as_f64().expect("five numbers")))
+                    .collect()
+            }),
             tone: Tone::load(tone, &p["tone"]),
         },
         id,

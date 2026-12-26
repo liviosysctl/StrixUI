@@ -11,4 +11,12 @@ An album of paintings keeps its colours: it has a `tone` instead of the `grey` o
 
 A plate may bring a second picture for the light variant (`light`), `<album>-<plate>-light.jpg`; without one it keeps its own.
 
+Firmament is an album of printed sheets, mostly upright ones, and its skies are ink. Its `tone` names the grey of the scan that is the bare ink as `black` (without it the darkest part is measured), and a `saturation` above 1 where the thin inks of a lithograph need it on a screen. For the sheets there are three more values of a plate:
+
+- `turn`: quarter turns to the right, for a picture that lies on its side in a book.
+- `beside`, `[left, right]`: the share of the width that stays beside an upright sheet. It is filled with the bare sky of the edge of the sheet, in its own grain. Only for a sheet whose sky is plain there; nothing is drawn.
+- `mend`, `[x, y, radius, from x, from y]` in pixels of the plate: lays bare sky over damage of the sheet, a rubbed spot or a hair. Never over a part of the drawing.
+
+A plate with a light of its own says where it is with `glow`, `[x, y]` as shares of the width and the height (docs/skies.md).
+
 A new plate or album is an entry in `src/design/albums.json`: `accent` and `second` for the album, and for a plate where it differs, as `#rrggbb` or as OKLCH `[lightness, chroma, hue]`; title, who made it and when, credit with collection, number and licence, the source of the scan and how it is cut. Then `cargo strixui wallpapers <album>`, `cargo strixui build`, `cargo strixui check` and `cargo strixui sheet`. Whether the sun and the moon move in it stands in `src/design/skies.json` (docs/skies.md).
