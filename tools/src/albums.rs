@@ -2,6 +2,7 @@
 //! the colour theme it is shown in. The gods are one album: one plate per god, each in his colours.
 
 use crate::gods::Gods;
+use crate::night::Night;
 use crate::wallpapers::{Cut, H, W};
 use serde_json::Value;
 
@@ -100,8 +101,9 @@ impl Albums {
                                     Cut {
                                         crop: numbers(p, "crop"),
                                         anchor: numbers(p, "anchor"),
-                                        grey: p["grey"].as_f64().expect("grey"),
+                                        grey: p["grey"].as_f64().unwrap_or(0.0),
                                         smooth: p["smooth"].as_f64().unwrap_or(0.0),
+                                        night: Night::load(&a["night"], &p["night"]),
                                     },
                                 )),
                             }

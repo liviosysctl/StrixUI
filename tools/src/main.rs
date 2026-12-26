@@ -17,6 +17,7 @@ mod albums;
 mod check;
 mod colour;
 mod gods;
+mod night;
 mod pack;
 mod py;
 mod render;
