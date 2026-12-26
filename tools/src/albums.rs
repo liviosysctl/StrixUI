@@ -1,9 +1,9 @@
 //! The albums of the theme picker (src/design/albums.json). An album is a set of plates and a theme:
 //! an accent, a second colour, and for every plate that differs its own.
 
-use crate::night::Night;
 use crate::themes::{self, Look, Tokens, Variant};
 use crate::tokens::Palette;
+use crate::tone::Tone;
 use crate::wallpapers::Cut;
 use serde_json::Value;
 
@@ -81,7 +81,7 @@ fn numbers<const N: usize>(v: &Value, key: &str) -> [f64; N] {
     std::array::from_fn(|i| a[i].as_f64().expect("a number"))
 }
 
-fn plate(album: &str, look: &Look, night: &Value, p: &Value) -> Plate {
+fn plate(album: &str, look: &Look, tone: &Value, p: &Value) -> Plate {
     let id = s(p, "id");
     let own =
         |key: &str, of_album: &String| p.get(key).map_or_else(|| of_album.clone(), themes::colour);
@@ -104,7 +104,9 @@ fn plate(album: &str, look: &Look, night: &Value, p: &Value) -> Plate {
             anchor: numbers(p, "anchor"),
             grey: p["grey"].as_f64().unwrap_or(0.0),
             smooth: p["smooth"].as_f64().unwrap_or(0.0),
-            night: Night::load(night, &p["night"]),
+            turn: p["turn"].as_u64().unwrap_or(0),
+            beside: p.get("beside").map_or([0.0; 2], |_| numbers(p, "beside")),
+            tone: Tone::load(tone, &p["tone"]),
         },
         id,
     }
@@ -127,7 +129,7 @@ fn album(a: &Value) -> Album {
         .as_array()
         .unwrap_or_else(|| panic!("albums.json: {id} has no plates"))
         .iter()
-        .map(|p| plate(&id, &look, &a["night"], p))
+        .map(|p| plate(&id, &look, &a["tone"], p))
         .collect();
     assert!(!plates.is_empty(), "albums.json: {id} has no plate");
     Album {

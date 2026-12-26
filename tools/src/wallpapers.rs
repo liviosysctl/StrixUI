@@ -7,7 +7,7 @@
 //! its paper takes the accent inside the ring. The scans come from open-access collections at their
 //! full resolution.
 
-use crate::night::Night;
+use crate::tone::{self, Tone, brightness};
 use image::imageops::{self, FilterType};
 use image::{GrayImage, Luma, Rgb, RgbImage};
 use std::fs;
@@ -22,8 +22,10 @@ const INK: [f64; 3] = [8.0, 7.0, 7.0];
 const PAPER: [f64; 3] = [186.0, 184.0, 178.0];
 const LINE: [f64; 3] = [214.0, 208.0, 196.0];
 
-/// A plate source: aic:<IIIF id>, rijks:<Micrio id>:<width>, met:<path of the image>, si:<id of the
-/// Smithsonian's picture service>, commons:<file name, written as in an address> or file:<path>
+/// A plate source: aic:<IIIF id>, rijks:<Micrio id>:<width>, met:<path of the image>, nga:<image id>
+/// (National Gallery of Art, 4000 wide), cma:<accession number> (Cleveland), si:<id of the
+/// Smithsonian's picture service>, getty:<image id> (4000 wide), commons:<file name, written as in an address> (3840 wide, also of a TIFF) or
+/// file:<path>
 pub fn fetch(cache: &Path, base: &Path, source: &str) -> PathBuf {
     let (kind, rest) = source
         .split_once(':')
@@ -45,13 +47,25 @@ pub fn fetch(cache: &Path, base: &Path, source: &str) -> PathBuf {
             cache.join(format!("met-{}", rest.replace('/', "-"))),
             format!("https://images.metmuseum.org/CRDImages/{rest}"),
         ),
+        "nga" => (
+            cache.join(format!("nga-{rest}.jpg")),
+            format!("https://api.nga.gov/iiif/{rest}/full/4000,/0/default.jpg"),
+        ),
+        "cma" => (
+            cache.join(format!("cma-{rest}.jpg")),
+            format!("https://openaccess-cdn.clevelandart.org/{rest}/{rest}_print.jpg"),
+        ),
         "si" => (
             cache.join(format!("si-{rest}.jpg")),
             format!("https://ids.si.edu/ids/deliveryService?id={rest}"),
         ),
+        "getty" => (
+            cache.join(format!("getty-{rest}.jpg")),
+            format!("https://media.getty.edu/iiif/image/{rest}/full/4000,/0/default.jpg"),
+        ),
         "commons" => (
-            cache.join(format!("commons-{rest}")),
-            format!("https://commons.wikimedia.org/wiki/Special:FilePath/{rest}"),
+            cache.join(format!("commons-{}.jpg", rest.trim_end_matches(".jpg"))),
+            format!("https://commons.wikimedia.org/wiki/Special:FilePath/{rest}?width=3840"),
         ),
         _ => panic!("unknown plate source: {source}"),
     };
@@ -64,7 +78,7 @@ pub fn fetch(cache: &Path, base: &Path, source: &str) -> PathBuf {
                 "--max-time",
                 "300",
                 "-A",
-                "strixui-wallpapers",
+                "wallpaper-tool/1.0",
                 "-o",
             ])
             .arg(&part)
@@ -259,31 +273,19 @@ pub fn three(v: &serde_json::Value) -> [f64; 3] {
 /// the grain of the paper and the stone out of a tonal print (a lithotint, an aquatint, a
 /// mezzotint) and keeps its forms: it is the threshold of an edge-keeping filter, the variance (of
 /// 0 to 1) below which a patch counts as grain. 0, for an etching of lines, leaves the plate as it is.
-///
-/// `night` is the treatment of a picture of the night sky, which keeps its colours (night.rs); `grey`
-/// has no say there.
+/// `turn` is how many quarter turns to the right a picture needs that lies on its side in the scan.
+/// `beside` [left, right] is how much of the width stays beside a sheet that is upright: it is filled
+/// with the plain sky of the sheet's own edge, and nothing is drawn there.
+/// `tone` is the treatment of a painting that keeps its colours (tone.rs) and takes the place of
+/// `grey` and of the depth below.
 pub struct Cut {
     pub crop: [f64; 4],
     pub anchor: [f64; 2],
     pub grey: f64,
     pub smooth: f64,
-    pub night: Option<Night>,
-}
-
-impl Cut {
-    /// The part of a scan of this size that is shown at `ratio` (width to height): x, y, width, height
-    pub fn part(&self, [sw, sh]: [f64; 2], ratio: f64) -> [f64; 4] {
-        let [l, t, r, b] = self.crop;
-        let (mut x, mut y, mut w, mut h) = (l * sw, t * sh, (r - l) * sw, (b - t) * sh);
-        if w / h > ratio {
-            x += (w - h * ratio) * self.anchor[0];
-            w = h * ratio;
-        } else {
-            y += (h - w / ratio) * self.anchor[1];
-            h = w / ratio;
-        }
-        [x, y, w, h]
-    }
+    pub turn: u64,
+    pub beside: [f64; 2],
+    pub tone: Option<Tone>,
 }
 
 /// How bright a plate of an album is on average, of 255: every plate is darkened to this, so glass
@@ -296,10 +298,28 @@ fn cut_out(scan: &Path, cut: &Cut) -> (RgbImage, f64) {
     let scan_img = image::open(scan)
         .unwrap_or_else(|e| panic!("cannot read {}: {e}", scan.display()))
         .to_rgb8();
-    let size = [scan_img.width(), scan_img.height()].map(f64::from);
-    let [x, y, w, h] = cut.part(size, f64::from(W) / f64::from(H));
+    let scan_img = match cut.turn % 4 {
+        1 => imageops::rotate90(&scan_img),
+        2 => imageops::rotate180(&scan_img),
+        3 => imageops::rotate270(&scan_img),
+        _ => scan_img,
+    };
+    let [left, right] = cut.beside.map(|b| (b * f64::from(W)).round() as u32);
+    let wide = W - left - right;
+    let (sw, sh) = (f64::from(scan_img.width()), f64::from(scan_img.height()));
+    let [l, t, r, b] = cut.crop;
+    let (mut x, mut y, mut w, mut h) = (l * sw, t * sh, (r - l) * sw, (b - t) * sh);
+    let ratio = f64::from(wide) / f64::from(H);
+    if w / h > ratio {
+        x += (w - h * ratio) * cut.anchor[0];
+        w = h * ratio;
+    } else {
+        y += (h - w / ratio) * cut.anchor[1];
+        h = w / ratio;
+    }
     let part = imageops::crop_imm(&scan_img, x as u32, y as u32, w as u32, h as u32).to_image();
-    let mut img = imageops::resize(&part, W, H, FilterType::Lanczos3);
+    let part = imageops::resize(&part, wide, H, FilterType::Lanczos3);
+    let mut img = with_sky_beside(part, left, right);
     let mut sum = 0.0;
     for p in img.pixels_mut() {
         let c = p.0.map(f64::from);
@@ -313,10 +333,58 @@ fn cut_out(scan: &Path, cut: &Cut) -> (RgbImage, f64) {
     (img, (DEPTH / mean).clamp(0.3, 0.8))
 }
 
+/// Over how many pixels a picture passes into the plain sky beside it
+const SEAM: u32 = 60;
+
+/// The picture with `left` and `right` pixels of plain sky beside it, into which its edges pass
+fn with_sky_beside(part: RgbImage, left: u32, right: u32) -> RgbImage {
+    if left + right == 0 {
+        return part;
+    }
+    let last = part.width() - 1;
+    let sides = [
+        (left > 0).then(|| plain_sky(&part, 0)),
+        (right > 0).then(|| plain_sky(&part, last + 1 - SEAM)),
+    ];
+    RgbImage::from_fn(W, H, |px, y| {
+        let inside = f64::from(px) - f64::from(left);
+        let at = inside.clamp(0.0, f64::from(last));
+        let mut c = part.get_pixel(at as u32, y).0.map(f64::from);
+        for (sky, depth) in sides.iter().zip([inside, f64::from(last) - inside]) {
+            if let Some(sky) = sky {
+                let t = (depth / f64::from(SEAM)).clamp(0.0, 1.0);
+                let t = t * t * (3.0 - 2.0 * t);
+                c = [0, 1, 2].map(|k| sky[k][y as usize] * (1.0 - t) + c[k] * t);
+            }
+        }
+        // Rounded up or down by chance, so that no step shows where the sheet has its own grain
+        let up = tone::chance(px, y, 3);
+        Rgb(c.map(|v| (v + up) as u8))
+    })
+}
+
+/// The bare sky of every line in the strip of a picture that begins at `from`: the mean of what
+/// stands there without its stars, calmed along the height
+fn plain_sky(part: &RgbImage, from: u32) -> [Vec<f64>; 3] {
+    [0, 1, 2].map(|k| {
+        let lines: Vec<f64> = (0..H)
+            .map(|y| {
+                let mut line: Vec<u8> = (from..from + SEAM)
+                    .map(|x| part.get_pixel(x, y).0[k])
+                    .collect();
+                line.sort_unstable();
+                let bare = &line[line.len() / 5..line.len() * 3 / 5];
+                bare.iter().map(|v| f64::from(*v)).sum::<f64>() / bare.len() as f64
+            })
+            .collect();
+        window_mean(&lines, 1, H as usize, 50)
+    })
+}
+
 /// The plate of an album: the picture itself, filling the screen, greyed a little and darkened
 pub fn plate(scan: &Path, cut: &Cut, out: &Path) {
-    if let Some(night) = &cut.night {
-        return crate::night::plate(scan, cut, night, out);
+    if let Some(tone) = &cut.tone {
+        return toned_plate(&developed(scan, cut, tone), tone, out);
     }
     let (mut img, f) = cut_out(scan, cut);
     for p in img.pixels_mut() {
@@ -328,9 +396,37 @@ pub fn plate(scan: &Path, cut: &Cut, out: &Path) {
     save(&img, out);
 }
 
+/// The picture of a plate in the tones of its album, its grain taken out where it has a `smooth`
+fn developed(scan: &Path, cut: &Cut, tone: &Tone) -> [Vec<f64>; 3] {
+    let picture = tone.develop(&cut_out(scan, cut).0);
+    if cut.smooth > 0.0 {
+        let grey = greyed(&picture);
+        picture.map(|c| guided(&c, &grey, [W as usize, H as usize], 6, cut.smooth))
+    } else {
+        picture
+    }
+}
+
+fn greyed([r, g, b]: &[Vec<f64>; 3]) -> Vec<f64> {
+    (0..r.len())
+        .map(|i| brightness([r[i], g[i], b[i]]))
+        .collect()
+}
+
+fn toned_plate(picture: &[Vec<f64>; 3], tone: &Tone, out: &Path) {
+    let img = RgbImage::from_fn(W, H, |x, y| {
+        let (i, grain) = ((y * W + x) as usize, tone.grain_at(x, y));
+        Rgb([0, 1, 2].map(|k| ((picture[k][i] + grain) * 255.0).round().clamp(0.0, 255.0) as u8))
+    });
+    save(&img, out);
+}
+
 /// The grey of an album's plate, 0 to 1, as `plate` writes it but without the steps of eight bits:
 /// what is drawn from it can be brightened again
 pub fn grey(scan: &Path, cut: &Cut) -> Vec<f64> {
+    if let Some(tone) = &cut.tone {
+        return greyed(&developed(scan, cut, tone));
+    }
     let (img, f) = cut_out(scan, cut);
     let grey: Vec<f64> = img
         .pixels()
@@ -351,6 +447,18 @@ pub fn grey(scan: &Path, cut: &Cut) -> Vec<f64> {
 pub fn hue(scan: &Path, cut: &Cut) -> [Vec<f64>; 3] {
     /// Keeps the hue of what is nearly black from running wild
     const FLOOR: f64 = 5.0;
+    if let Some(tone) = &cut.tone {
+        let picture = developed(scan, cut, tone);
+        let (grey, floor) = (greyed(&picture), FLOOR / 255.0);
+        return picture.map(|c| {
+            let hue: Vec<f64> = c
+                .iter()
+                .zip(&grey)
+                .map(|(v, g)| (v + floor) / (g + floor))
+                .collect();
+            window_mean(&hue, W as usize, H as usize, 2)
+        });
+    }
     let (img, _) = cut_out(scan, cut);
     [0, 1, 2].map(|k| {
         let channel: Vec<f64> = img
@@ -423,17 +531,13 @@ pub fn window_mean(v: &[f64], w: usize, h: usize, r: usize) -> Vec<f64> {
 }
 
 fn save(img: &RgbImage, out: &Path) {
-    save_at(img, out, 84);
-}
-
-pub fn save_at(img: &RgbImage, out: &Path, quality: u8) {
     if let Some(dir) = out.parent() {
         fs::create_dir_all(dir).expect("the wallpaper folder");
     }
     let file = BufWriter::new(
         fs::File::create(out).unwrap_or_else(|e| panic!("cannot write {}: {e}", out.display())),
     );
-    image::codecs::jpeg::JpegEncoder::new_with_quality(file, quality)
+    image::codecs::jpeg::JpegEncoder::new_with_quality(file, 84)
         .encode_image(img)
         .expect("a JPEG");
 }

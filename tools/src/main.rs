@@ -15,7 +15,6 @@
 mod albums;
 mod check;
 mod colour;
-mod night;
 mod pack;
 mod py;
 mod render;
@@ -24,6 +23,7 @@ mod skies;
 mod targets;
 mod themes;
 mod tokens;
+mod tone;
 mod wallpapers;
 
 use serde_json::Value;
