@@ -118,3 +118,4 @@ internal Ray Ray.qml
 internal ButtonFace ButtonFace.qml
 internal ButtonWords ButtonWords.qml
 BinButton 1.0 BinButton.qml
+PlayButton 1.0 PlayButton.qml
