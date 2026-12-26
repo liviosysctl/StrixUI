@@ -26,6 +26,7 @@ The same system is published as a Claude Design System artifact, where every com
 | `design-system/components/` | For the previews and the artifact: `bundle.css` and `bundle.js` (plain HTML with `k-` classes and a small script, `window.Kit`), and for each component and screen a `README.md` (with its QML and HTML use) and a live `preview.html` |
 | `design-system/fonts/` | Hanken Grotesk, Cormorant Garamond, IBM Plex Mono (all SIL Open Font License) |
 | `design-system/assets/Wallpapers/` | The eight god plates, each dark and light (`<god>.jpg`, `<god>-light.jpg`), and the star chart, with sources and licences |
+| `design-system/assets/Skies/` | For every plate whether the sun and the moon can move in its sky, with the horizon, the drawing and the mask of what stands before the sky |
 | `src/` | Sources: `bundle.css`, `bundle.js`, the QML components (`src/qml/`), the hand-written Rust (`src/rust/`), fonts, the Lucide symbols in use (ISC), the wallpapers |
 | `src/design/`, `src/components/`, `src/docs/`, `src/templates/` | The data the build reads: gods and their accents, the palette, every other token, the plates, the hotkeys; each component's preview, style and script; the texts; the templates of the generated Rust and QML |
 | `tools/` | `strixui`, the tools of the design system in Rust (`cargo strixui` from the repository): build, contrast check, wallpapers, theme repositories, renders; and `artifact.json` |

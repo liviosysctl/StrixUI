@@ -1,0 +1,91 @@
+{
+  "apollo-light": {
+    "sky": false
+  },
+  "apollo": {
+    "sky": false
+  },
+  "bacchus-light": {
+    "sky": false
+  },
+  "bacchus": {
+    "sky": false
+  },
+  "janus-light": {
+    "sky": false
+  },
+  "janus": {
+    "sky": false
+  },
+  "mars-light": {
+    "sky": false
+  },
+  "mars": {
+    "sky": false
+  },
+  "neptunus-light": {
+    "sky": false
+  },
+  "neptunus": {
+    "sky": false
+  },
+  "nocturne-battersea": {
+    "sky": false
+  },
+  "nocturne-evening": {
+    "sky": false
+  },
+  "nocturne-limehouse": {
+    "sky": false
+  },
+  "nocturne-ploughman": {
+    "sky": false
+  },
+  "nocturne-pond": {
+    "sky": false
+  },
+  "nocturne-spring": {
+    "sky": false
+  },
+  "nocturne-sunset": {
+    "sky": true,
+    "horizon": 0.635,
+    "rise": 0.5,
+    "shore": 0.655,
+    "sun": 0.075,
+    "moon": 0.082
+  },
+  "nocturne-thun": {
+    "sky": false
+  },
+  "nocturne-tower": {
+    "sky": false
+  },
+  "nocturne-trees": {
+    "sky": false
+  },
+  "nocturne-venice": {
+    "sky": false
+  },
+  "nocturne-weymouth": {
+    "sky": false
+  },
+  "pluto-light": {
+    "sky": false
+  },
+  "pluto": {
+    "sky": false
+  },
+  "saturnus-light": {
+    "sky": false
+  },
+  "saturnus": {
+    "sky": false
+  },
+  "vulcanus-light": {
+    "sky": false
+  },
+  "vulcanus": {
+    "sky": false
+  }
+}

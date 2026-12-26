@@ -1,0 +1,10 @@
+{
+ "nocturne-sunset": {
+  "sky": true,
+  "horizon": 0.635,
+  "rise": 0.5,
+  "shore": 0.655,
+  "sun": 0.075,
+  "moon": 0.082
+ }
+}

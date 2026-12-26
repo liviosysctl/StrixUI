@@ -20,6 +20,7 @@ mod pack;
 mod py;
 mod render;
 mod site;
+mod skies;
 mod targets;
 mod tokens;
 mod wallpapers;
