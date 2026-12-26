@@ -18,7 +18,7 @@ T.Control {
     id: root
 
     property var model: []
-    /// The commit that is open somewhere, in a Sheet: its row lies in the light; -1 for none
+    /// The commit that is open somewhere, in a SideSheet: its row lies in the light; -1 for none
     property int chosen: -1
     signal activated(int index)
 

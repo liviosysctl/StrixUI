@@ -103,12 +103,12 @@ Contours 1.0 Contours.qml
 PickBar 1.0 PickBar.qml
 Sweep 1.0 Sweep.qml
 ScrollBar 1.0 ScrollBar.qml
-Path 1.0 Path.qml
+Crumbs 1.0 Crumbs.qml
 WeekRuler 1.0 WeekRuler.qml
 CheckMoon 1.0 CheckMoon.qml
 HoverCard 1.0 HoverCard.qml
 Toast 1.0 Toast.qml
-Sheet 1.0 Sheet.qml
+SideSheet 1.0 SideSheet.qml
 Select 1.0 Select.qml
 FileTree 1.0 FileTree.qml
 Diff 1.0 Diff.qml

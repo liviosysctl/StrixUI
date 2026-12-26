@@ -1,6 +1,6 @@
 // The particulars of one thing on a plate that comes in from the right over the window: the list it was opened from
 // stays where it was. Escape or a press beside it closes it, and the keyboard goes back to where it was.
-//   Sheet { id: sheet; title: "Raise the timeout"; caption: "Ada, 1 h ago"; Diff { width: parent.width; view: sheet.view } }
+//   SideSheet { id: sheet; title: "Raise the timeout"; caption: "Ada, 1 h ago"; Diff { width: parent.width; view: sheet.view } }
 //   sheet.open()
 // What it holds stands in one column that scrolls: Up and Down, Page Up and Page Down, Home and End move it. Something
 // long in it (Diff) takes the `view` and makes only what is in sight.

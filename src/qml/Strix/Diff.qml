@@ -1,7 +1,7 @@
 // What changed in one file: new lines stand in the light, those that went lie in the shade, and the words that differ
 // between an old line and the new one in its place are marked. A press on the name folds it.
 //   Diff { file: "src/net/dns.rs"; lines: ["@@ -12,4 +12,4 @@ fn ask()", "     let mut tries = 0;", "-    wait(200);", "+    wait(400);"] }
-//   Sheet { id: sheet; Diff { width: parent.width; file: f.name; lines: f.lines; view: sheet.view } }
+//   SideSheet { id: sheet; Diff { width: parent.width; file: f.name; lines: f.lines; view: sheet.view } }
 // `lines` are those of `git diff`, from the first @@ on. A long file is a list: with `view`, the Flickable it lies in,
 // it is as high as all its lines and makes only those in sight; without it, it scrolls by itself where it is given
 // less height than it needs. Long lines move sideways together: with the wheel and Shift, or Left and Right.

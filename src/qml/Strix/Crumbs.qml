@@ -1,7 +1,6 @@
 // Where one is, and the way back: every part before the last can be pressed. Too long for its place, the parts in
 // the middle fold into one that leads to the last of them.
-//   Path { model: ["Git", "strix-plan", "docs"]; onActivated: index => goTo(index) }
-// Qt Quick has a Path of its own, for a PathView: a file that needs that one imports QtQuick a second time by a name.
+//   Crumbs { model: ["Git", "strix-plan", "docs"]; onActivated: index => goTo(index) }
 pragma ComponentBehavior: Bound
 
 import QtQuick
