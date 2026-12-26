@@ -403,8 +403,8 @@
    "id": "alps",
    "name": "Alpenglow",
    "description": "Mountains in the last and the first light, by the painters who climbed after it.",
-   "accent": "#e58a72",
-   "second": "#8d86b5",
+   "accent": "#ec907e",
+   "second": "#9b8cbe",
    "tone": {
     "depth": 0.185,
     "ceiling": 0.72,
@@ -442,8 +442,8 @@
       "contrast": 1.9,
       "depth": 0.17
      },
-     "accent": "#e58a72",
-     "second": "#8d86b5"
+     "accent": "#ec907e",
+     "second": "#9b8cbe"
     },
     {
      "id": "fluelen",
@@ -472,8 +472,8 @@
      "tone": {
       "saturation": 1.1
      },
-     "accent": "#dcae5e",
-     "second": "#8e93ab"
+     "accent": "#e1b66c",
+     "second": "#9292b0"
     },
     {
      "id": "zug",
@@ -502,8 +502,8 @@
      "tone": {
       "saturation": 1
      },
-     "accent": "#d3b070",
-     "second": "#5f8fc6"
+     "accent": "#78a8df",
+     "second": "#dcb688"
     },
     {
      "id": "spring",
@@ -532,8 +532,8 @@
      "tone": {
       "saturation": 0.62
      },
-     "accent": "#a9b86a",
-     "second": "#7ea3cf"
+     "accent": "#a5c78b",
+     "second": "#83a7d6"
     },
     {
      "id": "glacier",
@@ -550,20 +550,20 @@
      "smooth": 0.0006,
      "anchor": [
       0.5,
-      0.35
+      0.08
      ],
      "lens": [
       0.5,
       0.5
      ],
-     "accent": "#7fc4bd",
-     "second": "#c79a7c"
+     "accent": "#90cacf",
+     "second": "#af8a6e"
     },
     {
      "id": "chexbres",
      "title": "Lake Geneva from Chexbres",
      "short": "Hodler, 1905",
-     "credit": "Ferdinand Hodler, Der Genfersee von Chexbres aus, oil on canvas, 1905. Kunstmuseum Basel, public domain",
+     "credit": "Ferdinand Hodler, Der Genfersee von Chexbres aus, oil on canvas, 1905. Kunstmuseum Basel 290, public domain",
      "source": "commons:Ferdinand_Hodler_-_Der_Genfersee_von_Chexbres_aus.jpg",
      "crop": [
       0.012,
@@ -583,8 +583,8 @@
       "contrast": 1.25,
       "saturation": 0.8
      },
-     "accent": "#5fb8a0",
-     "second": "#8b9be0"
+     "accent": "#63c6af",
+     "second": "#8b9add"
     },
     {
      "id": "panorama",
@@ -610,8 +610,8 @@
       0.45,
       0.12
      ],
-     "accent": "#6fb0ac",
-     "second": "#c3a27c"
+     "accent": "#9bc5db",
+     "second": "#a5a976"
     },
     {
      "id": "handegg",
@@ -633,8 +633,8 @@
       0.55,
       0.4
      ],
-     "accent": "#c08f84",
-     "second": "#6f9ac8"
+     "accent": "#de98a0",
+     "second": "#82b0db"
     },
     {
      "id": "lucerne",
@@ -656,8 +656,8 @@
       0.42,
       0.3
      ],
-     "accent": "#c2b06a",
-     "second": "#74ab9f"
+     "accent": "#cac483",
+     "second": "#6aada3"
     },
     {
      "id": "lauterbrunnen",
@@ -686,8 +686,8 @@
      "tone": {
       "contrast": 1.3
      },
-     "accent": "#c8a877",
-     "second": "#7f93c9"
+     "accent": "#9daae4",
+     "second": "#d4c2a0"
     },
     {
      "id": "mer-de-glace",
@@ -713,8 +713,8 @@
       0.33,
       0.3
      ],
-     "accent": "#c78f6e",
-     "second": "#83a39c"
+     "accent": "#d9a07a",
+     "second": "#82a9b4"
     },
     {
      "id": "swiss-lake",
@@ -739,8 +739,8 @@
      "tone": {
       "contrast": 1.3
      },
-     "accent": "#cdb489",
-     "second": "#8ea08f"
+     "accent": "#daca9a",
+     "second": "#769a9e"
     }
    ]
   }
