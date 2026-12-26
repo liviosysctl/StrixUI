@@ -52,7 +52,7 @@ Column {
         border.width: root.shape !== "line" && root.error !== "" ? Theme.lineHair : 0
         border.color: Theme.error
 
-        Lit { visible: root.shape !== "line" && root.ruled && root.ground === ""; radius: parent.radius; dust: field.activeFocus ? 1.5 : 0; lies: field.activeFocus ? 1.2 : 0.4; answers: false }
+        Lit { visible: root.shape !== "line" && root.ruled && root.ground === ""; radius: parent.radius; dust: field.activeFocus ? 1.5 : 0; lies: field.activeFocus ? 1.2 : 0.4; answers: false; ink: field.activeFocus ? LightFall.glow : Theme.light }
         Loader {
             anchors.fill: parent
             readonly property string file: root.ground
