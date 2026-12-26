@@ -321,6 +321,25 @@ pub fn grey(scan: &Path, cut: &Cut) -> Vec<f64> {
     }
 }
 
+/// The colours of an album's plate without its light: each channel over the brightness, 1 for grey,
+/// and calmed over a few pixels, as the eye sees colour less sharply than light
+pub fn hue(scan: &Path, cut: &Cut) -> [Vec<f64>; 3] {
+    /// Keeps the hue of what is nearly black from running wild
+    const FLOOR: f64 = 5.0;
+    let (img, _) = cut_out(scan, cut);
+    [0, 1, 2].map(|k| {
+        let channel: Vec<f64> = img
+            .pixels()
+            .map(|p| {
+                let c = p.0.map(f64::from);
+                let grey = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+                (c[k] + FLOOR) / (grey + FLOOR)
+            })
+            .collect();
+        window_mean(&channel, W as usize, H as usize, 2)
+    })
+}
+
 /// The guided filter on a picture in colour, guided by its own brightness
 fn smoothed(img: &RgbImage, r: u32, eps: f64) -> RgbImage {
     let size = [img.width() as usize, img.height() as usize];

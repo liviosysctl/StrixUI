@@ -2,7 +2,7 @@
 
 What the shell needs to let the sun and the moon move through the sky of a plate. `index.json` has one entry for every plate in `../Wallpapers/`, under the name of its file without the extension. A plate with a sky has a folder of that name with two pictures:
 
-- `ink.jpg`, 2560 by 1440, grey: the drawing alone, 0 the ink and 255 the bare paper. The shader lets the light of the hour fall on it.
+- `ink.jpg`, 2560 by 1440: the drawing alone, 0 the ink and 255 the bare paper. Grey for a print, in the colours of the picture for a painting. The shader takes its brightness as the ink and lets its colour tint the light of the hour that falls on it.
 - `mask.png`, 1280 by 720, grey: 255 where something stands before the sky (trees, masts, roofs, hills, dark clouds, the ground) and hides the disc, 0 where the sky is open, soft in between.
 
 | Key | Missing | What it says |
@@ -26,6 +26,7 @@ The gods stand in niches and halls. Janus in his light variant has clouds, but t
 
 1. Write an entry for the plate into `src/design/skies.json`: the values above, and the recipe of its two pictures.
    - `ink`: `[black, white, gamma]`, the greys of the scan that become 0 and 1. The paper of all plates comes out at about 0.65 to 0.75, so that they are equally light.
+   - `colour`: how much of the colour of the plate the ink keeps, 0 to 1. Missing it is grey, as for all prints.
    - `calm`: takes away the grain of the paper, for a scan with much of it (0.0004 a little, 0.002 much). It also keeps the file small.
    - `margin`: `[left, right]`, so many pixels at the sides where the edge of the sheet shows; they are cut away.
    - `mask`: steps that build on each other. `solid` is an outline that stands before the sky, `dark` and `line` find dark parts and thin lines `in` an outline, `open` is an outline of sky, `snap` moves the edges to those of the drawing. `tools/src/skies.rs` describes them. All points are pixels of the plate.
