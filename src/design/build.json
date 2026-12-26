@@ -122,7 +122,10 @@
   "tag",
   "circle-check",
   "circle-x",
-  "bot"
+  "bot",
+  "archive",
+  "git-branch",
+  "list-checks"
  ],
  "stars": [
   [
