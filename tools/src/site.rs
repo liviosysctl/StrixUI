@@ -198,7 +198,7 @@ fn assets(src: &Src, out: &Path, albums: &Albums, palette: &tokens::Palette, sta
                     json!({
                         "id": p.id, "title": p.title, "short": p.short, "credit": p.credit,
                         "accent": get(&t, "accent"), "second": get(&t, "second"),
-                        "file": p.file, "light": p.light, "lens": p.lens,
+                        "file": p.file, "light": p.light, "lens": p.lens, "glow": p.glow,
                     })
                 })
                 .collect();

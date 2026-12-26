@@ -21,6 +21,9 @@ pub struct Plate {
     pub light: bool,
     /// Where the lens sits when it follows the picture, as shares of the width and the height
     pub lens: [f64; 2],
+    /// Where the light of the picture itself is (a comet, an eclipse, a moon), in the same shares: the
+    /// interface is lit from there instead of from the sun and the moon of the hour
+    pub glow: Option<[f64; 2]>,
     /// Where the scan comes from
     pub source: String,
     pub cut: Cut,
@@ -94,6 +97,7 @@ fn plate(album: &str, look: &Look, night: &Value, p: &Value) -> Plate {
         },
         light: p["light"].as_bool().unwrap_or(false),
         lens: numbers(p, "lens"),
+        glow: p.get("glow").map(|_| numbers(p, "glow")),
         source: s(p, "source"),
         cut: Cut {
             crop: numbers(p, "crop"),
