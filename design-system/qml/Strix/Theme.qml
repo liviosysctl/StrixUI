@@ -33,7 +33,8 @@ QtObject {
     property var moreAlbums: []
     /// Name, description and plates of every album. A plate has id, title, short (who and when), its
     /// accent and second, file, lens (where the lens sits when it follows the picture, as shares of
-    /// the width and the height) and light (it has a picture for the light variant).
+    /// the width and the height), glow (where the light of the picture itself is, in the same shares,
+    /// or null) and light (it has a picture for the light variant).
     readonly property var albums: {
         const all = Object.assign({}, ownAlbums)
         for (const a of moreAlbums) all[a.id] = a
@@ -41,32 +42,32 @@ QtObject {
     }
     readonly property var ownAlbums: ({
         "nocturne": { name: "Nocturne", description: "Dusk and weather in etching, lithotint and mezzotint.", plates: [
-            { id: "battersea", title: "Nocturne", short: "Whistler, 1878", accent: "#c19f66", second: "#7797ae", file: "nocturne-battersea.jpg", lens: [0.36, 0.5], light: false },
-            { id: "trees", title: "The Three Trees", short: "Rembrandt, 1643", accent: "#96a76e", second: "#799ab1", file: "nocturne-trees.jpg", lens: [0.37, 0.36], light: false },
-            { id: "venice", title: "Nocturne, Venice", short: "Whistler, 1879 to 1880", accent: "#cf8c6a", second: "#699ca2", file: "nocturne-venice.jpg", lens: [0.39, 0.42], light: false },
-            { id: "limehouse", title: "Limehouse", short: "Whistler, 1878", accent: "#c39464", second: "#6a9d98", file: "nocturne-limehouse.jpg", lens: [0.52, 0.42], light: false },
-            { id: "tower", title: "The Lonely Tower", short: "Palmer, 1879", accent: "#d5a276", second: "#958ab9", file: "nocturne-tower.jpg", lens: [0.62, 0.52], light: false },
-            { id: "weymouth", title: "Weymouth Bay", short: "Lucas after Constable, 1830", accent: "#5ea2ac", second: "#b8a17e", file: "nocturne-weymouth.jpg", lens: [0.62, 0.45], light: false },
-            { id: "evening", title: "Summer Evening", short: "Lucas after Constable, 1829", accent: "#8c94ca", second: "#bfa77c", file: "nocturne-evening.jpg", lens: [0.45, 0.28], light: false },
-            { id: "spring", title: "Spring", short: "Lucas after Constable, 1829", accent: "#80ac7b", second: "#7f9cb6", file: "nocturne-spring.jpg", lens: [0.52, 0.3], light: false },
-            { id: "ploughman", title: "The Early Ploughman", short: "Palmer, before 1861", accent: "#d49970", second: "#74a095", file: "nocturne-ploughman.jpg", lens: [0.4, 0.42], light: false },
-            { id: "thun", title: "Lake of Thun", short: "Turner, 1808", accent: "#c07e9b", second: "#beac83", file: "nocturne-thun.jpg", lens: [0.6, 0.32], light: false },
-            { id: "pond", title: "A Pond with a Fisherman", short: "Appian, 1868 to 1870", accent: "#a6a266", second: "#b78090", file: "nocturne-pond.jpg", lens: [0.46, 0.5], light: false },
-            { id: "sunset", title: "Sunset", short: "Lalanne, 1882", accent: "#d98854", second: "#9985b2", file: "nocturne-sunset.jpg", lens: [0.62, 0.42], light: false }
+            { id: "battersea", title: "Nocturne", short: "Whistler, 1878", accent: "#c19f66", second: "#7797ae", file: "nocturne-battersea.jpg", lens: [0.36, 0.5], glow: null, light: false },
+            { id: "trees", title: "The Three Trees", short: "Rembrandt, 1643", accent: "#96a76e", second: "#799ab1", file: "nocturne-trees.jpg", lens: [0.37, 0.36], glow: null, light: false },
+            { id: "venice", title: "Nocturne, Venice", short: "Whistler, 1879 to 1880", accent: "#cf8c6a", second: "#699ca2", file: "nocturne-venice.jpg", lens: [0.39, 0.42], glow: null, light: false },
+            { id: "limehouse", title: "Limehouse", short: "Whistler, 1878", accent: "#c39464", second: "#6a9d98", file: "nocturne-limehouse.jpg", lens: [0.52, 0.42], glow: null, light: false },
+            { id: "tower", title: "The Lonely Tower", short: "Palmer, 1879", accent: "#d5a276", second: "#958ab9", file: "nocturne-tower.jpg", lens: [0.62, 0.52], glow: [0.65, 0.56], light: false },
+            { id: "weymouth", title: "Weymouth Bay", short: "Lucas after Constable, 1830", accent: "#5ea2ac", second: "#b8a17e", file: "nocturne-weymouth.jpg", lens: [0.62, 0.45], glow: null, light: false },
+            { id: "evening", title: "Summer Evening", short: "Lucas after Constable, 1829", accent: "#8c94ca", second: "#bfa77c", file: "nocturne-evening.jpg", lens: [0.45, 0.28], glow: [0.68, 0.16], light: false },
+            { id: "spring", title: "Spring", short: "Lucas after Constable, 1829", accent: "#80ac7b", second: "#7f9cb6", file: "nocturne-spring.jpg", lens: [0.52, 0.3], glow: null, light: false },
+            { id: "ploughman", title: "The Early Ploughman", short: "Palmer, before 1861", accent: "#d49970", second: "#74a095", file: "nocturne-ploughman.jpg", lens: [0.4, 0.42], glow: null, light: false },
+            { id: "thun", title: "Lake of Thun", short: "Turner, 1808", accent: "#c07e9b", second: "#beac83", file: "nocturne-thun.jpg", lens: [0.6, 0.32], glow: [0.7, 0.25], light: false },
+            { id: "pond", title: "A Pond with a Fisherman", short: "Appian, 1868 to 1870", accent: "#a6a266", second: "#b78090", file: "nocturne-pond.jpg", lens: [0.46, 0.5], glow: null, light: false },
+            { id: "sunset", title: "Sunset", short: "Lalanne, 1882", accent: "#d98854", second: "#9985b2", file: "nocturne-sunset.jpg", lens: [0.62, 0.42], glow: null, light: false }
         ] },
         "tides": { name: "Tides", description: "The sea in paint and print, from a flat calm under the moon to a storm.", plates: [
-            { id: "bognor", title: "Nocturne, Bognor", short: "Whistler, 1871 to 1876", accent: "#79adc5", second: "#d0b289", file: "tides-bognor.jpg", lens: [0.62, 0.3], light: false },
-            { id: "north-cape", title: "The North Cape by Moonlight", short: "Balke, 1848", accent: "#cfbc8e", second: "#719fa4", file: "tides-north-cape.jpg", lens: [0.45, 0.14], light: false },
-            { id: "penobscot", title: "Evening on Penobscot Bay", short: "Lane, 1863", accent: "#d48899", second: "#8794bb", file: "tides-penobscot.jpg", lens: [0.58, 0.6], light: false },
-            { id: "pourville", title: "Low Tide at Pourville", short: "Monet, 1882", accent: "#5e9fd1", second: "#dbb970", file: "tides-pourville.jpg", lens: [0.62, 0.5], light: false },
-            { id: "calm", title: "Calm Sea", short: "Courbet, 1866", accent: "#7bb69f", second: "#cdaf8a", file: "tides-calm.jpg", lens: [0.5, 0.68], light: false },
-            { id: "keelmen", title: "Keelmen by Moonlight", short: "Turner, 1835", accent: "#e3a25d", second: "#7ea9be", file: "tides-keelmen.jpg", lens: [0.35, 0.3], light: false },
-            { id: "naruto", title: "The Whirlpools of Naruto", short: "Hiroshige, 1857", accent: "#68b3b9", second: "#cd9a8a", file: "tides-naruto.jpg", lens: [0.6, 0.55], light: false },
-            { id: "kanagawa", title: "Under the Wave off Kanagawa", short: "Hokusai, 1829 to 1833", accent: "#6b8ed2", second: "#dab28d", file: "tides-kanagawa.jpg", lens: [0.6, 0.56], light: false },
-            { id: "resounding", title: "The Much Resounding Sea", short: "Moran, 1884", accent: "#8bb890", second: "#d09b77", file: "tides-resounding.jpg", lens: [0.4, 0.45], light: false },
-            { id: "after-storm", title: "Morning After a Storm", short: "Homer, 1900 to 1903", accent: "#a4acce", second: "#c99e75", file: "tides-after-storm.jpg", lens: [0.55, 0.35], light: false },
-            { id: "stranded", title: "The Stranded Ship", short: "Durand, 1844", accent: "#db8566", second: "#6ca0a3", file: "tides-stranded.jpg", lens: [0.7, 0.6], light: false },
-            { id: "dutchman", title: "Flying Dutchman", short: "Ryder, before 1887", accent: "#c8ba58", second: "#7ba082", file: "tides-dutchman.jpg", lens: [0.62, 0.42], light: false }
+            { id: "bognor", title: "Nocturne, Bognor", short: "Whistler, 1871 to 1876", accent: "#79adc5", second: "#d0b289", file: "tides-bognor.jpg", lens: [0.62, 0.3], glow: null, light: false },
+            { id: "north-cape", title: "The North Cape by Moonlight", short: "Balke, 1848", accent: "#cfbc8e", second: "#719fa4", file: "tides-north-cape.jpg", lens: [0.45, 0.14], glow: [0.455, 0.14], light: false },
+            { id: "penobscot", title: "Evening on Penobscot Bay", short: "Lane, 1863", accent: "#d48899", second: "#8794bb", file: "tides-penobscot.jpg", lens: [0.58, 0.6], glow: null, light: false },
+            { id: "pourville", title: "Low Tide at Pourville", short: "Monet, 1882", accent: "#5e9fd1", second: "#dbb970", file: "tides-pourville.jpg", lens: [0.62, 0.5], glow: null, light: false },
+            { id: "calm", title: "Calm Sea", short: "Courbet, 1866", accent: "#7bb69f", second: "#cdaf8a", file: "tides-calm.jpg", lens: [0.5, 0.68], glow: null, light: false },
+            { id: "keelmen", title: "Keelmen by Moonlight", short: "Turner, 1835", accent: "#e3a25d", second: "#7ea9be", file: "tides-keelmen.jpg", lens: [0.35, 0.3], glow: [0.355, 0.265], light: false },
+            { id: "naruto", title: "The Whirlpools of Naruto", short: "Hiroshige, 1857", accent: "#68b3b9", second: "#cd9a8a", file: "tides-naruto.jpg", lens: [0.6, 0.55], glow: null, light: false },
+            { id: "kanagawa", title: "Under the Wave off Kanagawa", short: "Hokusai, 1829 to 1833", accent: "#6b8ed2", second: "#dab28d", file: "tides-kanagawa.jpg", lens: [0.6, 0.56], glow: null, light: false },
+            { id: "resounding", title: "The Much Resounding Sea", short: "Moran, 1884", accent: "#8bb890", second: "#d09b77", file: "tides-resounding.jpg", lens: [0.4, 0.45], glow: null, light: false },
+            { id: "after-storm", title: "Morning After a Storm", short: "Homer, 1900 to 1903", accent: "#a4acce", second: "#c99e75", file: "tides-after-storm.jpg", lens: [0.55, 0.35], glow: null, light: false },
+            { id: "stranded", title: "The Stranded Ship", short: "Durand, 1844", accent: "#db8566", second: "#6ca0a3", file: "tides-stranded.jpg", lens: [0.7, 0.6], glow: [0.7, 0.71], light: false },
+            { id: "dutchman", title: "Flying Dutchman", short: "Ryder, before 1887", accent: "#c8ba58", second: "#7ba082", file: "tides-dutchman.jpg", lens: [0.62, 0.42], glow: [0.6, 0.43], light: false }
         ] }
     })
 
@@ -368,9 +369,12 @@ QtObject {
     /// The sun is so far down that no red is left
     readonly property bool night: sunAlt <= -11
     readonly property bool moonUp: !!sky && sky.moon.alt > 0
-    /// Where the light comes from, as a place in the picture: the sun, the red of the evening over the
-    /// place where it went down, the moon, or from above
+    /// Where the light comes from, as a place in the picture: the light of the picture itself where it
+    /// has one (a comet, an eclipse), else the sun, the red of the evening over the place where it went
+    /// down, the moon, or from above
     readonly property point lightAt: {
+        const own = external && external.id === current ? null : aboutPlate
+        if (own && own.glow) return Qt.point(own.glow[0], own.glow[1])
         if (!sky) return Qt.point(0.3, 0.2)
         if (sunAlt > -1) return Qt.point(sky.sun.x, sky.sun.y)
         if (!night) return Qt.point(Math.min(0.9, Math.max(0.1, sky.sun.x)), 0.6)
