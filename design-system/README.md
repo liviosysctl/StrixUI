@@ -59,6 +59,7 @@ On the plate stands the lens: a circle in which the plate is brighter, in the mi
 | Nocturne | `#c19f66` | `#7797ae` | 12 Dusk and weather in etching, lithotint and mezzotint. |
 | Alpenglow | `#ec907e` | `#9b8cbe` | 12 Mountains in the last and the first light, by the painters who climbed after it. |
 | Tides | `#79adc5` | `#d0b289` | 12 The sea in paint and print, from a flat calm under the moon to a storm. |
+| Firmament | `#6fc4b8` | `#e07a52` | 12 Auroras, comets and eclipses, as those saw them who drew at the telescope. |
 
 - From the two colours of a plate follow the accent family (`accent`, `accent-hover`, `accent-pressed`, `accent-soft`, `accent-text`, `on-accent`, `focus`, `border-active`), `second`, `second-soft` and `second-text`, the keywords, types, strings, numbers and constants of code, four of the five series of a chart, and `term-cursor` and `term-selection`. Everything else is shared, so text, status and the alert read the same on every plate.
 - The grounds (`background`, the surfaces, `border`) follow the album, never the plate: an album may tint them faintly (`ground`, a hue), and a turn of the plates leaves the sheet as it is.

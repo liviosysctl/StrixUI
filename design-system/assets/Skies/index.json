@@ -125,6 +125,42 @@
     "left": 0.42,
     "right": 0.9
   },
+  "sky-aurora": {
+    "sky": false
+  },
+  "sky-borealis": {
+    "sky": false
+  },
+  "sky-comet": {
+    "sky": false
+  },
+  "sky-eclipse": {
+    "sky": false
+  },
+  "sky-flames": {
+    "sky": false
+  },
+  "sky-meteors": {
+    "sky": false
+  },
+  "sky-milky-way": {
+    "sky": false
+  },
+  "sky-moon": {
+    "sky": false
+  },
+  "sky-moonlight": {
+    "sky": false
+  },
+  "sky-rotterdam": {
+    "sky": false
+  },
+  "sky-saturn": {
+    "sky": false
+  },
+  "sky-wide-tail": {
+    "sky": false
+  },
   "tides-after-storm": {
     "sky": true,
     "horizon": 0.366,
