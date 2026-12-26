@@ -33,8 +33,9 @@ T.Button {
 
     background: Rectangle {
         radius: Theme.radiusMd
-        color: control.hovered ? Theme.surfaceRaised : "transparent"
+        color: control.hovered ? Theme.fieldOver : "transparent"
         Behavior on color { ColorAnimation { duration: Theme.durFast } }
+        Lit { visible: control.hovered; radius: parent.radius; dust: 0; lies: 1.6; answers: false }
         FocusRing { target: control }
     }
 }

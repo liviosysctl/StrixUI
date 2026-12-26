@@ -137,7 +137,7 @@ QtObject {
     function mix(a, b, t) { return Qt.rgba(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, a.a + (b.a - a.a) * t) }
     /// The colour with another opacity.
     function alpha(c, a) { return Qt.rgba(c.r, c.g, c.b, a) }
-    /// Smoked glass in the colour `c`: what lies behind shows through, the compositor blurs it
+    /// The colour of a floating surface: `c` as far as `glass` lets it cover
     function smoke(c) { return alpha(c, glass) }
     /// A colour of the tokens as QML reads it: CSS writes the opacity last (#rrggbbaa), QML first
     /// (#aarrggbb), so the scrim would turn into a clear blue.
@@ -172,8 +172,43 @@ QtObject {
 
     // ------------------------------------------------------------ opacity
 {{opac}}
-    /// The hair line around smoked glass
+    /// The hair line around a floating surface
     readonly property color glassEdge: alpha(text, glassLine)
+    /// What lies on a plate, each the text colour at the opacity of its token: a row under the pointer
+    /// and the chosen one, what is typed into or pressed, at rest and under the pointer, the line
+    /// between two rows
+    readonly property color rowOver: alpha(text, layRow)
+    readonly property color chosen: alpha(text, layChosen)
+    readonly property color fieldGround: alpha(text, layField)
+    readonly property color fieldOver: alpha(text, layFieldOver)
+    readonly property color rowLine: alpha(text, layLine)
+
+    // ------------------------------------------------------------ the light of the sky
+    // One light shines on everything: the sun or the moon of the picture on the desktop (Lit, Phase,
+    // Ruler). What is on, chosen or under the hand is lit by it; the accent is left for "now" and "wrong".
+    /// Where they stand: { sun: { x, y, alt }, moon: { x, y, alt, lit } }, x and y as shares of the
+    /// picture, alt in degrees over the horizon, lit the share of the moon that shines. The shell
+    /// writes it; without it the stars shine.
+    property var sky: null
+    readonly property real sunAlt: sky ? sky.sun.alt : -30
+    /// The sun is so far down that no red is left
+    readonly property bool night: sunAlt <= -11
+    readonly property bool moonUp: !!sky && sky.moon.alt > 0
+    /// Where the light comes from, as a place in the picture: the sun, the red of the evening over the
+    /// place where it went down, the moon, or from above
+    readonly property point lightAt: {
+        if (!sky) return Qt.point(0.3, 0.2)
+        if (sunAlt > -1) return Qt.point(sky.sun.x, sky.sun.y)
+        if (!night) return Qt.point(Math.min(0.9, Math.max(0.1, sky.sun.x)), 0.6)
+        return moonUp ? Qt.point(sky.moon.x, sky.moon.y) : Qt.point(0.62, -0.1)
+    }
+    readonly property color light: {
+        if (sunAlt > 0) return mix(lightLow, lightDay, Math.min(1, sunAlt / 10))
+        if (!night) return mix(lightDusk, lightLow, 1 + sunAlt / 11)
+        return moonUp ? lightMoon : lightStars
+    }
+    /// How strong it is, 0 to 1: a thin moon gives less than a full one
+    readonly property real lightPower: !night ? 1 : moonUp ? 0.62 + 0.38 * sky.moon.lit : 0.5
 
     // ------------------------------------------------------------ motion
     // Direct manipulation (motion.md): how far the pointer reaches and what follows it, on the one

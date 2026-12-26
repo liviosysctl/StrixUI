@@ -1,4 +1,4 @@
-// Two to four short options, one always chosen. The labels never move; the accent thumb glides.
+// Two to four short options, one always chosen. The labels never move; the thumb (Thumb) runs to the chosen one.
 // model: ["Dark", "Light"] or [{ text: "Light", enabled: false, icon: "sun" }]
 // A press chooses at once. Where `currentIndex` is bound to a value it stays bound, so it follows the
 // value when that changes from elsewhere.
@@ -25,21 +25,13 @@ Rectangle {
     implicitWidth: row.implicitWidth + 2 * inset
     implicitHeight: Theme.control
     radius: Theme.radiusMd
-    color: Theme.surfaceSunken
-    border.width: Theme.lineHair
-    border.color: Theme.borderStrong
+    color: Theme.fieldGround
 
-    Rectangle {
-        id: thumb
-        readonly property Item at: rep.count > root.currentIndex ? rep.itemAt(root.currentIndex) : null
-        x: at ? at.x + root.inset : root.inset
+    Thumb {
         y: root.inset
-        width: at ? at.width : 0
         height: root.height - 2 * root.inset
-        radius: Theme.radiusMd - root.inset
-        color: Theme.accent
-        Behavior on x { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeInOut } }
-        Behavior on width { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeInOut } }
+        off: root.inset
+        at: rep.count > root.currentIndex ? rep.itemAt(root.currentIndex) : null
     }
 
     Row {
@@ -71,9 +63,9 @@ Rectangle {
                     Label {
                         id: label
                         text: seg.e.text
-                        textStyle: "caption"
+                        textStyle: "label"
                         font.weight: Font.Medium
-                        color: seg.selected ? Theme.inkOnAccent : seg.hovered ? Theme.text : Theme.textMuted
+                        color: seg.selected ? Theme.text : seg.hovered ? Theme.text : Theme.textMuted
                         anchors.verticalCenter: parent.verticalCenter
                         Behavior on color { ColorAnimation { duration: Theme.durBase } }
                     }

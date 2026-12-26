@@ -25,8 +25,6 @@ Item {
         elevation: "window"
         // A window rounds like a control: its content runs to its edge
         radius: Theme.radiusMd
-        borderColor: root.active ? Theme.borderActive : Theme.glassEdge
-        Behavior on borderColor { ColorAnimation { duration: Theme.durSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeInOut } }
         clip: true
 
         Item {
@@ -38,7 +36,7 @@ Item {
                 x: Theme.space3
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: Theme.space2
-                Label { text: root.title; textStyle: "subtitle"; color: Theme.accentText; anchors.verticalCenter: parent.verticalCenter }
+                Label { text: root.title; textStyle: "subtitle"; anchors.verticalCenter: parent.verticalCenter }
                 Label { text: root.subtitle; textStyle: "caption"; color: Theme.textMuted; anchors.verticalCenter: parent.verticalCenter }
             }
             Row {

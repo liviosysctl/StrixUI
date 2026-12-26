@@ -46,28 +46,19 @@ T.ItemDelegate {
             visible: control.detail !== ""
             text: control.detail
             textStyle: "caption"
-            color: Theme.textFaint
+            color: control.selected ? Theme.text : Theme.textFaint
             anchors.verticalCenter: parent.verticalCenter
         }
     }
 
     background: Rectangle {
         radius: Theme.radiusMd
-        color: control.hovered && !(control.glide && control.selected) || control.selected && !control.glide ? Theme.surfaceRaised : "transparent"
+        color: control.hovered && !(control.glide && control.selected) || control.selected && !control.glide ? (control.selected ? Theme.chosen : Theme.rowOver) : "transparent"
         Behavior on color { ColorAnimation { duration: Theme.durFast } }
         // A press nearby runs past it
         Echo { radius: parent.radius }
 
-        Rectangle {
-            anchors.verticalCenter: parent.verticalCenter
-            width: Theme.lineBold
-            height: control.selected && !control.glide ? Theme.icon : 0
-            radius: width / 2
-            color: Theme.accent
-            opacity: control.selected && !control.glide ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: Theme.durFast } }
-            Behavior on height { NumberAnimation { duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
-        }
+        Lit { visible: control.selected && !control.glide; radius: Theme.radiusMd; lies: 2.4; dust: 1.4; answers: false }
         FocusRing { target: control }
     }
 }

@@ -1,5 +1,5 @@
-// One hit of Search: symbol, the name with the matched letters bold, where it lives as a second
-// line ("Settings › Display"), and at the right what Enter does or its keys.
+// One hit of a search inside an app, on one line: symbol, the name with the matched letters bold,
+// and at the right where it lives, what Enter does or its keys.
 // kind "command" writes the name as a shell line with "$ " in front.
 import QtQuick
 import QtQuick.Templates as T
@@ -22,6 +22,7 @@ T.ItemDelegate {
     property bool selected: highlighted
     /// The selected look comes from a Glide that moves between the rows
     property bool glide: false
+    readonly property bool lit: hovered || selected
     // The chosen hit shows its keys being pressed
     onSelectedChanged: if (selected) caps.strike()
 
@@ -33,57 +34,47 @@ T.ItemDelegate {
     }
 
     implicitWidth: 552
-    implicitHeight: Theme.control + Theme.space3
-    leftPadding: Theme.space2
-    rightPadding: Theme.space2
+    implicitHeight: 42
+    leftPadding: 20
+    rightPadding: 20
     hoverEnabled: true
 
-    contentItem: Row {
-        spacing: Theme.space2
-        Icon { name: control.iconName; hovered: control.hovered || control.selected; color: control.selected || control.hovered ? Theme.text : Theme.textMuted; anchors.verticalCenter: parent.verticalCenter }
-        Column {
-            width: parent.width - Theme.icon - tailRow.width - 2 * parent.spacing
-            anchors.verticalCenter: parent.verticalCenter
-            Label {
-                width: parent.width
-                textFormat: Text.StyledText
-                text: (control.kind === "command" ? "<font color='" + Theme.accentText + "'>$ </font>" : "") + control.marked(control.text, control.hits)
-                color: control.kind === "command" || control.selected || control.hovered ? Theme.text : Theme.textMuted
-                elide: Text.ElideRight
-            }
-            Label {
-                visible: control.path.length > 0
-                width: parent.width
-                text: control.path.join("  ›  ")
-                textStyle: "caption"
-                color: Theme.textMuted
-                elide: Text.ElideRight
-            }
+    contentItem: Item {
+        Icon { id: sign; name: control.iconName; hovered: control.lit; color: control.lit ? Theme.text : Theme.textMuted; anchors.verticalCenter: parent.verticalCenter }
+        Label {
+            id: title
+            anchors { left: sign.right; leftMargin: Theme.space3 + 2; verticalCenter: parent.verticalCenter }
+            width: Math.min(implicitWidth, (parent.width - x) * (control.path.length > 0 ? 0.7 : 1))
+            textFormat: Text.StyledText
+            text: (control.kind === "command" ? "<font color='" + Theme.accentText + "'>$ </font>" : "") + control.marked(control.text, control.hits)
+            color: control.lit ? Theme.text : Theme.alpha(Theme.text, 0.86)
+            elide: Text.ElideRight
+        }
+        Label {
+            anchors { left: title.right; leftMargin: Theme.space5; right: tail.left; rightMargin: tail.width > 0 ? Theme.space4 : 0; verticalCenter: parent.verticalCenter }
+            horizontalAlignment: Text.AlignRight
+            text: control.path.join("  ›  ")
+            textStyle: "caption"
+            color: control.lit ? Theme.textMuted : Theme.alpha(Theme.textMuted, 0.75)
+            elide: Text.ElideRight
         }
         Row {
-            id: tailRow
+            id: tail
             spacing: Theme.space2
-            anchors.verticalCenter: parent.verticalCenter
+            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
             Label { visible: control.enterText !== "" && control.selected; text: control.enterText; textStyle: "micro"; color: Theme.textMuted; anchors.verticalCenter: parent.verticalCenter }
             KeyCaps { id: caps; keys: control.keys; ink: Theme.textFaint; anchors.verticalCenter: parent.verticalCenter }
         }
     }
 
+    leftInset: Theme.space2
+    rightInset: Theme.space2
     background: Rectangle {
         radius: Theme.radiusMd
-        color: control.hovered && !(control.glide && control.selected) || control.selected && !control.glide ? Theme.surfaceRaised : "transparent"
+        color: control.lit && !(control.glide && control.selected) ? Theme.chosen : "transparent"
         Behavior on color { ColorAnimation { duration: Theme.durFast } }
         // A press nearby runs past it
         Echo { radius: parent.radius }
-        Rectangle {
-            anchors.verticalCenter: parent.verticalCenter
-            width: Theme.lineBold
-            height: control.selected && !control.glide ? Theme.icon : 0
-            radius: width / 2
-            color: Theme.accent
-            opacity: control.selected && !control.glide ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: Theme.durFast } }
-            Behavior on height { NumberAnimation { duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
-        }
+        Lit { visible: control.selected && !control.glide; radius: Theme.radiusMd; lies: 2.4; dust: 1.4; answers: false }
     }
 }

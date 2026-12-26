@@ -13,17 +13,22 @@ use serde_json::{Map, Value};
 /// A theme's colour tokens in the order they are derived
 pub type Tokens = Vec<(String, String)>;
 
-/// The grounds of the light variant: smoked glass on dark grey instead of black, and the faint text
-/// one step lighter so it keeps 4.5:1 on them
+/// The grounds of the light variant: a warm dark grey instead of black, one sheet for the frame and
+/// everything that grows out of it as in the dark one, and the faint text one step lighter so it
+/// keeps 4.5:1 on them
 const LIGHT_GROUNDS: [(&str, &str); 7] = [
-    ("background", "#101011"),
-    ("surface", "#1b1b1c"),
-    ("surface-raised", "#242425"),
-    ("surface-sunken", "#0c0c0d"),
-    ("border", "#3a3a3c"),
-    ("border-strong", "#7c7872"),
-    ("text-faint", "#8a857e"),
+    ("background", "#1d1b19"),
+    ("surface", "#1d1b19"),
+    ("surface-raised", "#292623"),
+    ("surface-sunken", "#161412"),
+    ("border", "#383430"),
+    ("border-strong", "#5d5650"),
+    ("text-faint", "#949088"),
 ];
+
+/// The stronger line sets off a heading, a badge or a tooltip. No control rests on it: fields, buttons
+/// and choices are a raised ground with light on the edge, and the ring of a radio button is text-faint
+pub const BORDER_STRONG: f64 = 1.65;
 
 /// The colour of an error, and the one it takes where the accent is red as well
 const ERROR: &str = "#ff6b78";
@@ -108,10 +113,20 @@ impl Gods {
         let ba = border_active(&t);
         set(&mut t, "border-active", ba);
         follow(&mut t);
+        self.keep_error(id, &mut t);
         t
     }
 
-    /// The light variant of a god's theme: the same colours on neutral dark grey grounds, one step
+    /// The default theme names its error by hand, in both variants
+    fn keep_error(&self, id: &str, t: &mut Tokens) {
+        if id == self.default
+            && let Some((_, own)) = self.base.iter().find(|(k, _)| k == "error")
+        {
+            set(t, "error", own.clone());
+        }
+    }
+
+    /// The light variant of a god's theme: the same colours on warm dark grey grounds, one step
     /// lighter than the dark ones. The accent text and the focus ring are made again for these
     /// grounds.
     pub fn light(&self, id: &str) -> Tokens {
@@ -130,6 +145,8 @@ impl Gods {
             set(&mut t, "accent-hover", oklch(la + 0.04, ca, ha));
             set(&mut t, "accent-pressed", oklch(la - 0.05, ca, ha));
         }
+        let cursor = get(&t, "accent").to_string();
+        set(&mut t, "cursor", cursor);
         let (la, ca, ha) = to_oklch(get(&t, "accent"));
         let raised = get(&t, "surface-raised").to_string();
         set(
@@ -141,6 +158,7 @@ impl Gods {
         let ba = border_active(&t);
         set(&mut t, "border-active", ba);
         follow(&mut t);
+        self.keep_error(id, &mut t);
         t
     }
 
@@ -160,7 +178,7 @@ impl Gods {
         let mut t = Tokens::new();
         for (k, c) in [
             ("background", 0.010),
-            ("surface", 0.011),
+            ("surface", 0.010),
             ("surface-raised", 0.012),
             ("surface-sunken", 0.008),
             ("border", 0.016),
@@ -236,7 +254,7 @@ impl Gods {
         };
         chk("text-faint", own("text-faint"), &s[..2], 4.5);
         chk("error", get(t, "error"), &s, 4.5);
-        chk("border-strong", own("border-strong"), &s, 3.0);
+        chk("border-strong", own("border-strong"), &s, BORDER_STRONG);
         chk(
             "accent-text",
             get(t, "accent-text"),

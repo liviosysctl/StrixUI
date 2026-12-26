@@ -7,7 +7,7 @@
 //! ```
 //! let theme = strix_design::default_theme();
 //! assert_eq!(theme.id, "saturnus");
-//! assert_eq!(theme.colors.accent.hex(), "#c8102e");
+//! assert_eq!(theme.colors.accent.hex(), "#c43a24");
 //! assert!(theme.colors.text.contrast(theme.colors.background) >= 4.5);
 //! let plate = &strix_design::default_album().plates[0];
 //! assert!(strix_design::theme(plate.theme).is_some());

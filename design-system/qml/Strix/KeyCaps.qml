@@ -23,9 +23,9 @@ Row {
             implicitWidth: Math.max(Theme.mark, k.implicitWidth + 2 * Theme.space1)
             implicitHeight: Theme.mark
             radius: Theme.radiusSm
-            color: Theme.alpha(Theme.text, 0.1 * down)
+            color: Theme.alpha(Theme.text, 0.06 + 0.1 * down)
             border.width: Theme.lineHair
-            border.color: down > 0.5 ? Theme.borderStrong : Theme.border
+            border.color: Theme.alpha(Theme.text, 0.07)
             transform: Translate { y: cap.down }
             Label { id: k; anchors.centerIn: parent; text: cap.modelData; textStyle: "micro"; color: cap.down > 0.5 ? Theme.text : root.ink }
 

@@ -23,7 +23,7 @@ T.RadioButton {
         radius: height / 2
         color: Theme.surfaceSunken
         border.width: Theme.lineHair
-        border.color: control.checked ? Theme.accentText : Theme.borderStrong
+        border.color: control.checked ? Theme.accentText : Theme.textFaint
 
         Rectangle {
             anchors.centerIn: parent

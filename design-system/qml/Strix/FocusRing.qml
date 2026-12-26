@@ -1,28 +1,35 @@
-// The one focus ring: 2px in `focus` after a 2px gap in `background`. Shown only for keyboard focus.
-// It surrounds its parent (a control's background or indicator); `target` is the control whose focus counts.
+// The one focus ring: four round corners that close in on what has the keyboard. With `hovers` they come
+// for the pointer too, fainter. It surrounds its parent (a control's background or indicator); `target`
+// is the control whose focus counts.
 import QtQuick
 
-Rectangle {
+Item {
     id: ring
 
     property var target: parent
     property real targetRadius: Theme.radiusMd
+    property real radius: targetRadius + 5
+    property bool hovers: false
+
+    readonly property bool keyed: !!target && !!target.visualFocus
+    readonly property bool near: hovers && !!target && !!target.hovered && !target.down
+    property real here: keyed || near ? 1 : 0
+    Behavior on here { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
 
     anchors.fill: parent
-    anchors.margins: -4
-    radius: targetRadius + 4
-    color: "transparent"
-    border.width: 2
-    border.color: Theme.focus
-    visible: !!target && !!target.visualFocus
+    anchors.margins: -5
+    visible: here > 0.01
     z: 10
 
-    Rectangle {
+    ShaderEffect {
         anchors.fill: parent
-        anchors.margins: 2
-        radius: Math.max(0, ring.radius - 2)
-        color: "transparent"
-        border.width: 2
-        border.color: Theme.background
+        anchors.margins: -6 * (1 - ring.here)
+        opacity: ring.here
+        property size size: Qt.size(width, height)
+        property real radius: Math.min(ring.radius, width / 2, height / 2)
+        property real arm: 5
+        property real wide: ring.keyed ? 2 : 1.5
+        property color ink: ring.keyed ? Theme.text : Theme.alpha(Theme.light, 0.75)
+        fragmentShader: Qt.resolvedUrl("corners.frag.qsb")
     }
 }

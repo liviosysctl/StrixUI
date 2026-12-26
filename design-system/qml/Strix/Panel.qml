@@ -24,29 +24,28 @@ Surface {
     implicitHeight: sections.y + sections.height + inset
     inset: Theme.space2
     stage: true
+    hangs: joins === "hang"
     squareTopLeft: joins === "left" || joins === "both"
     squareTopRight: joins === "right" || joins === "both"
 
-    Row {
+    Column {
         id: head
         x: root.inset + Theme.space2
         y: root.inset + Theme.space1
-        spacing: Theme.space2
-        // A long reading (the name of a network) is cut short, so the words beside it stay
-        Label {
-            id: big
-            text: root.reading
-            textStyle: "emblem"
-            elide: Text.ElideRight
-            width: Math.min(implicitWidth, root.width - 2 * head.x - aside.width - beside.width - 2 * Theme.space2)
+        width: root.width - 2 * x
+        // A long reading (the name of a network) is cut short, so the control beside it stays
+        Row {
+            spacing: Theme.space1
+            Label {
+                id: big
+                text: root.reading
+                textStyle: "emblem"
+                elide: Text.ElideRight
+                width: Math.min(implicitWidth, head.width - aside.width - sign.width - 2 * Theme.space2)
+            }
+            Label { id: sign; anchors.baseline: big.baseline; text: root.unit; textStyle: "title"; color: Theme.textMuted }
         }
-        Column {
-            id: beside
-            anchors.bottom: big.bottom
-            anchors.bottomMargin: Theme.space1
-            Label { text: root.unit; textStyle: "caption"; color: Theme.textMuted; visible: text !== "" }
-            Label { text: root.caption; textStyle: "caption"; color: Theme.textMuted }
-        }
+        Label { visible: text !== ""; width: parent.width; text: root.caption; textStyle: "caption"; color: Theme.textMuted; elide: Text.ElideRight }
     }
     Item {
         id: aside

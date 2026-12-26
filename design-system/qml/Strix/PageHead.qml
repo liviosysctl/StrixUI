@@ -30,15 +30,15 @@ Item {
     Column {
         id: beside
         anchors.left: big.right
-        anchors.leftMargin: Theme.space3
+        anchors.leftMargin: Theme.space4
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: Theme.space1
+        anchors.bottomMargin: Theme.space2 - 1
         Label { visible: root.unit !== ""; text: root.unit; textStyle: "caption"; color: Theme.textMuted }
         Label {
             width: Math.min(implicitWidth, root.room - big.width - Theme.space3)
             visible: root.caption !== ""
             text: root.caption
-            textStyle: "caption"
+            textStyle: "body"
             color: Theme.textMuted
             wrapMode: Text.WordWrap
         }
@@ -47,7 +47,7 @@ Item {
         id: aside
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: Theme.space1
+        anchors.bottomMargin: Theme.space2 - 2
         width: childrenRect.width
         height: childrenRect.height
     }

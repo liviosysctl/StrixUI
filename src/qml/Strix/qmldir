@@ -86,3 +86,8 @@ Frost 1.0 Frost.qml
 SettingGroup 1.0 SettingGroup.qml
 PlateThumb 1.0 PlateThumb.qml
 AlbumPicker 1.0 AlbumPicker.qml
+Lit 1.0 Lit.qml
+Phase 1.0 Phase.qml
+Ruler 1.0 Ruler.qml
+Thumb 1.0 Thumb.qml
+Letters 1.0 Letters.qml

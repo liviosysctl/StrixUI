@@ -18,6 +18,8 @@ Item {
     property var columns: []
     /// The records: objects with the roles of the columns
     property var model: []
+    /// The height of a row
+    property int rowHeight: Theme.control + 4
     property string sortRole: ""
     property bool descending: false
     /// Index into the rows as shown; -1 for none
@@ -114,7 +116,7 @@ Item {
             required property int index
             readonly property bool chosen: ListView.isCurrentItem
             width: ListView.view.width
-            height: Theme.control
+            height: root.rowHeight
             HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
             TapHandler {
                 onTapped: { list.currentIndex = row.index; list.forceActiveFocus() }
@@ -122,17 +124,12 @@ Item {
             }
             Rectangle {
                 anchors.fill: parent
-                color: row.chosen || hover.hovered ? Theme.surfaceRaised : "transparent"
+                radius: Theme.radiusMd
+                color: row.chosen ? Theme.chosen : hover.hovered ? Theme.rowOver : "transparent"
                 Behavior on color { ColorAnimation { duration: Theme.durFast } }
                 Echo { }
             }
-            Rectangle {
-                width: Theme.lineBold
-                height: parent.height
-                color: Theme.accent
-                opacity: row.chosen ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: Theme.durFast } }
-            }
+            Lit { visible: row.chosen; radius: Theme.radiusMd; lies: 2.4; dust: 1.4; answers: false }
             Row {
                 anchors.fill: parent
                 Repeater {
@@ -150,6 +147,19 @@ Item {
                         color: tone === "error" ? Theme.error : tone === "warning" ? Theme.warning : tone === "success" ? Theme.success : modelData.numeric ? Theme.textMuted : Theme.text
                         horizontalAlignment: modelData.numeric ? Text.AlignRight : Text.AlignLeft
                         elide: Text.ElideRight
+                        // How much of the whole it is, as strokes beside the figure
+                        Ruler {
+                            readonly property real part: modelData.share ? Math.min(100, row.modelData[modelData.share] || 0) : 0
+                            visible: !!modelData.share && parent.text !== ""
+                            x: Theme.space5
+                            width: parent.width - x - Theme.space3 - Theme.space7
+                            height: Theme.space3
+                            anchors.verticalCenter: parent.verticalCenter
+                            still: 1
+                            pitch: 5
+                            high: part / 100
+                            ink: part >= 85 ? Theme.accentText : Theme.alpha(Theme.text, 0.82)
+                        }
                     }
                 }
             }

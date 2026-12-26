@@ -1,8 +1,6 @@
-// The workspaces in the top bar, on a plate of smoked glass as high as every control: small dots,
-// used ones lighter, the current one a short accent bar. With `current` outside the dots (a desktop
-// that is none of them) the bar fades and the dots stand in the middle.
-// The bar moves elastically: its leading edge runs ahead and the trailing edge catches up. The dot
-// under the pointer grows where it stands.
+// The workspaces in the top bar as small moons: new where nothing is open, half where something is, full
+// for the one that is seen; the light moves from one to the other. The one under the pointer grows where
+// it stands. With `current` outside the row (a desktop that is none of them) none is full.
 // With Quickshell bind count, current and used to Hyprland.workspaces (Quickshell.Hyprland).
 import QtQuick
 
@@ -16,72 +14,39 @@ Item {
     property var used: []
     signal activated(int index)
 
-    readonly property int dot: 6
-    readonly property int wide: 3 * dot
+    readonly property int dot: 11
     readonly property int gap: dot
     readonly property int pad: Theme.space3
-    property int previous: current
-    /// One of the dots is the current one
-    readonly property bool lit: current >= 0 && current < count
 
-    function slotX(i) { return pad + i * (dot + gap) }
-
-    implicitWidth: 2 * pad + count * dot + (count - 1) * gap + wide - dot
+    implicitWidth: 2 * pad + count * dot + (count - 1) * gap
     implicitHeight: Theme.control
 
-    Surface { anchors.fill: parent; elevation: "pop" }
-
-    onCurrentChanged: {
-        const forward = current > previous
-        previous = current
-        // Asked here, not from `lit`: that binding may still hold the value from before
-        if (current < 0 || current >= count) return
-        const l = slotX(current)
-        leftEdge.to = l
-        rightEdge.to = l + wide
-        // the edge in the direction of travel goes first
-        leftEdge.duration = forward ? Theme.durBase : Theme.durFast
-        rightEdge.duration = forward ? Theme.durFast : Theme.durBase
-        leftEdge.restart()
-        rightEdge.restart()
-    }
-
     Repeater {
-        id: dots
         model: root.count
-        Rectangle {
+        Item {
+            id: slot
+            required property int index
             readonly property bool here: index === root.current
-            x: root.slotX(index) + (!root.lit ? (root.wide - root.dot) / 2 : index > root.current ? root.wide - root.dot : 0)
-            y: (root.height - height) / 2
-            width: root.dot
-            height: root.dot
-            radius: root.dot / 2
-            scale: hh.hovered && !here ? 1.6 : 1
-            color: hh.hovered ? Theme.text : root.used.indexOf(index) >= 0 ? Theme.textMuted : Theme.borderStrong
-            Behavior on x { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeInOut } }
-            Behavior on color { ColorAnimation { duration: Theme.durBase } }
-            Behavior on scale { NumberAnimation { duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeSpring } }
+            readonly property bool holds: root.used.indexOf(index) >= 0
+            x: root.pad + index * (root.dot + root.gap) - root.gap / 2
+            width: root.dot + root.gap
+            height: root.height
+            Phase {
+                anchors.centerIn: parent
+                width: root.dot
+                height: root.dot
+                full: slot.here ? 1 : slot.holds ? 0.5 : 0
+                ink: slot.here ? Theme.light : Theme.text
+                opacity: slot.here || hh.hovered ? 1 : 0.62
+                ring: Theme.alpha(Theme.text, 0.55)
+                glow: slot.here ? 1.2 : 0
+                scale: hh.hovered && !slot.here ? 1.35 : 1
+                Behavior on full { NumberAnimation { duration: Theme.durSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeInOut } }
+                Behavior on opacity { NumberAnimation { duration: Theme.durFast } }
+                Behavior on scale { NumberAnimation { duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeSpring } }
+            }
             HoverHandler { id: hh; cursorShape: Qt.PointingHandCursor }
-            TapHandler { onTapped: root.activated(index) }
+            TapHandler { onTapped: root.activated(slot.index) }
         }
     }
-
-    Rectangle {
-        id: pill
-        // the two edges, moved by leftEdge and rightEdge
-        property real l: root.pad
-        property real r: root.pad + root.wide
-        Component.onCompleted: { l = root.slotX(root.lit ? root.current : 0); r = l + root.wide }
-        opacity: root.lit ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Theme.durFast } }
-        x: l
-        y: (root.height - height) / 2
-        width: Math.max(root.dot, r - l)
-        height: root.dot
-        radius: root.dot / 2
-        color: Theme.accent
-    }
-
-    NumberAnimation { id: leftEdge; target: pill; property: "l"; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut }
-    NumberAnimation { id: rightEdge; target: pill; property: "r"; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut }
 }

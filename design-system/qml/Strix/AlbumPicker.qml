@@ -52,8 +52,15 @@ FocusScope {
         e.accepted = true
     }
 
-    // A press beside the picker closes it
-    TapHandler { onTapped: root.closed() }
+    /// The point stands on a card or on the tray
+    function taken(x, y) {
+        const on = item => item.contains(item.mapFromItem(root, x, y))
+        for (let i = 0; i < cards.count; i++) if (on(cards.itemAt(i))) return true
+        return on(tray)
+    }
+
+    // A press beside the picker closes it. The cards and the tray let a press through to here
+    TapHandler { onTapped: at => { if (!root.taken(at.position.x, at.position.y)) root.closed() } }
 
     // The albums: the row glides so the card that is looked at stands in the middle
     Item {
@@ -90,12 +97,10 @@ FocusScope {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: row.bottom
         anchors.topMargin: Theme.space5
-        width: Math.min(parent.width - 2 * Theme.space5, 780)
+        width: Math.min(parent.width - 2 * Theme.space5, 880)
         height: col.implicitHeight + 2 * inset
         inset: Theme.space3
         stage: true
-        // A press on the tray is not a press beside the picker
-        TapHandler { }
         Column {
             id: col
             x: tray.inset

@@ -13,19 +13,19 @@ T.AbstractButton {
     HoverHandler { cursorShape: Qt.PointingHandCursor }
 
     property string iconName
-    /// What it switches is on: the symbol and the word take the accent
+    /// What it switches is on: it lies in the light, and the symbol takes the accent
     property bool on: false
     /// What it opened is open: it stays lit
     property bool open: false
     /// Nothing to report (offline, switched off): the symbol and the word step back
     property bool faint: false
-    /// Smoked glass of its own. Off for a chip that stands on a plate
+    /// A plate of its own. Off for a chip that stands on one, or on the frame
     property bool plate: true
     /// More than a symbol and a word: what is put inside follows them in the row
     default property alias extra: row.data
 
     readonly property bool lit: hovered || visualFocus || open
-    readonly property color ink: on ? Theme.accentText : faint && !lit ? Theme.textFaint : Theme.text
+    readonly property color ink: on ? Theme.light : faint && !lit ? Theme.textFaint : Theme.text
     readonly property color symbolInk: on ? Theme.accentText : faint && !lit ? Theme.textFaint : lit ? Theme.text : Theme.textMuted
 
     implicitHeight: Theme.control
@@ -75,7 +75,8 @@ T.AbstractButton {
             visible: !control.plate
             anchors.fill: parent
             radius: Theme.radiusMd
-            color: control.lit ? Theme.surfaceRaised : "transparent"
+            color: control.lit ? Theme.fieldOver : control.on ? Theme.chosen : "transparent"
+            Lit { visible: control.on; radius: parent.radius; lies: 1.8; dust: 0; answers: false }
             Behavior on color { ColorAnimation { duration: Theme.durFast } }
             Echo { radius: parent.radius }
         }

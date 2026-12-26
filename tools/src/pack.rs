@@ -24,7 +24,7 @@
 //!     licence = "public domain"            # public domain or CC0 only
 
 use crate::colour::{contrast, oklch, to_oklch};
-use crate::gods::{Gods, get, lighten_to, max_luminance};
+use crate::gods::{BORDER_STRONG, Gods, get, lighten_to, max_luminance};
 use crate::targets::{self, REQUIRED, TERMINAL, Table};
 use crate::wallpapers::{self, Disc, Mode, Print};
 use crate::{Src, py, read, read_json, write};
@@ -127,7 +127,7 @@ fn checks(id: &str, tab: &Table) -> Vec<String> {
             ("accent-text", 4.5),
             ("error", 4.5),
             ("focus", 3.0),
-            ("border-strong", 3.0),
+            ("border-strong", BORDER_STRONG),
         ] {
             need(format!("{fg} on {g}"), tab.c(fg), tab.c(g), min);
         }

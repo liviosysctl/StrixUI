@@ -48,8 +48,8 @@ Column {
                 readonly property bool isToday: modelData.toDateString() === root.today.toDateString()
                 width: Theme.control
                 height: Theme.control
-                radius: Theme.radiusMd
-                color: isToday ? Theme.accent : tap.hovered ? Theme.surfaceRaised : "transparent"
+                radius: height / 2
+                color: isToday ? Theme.light : tap.hovered ? Theme.surfaceRaised : "transparent"
                 opacity: out ? 0.6 : 1
                 HoverHandler { id: tap }
                 TapHandler { onTapped: root.picked(modelData) }
@@ -59,7 +59,7 @@ Column {
                     text: modelData.getDate()
                     textStyle: "caption"
                     font.weight: cell.isToday ? Font.DemiBold : Font.Normal
-                    color: cell.isToday ? Theme.inkOnAccent : cell.out ? Theme.textFaint : tap.hovered ? Theme.text : Theme.textMuted
+                    color: cell.isToday ? Theme.inkOnLight : cell.out ? Theme.textFaint : tap.hovered ? Theme.text : Theme.textMuted
                 }
             }
         }

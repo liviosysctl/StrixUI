@@ -4,7 +4,7 @@
   {
    "id": "saturnus",
    "name": "Saturnus",
-   "accent": "#c8102e",
+   "accent": "#c43a24",
    "description": "Strix red. Saturn, lord of time and of the night hours; the default."
   },
   {
@@ -79,25 +79,26 @@
   }
  ],
  "base": {
-  "background": "#080707",
-  "surface": "#0e0d0c",
-  "surface-raised": "#161412",
-  "surface-sunken": "#050404",
-  "accent": "#c8102e",
-  "accent-hover": "#dc1f3d",
-  "accent-pressed": "#a50d26",
-  "accent-soft": "#2a0c12",
-  "accent-text": "#f2556a",
+  "background": "#0b0a09",
+  "surface": "#0b0a09",
+  "surface-raised": "#181513",
+  "surface-sunken": "#080706",
+  "accent": "#c43a24",
+  "accent-hover": "#d0432b",
+  "accent-pressed": "#9e2c1b",
+  "accent-soft": "#331410",
+  "accent-text": "#ff8a6b",
   "on-accent": "#ffffff",
-  "focus": "#e8324a",
-  "cursor": "#c8102e",
-  "selection": "#3a1219",
-  "border": "#2a2724"
+  "focus": "#ff8a6b",
+  "cursor": "#c43a24",
+  "selection": "#42170f",
+  "border": "#26221f",
+  "error": "#f8875a"
  },
  "fixed": {
-  "text": "#ece6da",
-  "text-muted": "#a09a8f",
+  "text": "#f3e9df",
+  "text-muted": "#b3a69c",
   "text-faint": "#847f78",
-  "border-strong": "#6e6a63"
+  "border-strong": "#443d38"
  }
 }

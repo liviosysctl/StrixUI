@@ -33,7 +33,7 @@ Row {
             anchors.bottom: parent.bottom
             width: parent.width
             height: parent.height * Math.max(0, Math.min(1, root.value)) * root.fill
-            color: root.hot ? Theme.accent : Theme.text
+            color: root.hot ? Theme.light : Theme.text
             Behavior on height { enabled: !fillAgain.running; NumberAnimation { duration: Theme.durSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
             Behavior on color { ColorAnimation { duration: Theme.durFast } }
         }

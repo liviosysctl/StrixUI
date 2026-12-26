@@ -38,7 +38,7 @@ Rectangle {
     border.color: Theme.border
     clip: true
 
-    FontMetrics { id: metrics; font.family: Theme.mono; font.pixelSize: 12 }
+    FontMetrics { id: metrics; font.family: Theme.styles.code.family; font.pixelSize: Theme.styles.code.pixelSize }
 
     Item {
         id: head

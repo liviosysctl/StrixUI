@@ -13,6 +13,11 @@ Column {
     property string error
     property string shape: "box"
     property string iconName
+    /// The height of the field and the text style of what is written in it
+    property int size: Theme.control
+    property string textStyle: "body"
+    /// Drawn as a field; false where the plate it stands on is the field already (a search)
+    property bool ruled: true
     property alias text: field.text
     property alias placeholderText: field.placeholderText
     property alias echoMode: field.echoMode
@@ -38,19 +43,19 @@ Column {
     Rectangle {
         id: box
         width: parent.width
-        height: Theme.control
+        height: root.size
         radius: root.shape === "line" ? 0 : Theme.radiusMd
-        // A well in the glass: the plate shows through it, darker, so a field on glass is no hole
-        color: root.shape === "line" ? "transparent" : Theme.alpha(Theme.surfaceSunken, field.activeFocus ? 0.7 : 0.5)
-        border.width: root.shape === "line" ? 0 : Theme.lineHair
-        border.color: root.error !== "" ? Theme.error : field.activeFocus ? Theme.focus : hover.hovered ? Theme.textMuted : Theme.alpha(Theme.text, 0.28)
-        Behavior on border.color { ColorAnimation { duration: Theme.durFast } }
+        // Raised a little from the plate; with the keyboard in it more of the light lies on it
+        color: root.shape === "line" || !root.ruled ? "transparent" : field.activeFocus ? Theme.fieldOver : Theme.fieldGround
+        border.width: root.shape !== "line" && root.error !== "" ? Theme.lineHair : 0
+        border.color: Theme.error
 
+        Lit { visible: root.shape !== "line" && root.ruled; radius: parent.radius; dust: field.activeFocus ? 1.5 : 0; lies: field.activeFocus ? 2.6 : 0.6; answers: false }
         HoverHandler { id: hover }
 
         // the line style: only the bottom edge; focus draws a second line out from the middle
         Rectangle {
-            visible: root.shape === "line"
+            visible: root.shape === "line" && root.ruled
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
             height: Theme.lineHair
             color: hover.hovered ? Theme.textMuted : Theme.borderStrong
@@ -70,7 +75,7 @@ Column {
         Row {
             id: inside
             anchors.fill: parent
-            anchors.leftMargin: root.shape === "line" ? 0 : Theme.space2
+            anchors.leftMargin: root.shape === "line" || !root.ruled ? 0 : Theme.space3
             anchors.rightMargin: anchors.leftMargin
             spacing: Theme.space2
 
@@ -89,17 +94,19 @@ Column {
                 placeholderTextColor: Theme.textFaint
                 selectionColor: Theme.accentSoft
                 selectedTextColor: Theme.text
-                font.family: Theme.sans
-                font.pixelSize: Theme.styles.body.pixelSize
-                font.letterSpacing: echoMode === TextInput.Password && length > 0 ? 3.6 : 0
+                font.family: Theme.styles[root.textStyle].family
+                font.weight: Theme.styles[root.textStyle].weight
+                font.pixelSize: Theme.styles[root.textStyle].pixelSize
+                font.letterSpacing: root.textStyle !== "body" ? 0.4 : echoMode === TextInput.Password && length > 0 ? 3.6 : 0
                 passwordCharacter: "•"
                 padding: 0
-                cursorDelegate: Rectangle { width: 1; color: Theme.accent; visible: field.cursorVisible }
+                cursorDelegate: Rectangle { width: root.textStyle === "body" ? 1 : 2; color: Theme.light; visible: field.cursorVisible }
                 onAccepted: root.accepted()
                 background: Label {
                     visible: !field.length && !field.preeditText
                     height: field.height
                     text: field.placeholderText
+                    textStyle: root.textStyle
                     color: Theme.textFaint
                     elide: Text.ElideRight
                 }

@@ -171,6 +171,9 @@ pub fn icons(src: &Src, names: &Value) -> Vec<(String, String)> {
         .collect()
 }
 
+/// The red the eyes of the owl are drawn in, in src/logo/
+const OWL_EYES: &str = "#c8102e";
+
 pub struct Build<'a> {
     pub src: &'a Src,
     pub out: &'a Path,
@@ -268,14 +271,13 @@ pub fn build(b: &Build, gods: &Gods, palette: &tokens::Palette) {
             );
         }
         // one owl per god, the drawing and the reduced one for small sizes: the eyes in the accent of the theme
-        let red = crate::gods::get(&gods.colours(&gods.default), "accent").to_string();
         for stem in ["strix-owl", "strix-owl-small"] {
             let owl = read(&src.root.join("logo").join(format!("{stem}.svg")));
             for g in &gods.gods {
                 let accent = crate::gods::get(&gods.colours(&g.id), "accent").to_string();
                 write(
                     &out.join("assets/Logo").join(format!("{stem}-{}.svg", g.id)),
-                    &owl.replace(&red, &accent),
+                    &owl.replace(OWL_EYES, &accent),
                 );
             }
         }

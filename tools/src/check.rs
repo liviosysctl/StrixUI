@@ -1,8 +1,16 @@
 //! strixui check: the contrast of every colour pair of the palette and of every god theme.
 
 use crate::colour::contrast;
-use crate::gods::Gods;
+use crate::gods::{BORDER_STRONG, Gods};
 use crate::tokens::Palette;
+
+const LIGHTS: [&str; 5] = [
+    "light-day",
+    "light-low",
+    "light-dusk",
+    "light-moon",
+    "light-stars",
+];
 
 /// A minimum as the old tools printed it: 3, 4.5
 fn min(x: f64) -> String {
@@ -35,9 +43,14 @@ pub fn palette(p: &Palette) -> usize {
     chk("warning", &s, 4.5);
     chk("success", &s, 4.5);
     chk("info", &s, 4.5);
-    chk("border-strong", &s, 3.0);
+    chk("border-strong", &s, BORDER_STRONG);
     chk("text-faint", &s, 4.5);
     chk("accent", &["background", "surface"], 3.0);
+    // The light of the sky as ink on a plate, and what is written on it
+    for k in LIGHTS {
+        chk(k, &s, 4.5);
+        chk("on-light", &[k], 4.5);
+    }
     let syntax: Vec<String> = p
         .colors
         .keys()

@@ -16,22 +16,22 @@ pub const SPACE_2: Px = 8;
 /// Padding of buttons and segments. Gap between tiled windows.
 pub const SPACE_3: Px = 12;
 /// Padding of panels, cards and windows. Side inset of the top bar.
-pub const SPACE_4: Px = 16;
+pub const SPACE_4: Px = 18;
 /// Padding of dialogs; gap between groups.
-pub const SPACE_5: Px = 24;
+pub const SPACE_5: Px = 26;
 /// Gap between sections.
-pub const SPACE_6: Px = 32;
+pub const SPACE_6: Px = 36;
 /// Outer margin of full-screen layouts.
-pub const SPACE_7: Px = 48;
+pub const SPACE_7: Px = 52;
 /// Left inset of the lock screen column.
-pub const SPACE_8: Px = 64;
+pub const SPACE_8: Px = 68;
 
-/// Marks: key caps, badges, the checkbox, a calendar day.
-pub const RADIUS_SM: Px = 6;
+/// Marks: key caps, badges.
+pub const RADIUS_SM: Px = 7;
 /// Every control, and every plate that holds controls at its edge: buttons, fields, list rows, wells, menus, tooltips, the plates of the top bar. Such a plate adds its inset.
-pub const RADIUS_MD: Px = 8;
+pub const RADIUS_MD: Px = 12;
 /// Plates that hold their content with padding: widgets, panels, dialogs, notifications, the cards and the tray of the theme picker.
-pub const RADIUS_LG: Px = 16;
+pub const RADIUS_LG: Px = 20;
 /// Switch, radio, count badges, progress.
 pub const RADIUS_PILL: Px = 999;
 
@@ -41,19 +41,19 @@ pub const LINE_HAIR: Px = 1;
 pub const LINE_BOLD: Px = 2;
 
 /// Height of everything that is pressed or typed into: buttons, fields, list rows, the buttons of the top bar.
-pub const CONTROL: Px = 30;
-/// Height of the small marks: key caps, badges, the switch.
-pub const MARK: Px = 18;
-/// Edge of an icon, of the checkbox and of the radio button.
-pub const ICON: Px = 16;
-/// What the top bar takes from the screen: the margin to the edge and one control.
-pub const BAR_HEIGHT: Px = 38;
+pub const CONTROL: Px = 36;
+/// Height of the small marks: key caps, badges, the ring of a checkbox.
+pub const MARK: Px = 20;
+/// Edge of an icon and of the radio button.
+pub const ICON: Px = 18;
+/// What the top bar takes from the screen: the upper side of the frame around the picture.
+pub const BAR_HEIGHT: Px = 42;
 /// Height of the dock at rest: a thin tab on the bottom edge.
 pub const DOCK_REST: Px = 5;
 /// Diameter of the lens on the wallpaper.
 pub const LENS: Px = 264;
 /// Edge of one cell of the widget grid. A widget covers whole cells; the gap between cells is space-2.
-pub const GRID_CELL: Px = 80;
+pub const GRID_CELL: Px = 88;
 
 /// Press feedback, menu hover.
 pub const DUR_INSTANT: Duration = Duration::from_millis(80);
@@ -97,12 +97,20 @@ pub const DIM_DISABLED: f32 = 0.4;
 pub const DIM_INACTIVE: f32 = 0.92;
 /// Wallpaper brightness under the lock screen and the theme picker.
 pub const DIM_WALLPAPER: f32 = 0.55;
-/// How much of a floating surface covers what is behind it: widgets, panels, dialogs, menus, the search. The compositor blurs the rest.
-pub const GLASS: f32 = 0.66;
-/// The hair line around smoked glass: the text colour at this opacity, so the edge reads on the dark and on the lit part of a plate.
-pub const GLASS_LINE: f32 = 0.17;
-/// The grain on smoked glass: a fine noise over every plate, at most this strong. Kept below the grain of the prints behind it, so a plate is the calm thing on the desktop.
-pub const GRAIN: f32 = 0.02;
+/// How much of a floating surface covers what is behind it: widgets, panels, dialogs, menus, the search. 1: they are cut from the same dark sheet as the frame around the picture.
+pub const GLASS: f32 = 1.0;
+/// The hair line around a floating surface: the text colour at this opacity. None: the light on its edge draws it (Lit).
+pub const GLASS_LINE: f32 = 0.0;
+/// A row under the pointer: the text colour at this opacity over the plate.
+pub const LAY_ROW: f32 = 0.035;
+/// A chosen row; the light of the sky lies on it as well.
+pub const LAY_CHOSEN: f32 = 0.05;
+/// What is typed into or pressed: fields, secondary buttons, the track of a choice.
+pub const LAY_FIELD: f32 = 0.05;
+/// The same under the pointer or with the keyboard in it.
+pub const LAY_FIELD_OVER: f32 = 0.085;
+/// The line between two rows.
+pub const LAY_LINE: f32 = 0.09;
 /// How much brighter the wallpaper is inside the lens.
 pub const LENS_LIGHT: f32 = 0.38;
 /// How much more contrast the wallpaper has inside the lens.
@@ -147,8 +155,8 @@ impl Family {
     /// The family name as fontconfig, Qt and the browser know it.
     pub const fn name(self) -> &'static str {
         match self {
-            Family::Sans => "Hanken Grotesk",
-            Family::Serif => "Cormorant Garamond Light",
+            Family::Sans => "Barlow",
+            Family::Serif => "Big Shoulders Display",
             Family::Mono => "IBM Plex Mono",
         }
     }
@@ -168,34 +176,34 @@ pub struct TextStyle {
 pub mod text {
     use super::{Family, TextStyle};
 
-    /// The wordmark on the lock screen, greeter and splash.
-    pub const DISPLAY: TextStyle = TextStyle { family: Family::Serif, size: 96.0, line_height: 96.0, weight: 500, italic: true, letter_spacing: 0.0 };
-    /// Theme names on the picker card, the system name in About, the wordmark in system info. Names only, one or two words.
-    pub const EMBLEM: TextStyle = TextStyle { family: Family::Serif, size: 44.0, line_height: 44.0, weight: 500, italic: true, letter_spacing: 0.0 };
-    /// The stacked clock of the lock screen: hours over minutes, very light.
-    pub const CLOCK: TextStyle = TextStyle { family: Family::Serif, size: 112.0, line_height: 103.04, weight: 400, italic: false, letter_spacing: -0.04 };
-    /// The one large line of a panel: the date.
-    pub const TITLE_LG: TextStyle = TextStyle { family: Family::Serif, size: 31.0, line_height: 34.0, weight: 500, italic: true, letter_spacing: 0.0 };
+    /// The large time on the desktop.
+    pub const DISPLAY: TextStyle = TextStyle { family: Family::Serif, size: 212.0, line_height: 176.0, weight: 400, italic: false, letter_spacing: 0.005 };
+    /// The one reading of a panel or a widget, theme names on the picker card. One or two words.
+    pub const EMBLEM: TextStyle = TextStyle { family: Family::Serif, size: 66.0, line_height: 64.0, weight: 500, italic: false, letter_spacing: 0.005 };
+    /// The clock of the lock screen: hours over minutes.
+    pub const CLOCK: TextStyle = TextStyle { family: Family::Serif, size: 190.0, line_height: 164.0, weight: 400, italic: false, letter_spacing: 0.005 };
+    /// The one large line of a page or a panel: its name, the date.
+    pub const TITLE_LG: TextStyle = TextStyle { family: Family::Serif, size: 50.0, line_height: 54.0, weight: 500, italic: false, letter_spacing: 0.005 };
     /// Dialog titles, page titles in settings.
-    pub const TITLE: TextStyle = TextStyle { family: Family::Serif, size: 26.0, line_height: 30.0, weight: 500, italic: false, letter_spacing: 0.0 };
+    pub const TITLE: TextStyle = TextStyle { family: Family::Serif, size: 34.0, line_height: 38.0, weight: 600, italic: false, letter_spacing: 0.01 };
     /// Card titles.
-    pub const SUBTITLE: TextStyle = TextStyle { family: Family::Serif, size: 22.0, line_height: 25.0, weight: 500, italic: false, letter_spacing: 0.0 };
-    /// Italic asides: calendar month, group headings, track titles, empty states, the greeting. The smallest serif there is.
-    pub const ASIDE: TextStyle = TextStyle { family: Family::Serif, size: 22.0, line_height: 26.0, weight: 500, italic: true, letter_spacing: 0.0 };
-    /// The motto under the wordmark, a part of the logo. Lowercase and italic, never spaced out. One line, never a label.
-    pub const MOTTO: TextStyle = TextStyle { family: Family::Serif, size: 16.0, line_height: 21.0, weight: 500, italic: true, letter_spacing: 0.0 };
+    pub const SUBTITLE: TextStyle = TextStyle { family: Family::Serif, size: 28.0, line_height: 32.0, weight: 600, italic: false, letter_spacing: 0.015 };
+    /// Group headings, the calendar month, track titles, empty states, the greeting. The smallest size of the large face.
+    pub const ASIDE: TextStyle = TextStyle { family: Family::Serif, size: 25.0, line_height: 30.0, weight: 600, italic: false, letter_spacing: 0.02 };
     /// Section headings inside apps.
-    pub const HEADING: TextStyle = TextStyle { family: Family::Sans, size: 14.0, line_height: 20.0, weight: 600, italic: false, letter_spacing: 0.0 };
-    /// Running text, list rows, field text, code and the terminal.
-    pub const BODY: TextStyle = TextStyle { family: Family::Sans, size: 13.0, line_height: 18.0, weight: 400, italic: false, letter_spacing: 0.0 };
-    /// Labels and the left side of a label :: value pair. Semibold, sentence case.
-    pub const LABEL: TextStyle = TextStyle { family: Family::Sans, size: 13.0, line_height: 18.0, weight: 600, italic: false, letter_spacing: 0.0 };
-    /// Values. Regular weight.
-    pub const VALUE: TextStyle = TextStyle { family: Family::Sans, size: 13.0, line_height: 18.0, weight: 400, italic: false, letter_spacing: 0.0 };
+    pub const HEADING: TextStyle = TextStyle { family: Family::Sans, size: 17.0, line_height: 24.0, weight: 600, italic: false, letter_spacing: 0.0 };
+    /// Running text, list rows, field text.
+    pub const BODY: TextStyle = TextStyle { family: Family::Sans, size: 17.0, line_height: 24.0, weight: 400, italic: false, letter_spacing: 0.0 };
+    /// Labels, the left side of a label :: value pair, the words of a choice. Medium, sentence case.
+    pub const LABEL: TextStyle = TextStyle { family: Family::Sans, size: 17.0, line_height: 24.0, weight: 500, italic: false, letter_spacing: 0.0 };
+    /// Values. Medium.
+    pub const VALUE: TextStyle = TextStyle { family: Family::Sans, size: 17.0, line_height: 24.0, weight: 500, italic: false, letter_spacing: 0.0 };
     /// Descriptions, the top bar, the dock, help text, segmented labels.
-    pub const CAPTION: TextStyle = TextStyle { family: Family::Sans, size: 12.0, line_height: 16.0, weight: 400, italic: false, letter_spacing: 0.0 };
+    pub const CAPTION: TextStyle = TextStyle { family: Family::Sans, size: 15.0, line_height: 20.0, weight: 400, italic: false, letter_spacing: 0.0 };
     /// Badges, key hints, timestamps. Nothing smaller exists.
-    pub const MICRO: TextStyle = TextStyle { family: Family::Sans, size: 11.0, line_height: 14.0, weight: 500, italic: false, letter_spacing: 0.0 };
+    pub const MICRO: TextStyle = TextStyle { family: Family::Sans, size: 13.5, line_height: 18.0, weight: 500, italic: false, letter_spacing: 0.0 };
+    /// The motto under the wordmark, a part of the logo. Lowercase, never spaced out. One line, never a label.
+    pub const MOTTO: TextStyle = TextStyle { family: Family::Sans, size: 17.0, line_height: 23.0, weight: 400, italic: false, letter_spacing: 0.0 };
     /// What is typed: commands, paths, key names.
-    pub const CODE: TextStyle = TextStyle { family: Family::Mono, size: 12.0, line_height: 18.0, weight: 400, italic: false, letter_spacing: 0.0 };
+    pub const CODE: TextStyle = TextStyle { family: Family::Sans, size: 16.0, line_height: 22.0, weight: 400, italic: false, letter_spacing: 0.0 };
 }

@@ -167,7 +167,7 @@ QtObject {
     function mix(a, b, t) { return Qt.rgba(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, a.a + (b.a - a.a) * t) }
     /// The colour with another opacity.
     function alpha(c, a) { return Qt.rgba(c.r, c.g, c.b, a) }
-    /// Smoked glass in the colour `c`: what lies behind shows through, the compositor blurs it
+    /// The colour of a floating surface: `c` as far as `glass` lets it cover
     function smoke(c) { return alpha(c, glass) }
     /// A colour of the tokens as QML reads it: CSS writes the opacity last (#rrggbbaa), QML first
     /// (#aarrggbb), so the scrim would turn into a clear blue.
@@ -201,6 +201,12 @@ QtObject {
     readonly property color accentText: css(c["accent-text"])
     readonly property color inkOnAccent: css(c["on-accent"])
     readonly property color focus: css(c["focus"])
+    readonly property color lightDay: css(c["light-day"])
+    readonly property color lightLow: css(c["light-low"])
+    readonly property color lightDusk: css(c["light-dusk"])
+    readonly property color lightMoon: css(c["light-moon"])
+    readonly property color lightStars: css(c["light-stars"])
+    readonly property color inkOnLight: css(c["on-light"])
     readonly property color error: css(c["error"])
     readonly property color warning: css(c["warning"])
     readonly property color success: css(c["success"])
@@ -245,24 +251,24 @@ QtObject {
     readonly property int space1: 4  // Gap between an icon and its value; padding inside the pill.
     readonly property int space2: 8  // Gap between related controls; gap from pill to panel.
     readonly property int space3: 12  // Padding of buttons and segments. Gap between tiled windows.
-    readonly property int space4: 16  // Padding of panels, cards and windows. Side inset of the top bar.
-    readonly property int space5: 24  // Padding of dialogs; gap between groups.
-    readonly property int space6: 32  // Gap between sections.
-    readonly property int space7: 48  // Outer margin of full-screen layouts.
-    readonly property int space8: 64  // Left inset of the lock screen column.
-    readonly property int radiusSm: 6  // Marks: key caps, badges, the checkbox, a calendar day.
-    readonly property int radiusMd: 8  // Every control, and every plate that holds controls at its edge: buttons, fields, list rows, wells, menus, tooltips, the plates of the top bar. Such a plate adds its inset.
-    readonly property int radiusLg: 16  // Plates that hold their content with padding: widgets, panels, dialogs, notifications, the cards and the tray of the theme picker.
+    readonly property int space4: 18  // Padding of panels, cards and windows. Side inset of the top bar.
+    readonly property int space5: 26  // Padding of dialogs; gap between groups.
+    readonly property int space6: 36  // Gap between sections.
+    readonly property int space7: 52  // Outer margin of full-screen layouts.
+    readonly property int space8: 68  // Left inset of the lock screen column.
+    readonly property int radiusSm: 7  // Marks: key caps, badges.
+    readonly property int radiusMd: 12  // Every control, and every plate that holds controls at its edge: buttons, fields, list rows, wells, menus, tooltips, the plates of the top bar. Such a plate adds its inset.
+    readonly property int radiusLg: 20  // Plates that hold their content with padding: widgets, panels, dialogs, notifications, the cards and the tray of the theme picker.
     readonly property int radiusPill: 999  // Switch, radio, count badges, progress.
     readonly property int lineHair: 1  // Every border and divider.
     readonly property int lineBold: 2  // The filled part of a progress line and of a ring. Tracks stay at one pixel.
-    readonly property int control: 30  // Height of everything that is pressed or typed into: buttons, fields, list rows, the buttons of the top bar.
-    readonly property int mark: 18  // Height of the small marks: key caps, badges, the switch.
-    readonly property int icon: 16  // Edge of an icon, of the checkbox and of the radio button.
-    readonly property int barHeight: 38  // What the top bar takes from the screen: the margin to the edge and one control.
+    readonly property int control: 36  // Height of everything that is pressed or typed into: buttons, fields, list rows, the buttons of the top bar.
+    readonly property int mark: 20  // Height of the small marks: key caps, badges, the ring of a checkbox.
+    readonly property int icon: 18  // Edge of an icon and of the radio button.
+    readonly property int barHeight: 42  // What the top bar takes from the screen: the upper side of the frame around the picture.
     readonly property int dockRest: 5  // Height of the dock at rest: a thin tab on the bottom edge.
     readonly property int lens: 264  // Diameter of the lens on the wallpaper.
-    readonly property int gridCell: 80  // Edge of one cell of the widget grid. A widget covers whole cells; the gap between cells is space-2.
+    readonly property int gridCell: 88  // Edge of one cell of the widget grid. A widget covers whole cells; the gap between cells is space-2.
 
     // ------------------------------------------------------------ motion
     /// True when the person asked for less motion; every duration but the theme cycle becomes 1 ms.
@@ -291,13 +297,52 @@ QtObject {
     readonly property real dimDisabled: 0.4  // Disabled controls.
     readonly property real dimInactive: 0.92  // Inactive windows.
     readonly property real dimWallpaper: 0.55  // Wallpaper brightness under the lock screen and the theme picker.
-    readonly property real glass: 0.66  // How much of a floating surface covers what is behind it: widgets, panels, dialogs, menus, the search. The compositor blurs the rest.
-    readonly property real glassLine: 0.17  // The hair line around smoked glass: the text colour at this opacity, so the edge reads on the dark and on the lit part of a plate.
-    readonly property real grain: 0.02  // The grain on smoked glass: a fine noise over every plate, at most this strong. Kept below the grain of the prints behind it, so a plate is the calm thing on the desktop.
+    readonly property real glass: 1  // How much of a floating surface covers what is behind it: widgets, panels, dialogs, menus, the search. 1: they are cut from the same dark sheet as the frame around the picture.
+    readonly property real glassLine: 0  // The hair line around a floating surface: the text colour at this opacity. None: the light on its edge draws it (Lit).
+    readonly property real layRow: 0.035  // A row under the pointer: the text colour at this opacity over the plate.
+    readonly property real layChosen: 0.05  // A chosen row; the light of the sky lies on it as well.
+    readonly property real layField: 0.05  // What is typed into or pressed: fields, secondary buttons, the track of a choice.
+    readonly property real layFieldOver: 0.085  // The same under the pointer or with the keyboard in it.
+    readonly property real layLine: 0.09  // The line between two rows.
     readonly property real lensLight: 0.38  // How much brighter the wallpaper is inside the lens.
     readonly property real lensContrast: 0.12  // How much more contrast the wallpaper has inside the lens.
-    /// The hair line around smoked glass
+    /// The hair line around a floating surface
     readonly property color glassEdge: alpha(text, glassLine)
+    /// What lies on a plate, each the text colour at the opacity of its token: a row under the pointer
+    /// and the chosen one, what is typed into or pressed, at rest and under the pointer, the line
+    /// between two rows
+    readonly property color rowOver: alpha(text, layRow)
+    readonly property color chosen: alpha(text, layChosen)
+    readonly property color fieldGround: alpha(text, layField)
+    readonly property color fieldOver: alpha(text, layFieldOver)
+    readonly property color rowLine: alpha(text, layLine)
+
+    // ------------------------------------------------------------ the light of the sky
+    // One light shines on everything: the sun or the moon of the picture on the desktop (Lit, Phase,
+    // Ruler). What is on, chosen or under the hand is lit by it; the accent is left for "now" and "wrong".
+    /// Where they stand: { sun: { x, y, alt }, moon: { x, y, alt, lit } }, x and y as shares of the
+    /// picture, alt in degrees over the horizon, lit the share of the moon that shines. The shell
+    /// writes it; without it the stars shine.
+    property var sky: null
+    readonly property real sunAlt: sky ? sky.sun.alt : -30
+    /// The sun is so far down that no red is left
+    readonly property bool night: sunAlt <= -11
+    readonly property bool moonUp: !!sky && sky.moon.alt > 0
+    /// Where the light comes from, as a place in the picture: the sun, the red of the evening over the
+    /// place where it went down, the moon, or from above
+    readonly property point lightAt: {
+        if (!sky) return Qt.point(0.3, 0.2)
+        if (sunAlt > -1) return Qt.point(sky.sun.x, sky.sun.y)
+        if (!night) return Qt.point(Math.min(0.9, Math.max(0.1, sky.sun.x)), 0.6)
+        return moonUp ? Qt.point(sky.moon.x, sky.moon.y) : Qt.point(0.62, -0.1)
+    }
+    readonly property color light: {
+        if (sunAlt > 0) return mix(lightLow, lightDay, Math.min(1, sunAlt / 10))
+        if (!night) return mix(lightDusk, lightLow, 1 + sunAlt / 11)
+        return moonUp ? lightMoon : lightStars
+    }
+    /// How strong it is, 0 to 1: a thin moon gives less than a full one
+    readonly property real lightPower: !night ? 1 : moonUp ? 0.62 + 0.38 * sky.moon.lit : 0.5
 
     // ------------------------------------------------------------ motion
     // Direct manipulation (motion.md): how far the pointer reaches and what follows it, on the one
@@ -309,34 +354,36 @@ QtObject {
     readonly property real hatch: 6  // The pitch of the engraved lines something is cut in from.
 
     // ------------------------------------------------------------ type
-    readonly property string sans: "Hanken Grotesk"
-    readonly property string serif: "Cormorant Garamond Light"
+    readonly property string sans: "Barlow"
+    readonly property string serif: "Big Shoulders Display"
     readonly property string mono: "IBM Plex Mono"
     /// Text styles of the brand book. Label { textStyle: "caption" } applies one.
     readonly property var styles: ({
-        "display": { family: "Cormorant Garamond Light", pixelSize: 96, lineHeight: 96, weight: 500, italic: true, letterSpacing: 0 },
-        "emblem": { family: "Cormorant Garamond Light", pixelSize: 44, lineHeight: 44, weight: 500, italic: true, letterSpacing: 0 },
-        "clock": { family: "Cormorant Garamond Light", pixelSize: 112, lineHeight: 103.04, weight: 400, italic: false, letterSpacing: -0.04 },
-        "title-lg": { family: "Cormorant Garamond Light", pixelSize: 31, lineHeight: 34, weight: 500, italic: true, letterSpacing: 0 },
-        "title": { family: "Cormorant Garamond Light", pixelSize: 26, lineHeight: 30, weight: 500, italic: false, letterSpacing: 0 },
-        "subtitle": { family: "Cormorant Garamond Light", pixelSize: 22, lineHeight: 25, weight: 500, italic: false, letterSpacing: 0 },
-        "aside": { family: "Cormorant Garamond Light", pixelSize: 22, lineHeight: 26, weight: 500, italic: true, letterSpacing: 0 },
-        "motto": { family: "Cormorant Garamond Light", pixelSize: 16, lineHeight: 21, weight: 500, italic: true, letterSpacing: 0 },
-        "heading": { family: "Hanken Grotesk", pixelSize: 14, lineHeight: 20, weight: 600, italic: false, letterSpacing: 0 },
-        "body": { family: "Hanken Grotesk", pixelSize: 13, lineHeight: 18, weight: 400, italic: false, letterSpacing: 0 },
-        "label": { family: "Hanken Grotesk", pixelSize: 13, lineHeight: 18, weight: 600, italic: false, letterSpacing: 0 },
-        "value": { family: "Hanken Grotesk", pixelSize: 13, lineHeight: 18, weight: 400, italic: false, letterSpacing: 0 },
-        "caption": { family: "Hanken Grotesk", pixelSize: 12, lineHeight: 16, weight: 400, italic: false, letterSpacing: 0 },
-        "micro": { family: "Hanken Grotesk", pixelSize: 11, lineHeight: 14, weight: 500, italic: false, letterSpacing: 0 },
-        "code": { family: "IBM Plex Mono", pixelSize: 12, lineHeight: 18, weight: 400, italic: false, letterSpacing: 0 }
+        "display": { family: "Big Shoulders Display", pixelSize: 212, lineHeight: 176, weight: 400, italic: false, letterSpacing: 0.005 },
+        "emblem": { family: "Big Shoulders Display", pixelSize: 66, lineHeight: 64, weight: 500, italic: false, letterSpacing: 0.005 },
+        "clock": { family: "Big Shoulders Display", pixelSize: 190, lineHeight: 164, weight: 400, italic: false, letterSpacing: 0.005 },
+        "title-lg": { family: "Big Shoulders Display", pixelSize: 50, lineHeight: 54, weight: 500, italic: false, letterSpacing: 0.005 },
+        "title": { family: "Big Shoulders Display", pixelSize: 34, lineHeight: 38, weight: 600, italic: false, letterSpacing: 0.01 },
+        "subtitle": { family: "Big Shoulders Display", pixelSize: 28, lineHeight: 32, weight: 600, italic: false, letterSpacing: 0.015 },
+        "aside": { family: "Big Shoulders Display", pixelSize: 25, lineHeight: 30, weight: 600, italic: false, letterSpacing: 0.02 },
+        "heading": { family: "Barlow", pixelSize: 17, lineHeight: 24, weight: 600, italic: false, letterSpacing: 0 },
+        "body": { family: "Barlow", pixelSize: 17, lineHeight: 24, weight: 400, italic: false, letterSpacing: 0 },
+        "label": { family: "Barlow", pixelSize: 17, lineHeight: 24, weight: 500, italic: false, letterSpacing: 0 },
+        "value": { family: "Barlow", pixelSize: 17, lineHeight: 24, weight: 500, italic: false, letterSpacing: 0 },
+        "caption": { family: "Barlow", pixelSize: 15, lineHeight: 20, weight: 400, italic: false, letterSpacing: 0 },
+        "micro": { family: "Barlow", pixelSize: 13.5, lineHeight: 18, weight: 500, italic: false, letterSpacing: 0 },
+        "motto": { family: "Barlow", pixelSize: 17, lineHeight: 23, weight: 400, italic: false, letterSpacing: 0 },
+        "code": { family: "Barlow", pixelSize: 16, lineHeight: 22, weight: 400, italic: false, letterSpacing: 0 }
     })
 
     /// The fonts ship with the module, so a gallery or a test needs nothing installed.
     readonly property list<FontLoader> fonts: [
-        FontLoader { source: "fonts/HankenGrotesk-Variable.woff2" },
-        FontLoader { source: "fonts/HankenGrotesk-Italic-Variable.woff2" },
-        FontLoader { source: "fonts/CormorantGaramond-Variable.woff2" },
-        FontLoader { source: "fonts/CormorantGaramond-Italic-Variable.woff2" },
+        FontLoader { source: "fonts/Barlow-Regular.woff2" },
+        FontLoader { source: "fonts/Barlow-Medium.woff2" },
+        FontLoader { source: "fonts/Barlow-SemiBold.woff2" },
+        FontLoader { source: "fonts/BigShouldersDisplay-Regular.woff2" },
+        FontLoader { source: "fonts/BigShouldersDisplay-Medium.woff2" },
+        FontLoader { source: "fonts/BigShouldersDisplay-SemiBold.woff2" },
         FontLoader { source: "fonts/IBMPlexMono-Regular.woff2" },
         FontLoader { source: "fonts/IBMPlexMono-Medium.woff2" },
         FontLoader { source: "fonts/IBMPlexMono-SemiBold.woff2" },
@@ -345,23 +392,23 @@ QtObject {
 
     // ------------------------------------------------------------ the built-in themes
     readonly property var themes: ({
-        saturnus: { "background": "#080707", "surface": "#0e0d0c", "surface-raised": "#161412", "surface-sunken": "#050404", "border": "#2a2724", "border-strong": "#6e6a63", "border-active": "#c8102e", "line": "#d8d0c0", "scrim": "#000000b8", "text": "#ece6da", "text-muted": "#a09a8f", "text-faint": "#847f78", "accent": "#c8102e", "accent-hover": "#dc1f3d", "accent-pressed": "#a50d26", "accent-soft": "#2a0c12", "accent-text": "#f2556a", "on-accent": "#ffffff", "focus": "#e8324a", "error": "#f8875a", "warning": "#d9a441", "success": "#8fb894", "info": "#8ea8c8", "syntax-keyword": "#f2556a", "syntax-string": "#cdb98a", "syntax-number": "#d99a6c", "syntax-function": "#f4efe6", "syntax-type": "#9db4cf", "syntax-constant": "#c3a6c9", "syntax-comment": "#8a847a", "syntax-operator": "#a09a8f", "chart-1": "#c8102e", "chart-2": "#ece6da", "chart-3": "#8c877f", "chart-4": "#cdb98a", "chart-5": "#8ea8c8" },
-        janus: { "background": "#040807", "surface": "#090f0c", "surface-raised": "#0f1613", "surface-sunken": "#030504", "border": "#202a26", "border-strong": "#6e6a63", "border-active": "#678d7e", "line": "#d8d0c0", "scrim": "#000000b8", "text": "#ece6da", "text-muted": "#a09a8f", "text-faint": "#847f78", "accent": "#678d7e", "accent-hover": "#73998a", "accent-pressed": "#587e6f", "accent-soft": "#131d19", "accent-text": "#81a999", "on-accent": "#030504", "focus": "#799f90", "error": "#ff6b78", "warning": "#d9a441", "success": "#8fb894", "info": "#8ea8c8", "syntax-keyword": "#81a999", "syntax-string": "#cdb98a", "syntax-number": "#d99a6c", "syntax-function": "#f4efe6", "syntax-type": "#9db4cf", "syntax-constant": "#c3a6c9", "syntax-comment": "#8a847a", "syntax-operator": "#a09a8f", "chart-1": "#678d7e", "chart-2": "#ece6da", "chart-3": "#8c877f", "chart-4": "#cdb98a", "chart-5": "#8ea8c8" },
-        apollo: { "background": "#090704", "surface": "#100d08", "surface-raised": "#17140e", "surface-sunken": "#050402", "border": "#2c271f", "border-strong": "#6e6a63", "border-active": "#b5925a", "line": "#d8d0c0", "scrim": "#000000b8", "text": "#ece6da", "text-muted": "#a09a8f", "text-faint": "#847f78", "accent": "#b5925a", "accent-hover": "#c29e66", "accent-pressed": "#a5834b", "accent-soft": "#22190a", "accent-text": "#bb9860", "on-accent": "#050402", "focus": "#c8a56c", "error": "#ff6b78", "warning": "#d9a441", "success": "#8fb894", "info": "#8ea8c8", "syntax-keyword": "#bb9860", "syntax-string": "#cdb98a", "syntax-number": "#d99a6c", "syntax-function": "#f4efe6", "syntax-type": "#9db4cf", "syntax-constant": "#c3a6c9", "syntax-comment": "#8a847a", "syntax-operator": "#a09a8f", "chart-1": "#b5925a", "chart-2": "#ece6da", "chart-3": "#8c877f", "chart-4": "#cdb98a", "chart-5": "#8ea8c8" },
-        mars: { "background": "#0b0605", "surface": "#110c09", "surface-raised": "#191310", "surface-sunken": "#060403", "border": "#2f2521", "border-strong": "#6e6a63", "border-active": "#9f5836", "line": "#d8d0c0", "scrim": "#000000b8", "text": "#ece6da", "text-muted": "#a09a8f", "text-faint": "#847f78", "accent": "#9f5836", "accent-hover": "#ac6341", "accent-pressed": "#8f4927", "accent-soft": "#29150c", "accent-text": "#d58966", "on-accent": "#ffffff", "focus": "#b26947", "error": "#ff6b78", "warning": "#d9a441", "success": "#8fb894", "info": "#8ea8c8", "syntax-keyword": "#d58966", "syntax-string": "#cdb98a", "syntax-number": "#d99a6c", "syntax-function": "#f4efe6", "syntax-type": "#9db4cf", "syntax-constant": "#c3a6c9", "syntax-comment": "#8a847a", "syntax-operator": "#a09a8f", "chart-1": "#9f5836", "chart-2": "#ece6da", "chart-3": "#8c877f", "chart-4": "#cdb98a", "chart-5": "#8ea8c8" },
-        vulcanus: { "background": "#070804", "surface": "#0d0e08", "surface-raised": "#14150f", "surface-sunken": "#040403", "border": "#28281f", "border-strong": "#6e6a63", "border-active": "#85895b", "line": "#d8d0c0", "scrim": "#000000b8", "text": "#ece6da", "text-muted": "#a09a8f", "text-faint": "#847f78", "accent": "#85895b", "accent-hover": "#919567", "accent-pressed": "#777a4d", "accent-soft": "#1b1c0f", "accent-text": "#9fa375", "on-accent": "#040403", "focus": "#979b6d", "error": "#ff6b78", "warning": "#d9a441", "success": "#8fb894", "info": "#8ea8c8", "syntax-keyword": "#9fa375", "syntax-string": "#cdb98a", "syntax-number": "#d99a6c", "syntax-function": "#f4efe6", "syntax-type": "#9db4cf", "syntax-constant": "#c3a6c9", "syntax-comment": "#8a847a", "syntax-operator": "#a09a8f", "chart-1": "#85895b", "chart-2": "#ece6da", "chart-3": "#8c877f", "chart-4": "#cdb98a", "chart-5": "#8ea8c8" },
-        neptunus: { "background": "#05080b", "surface": "#0a0e12", "surface-raised": "#10151a", "surface-sunken": "#030406", "border": "#22282f", "border-strong": "#6e6a63", "border-active": "#546d85", "line": "#d8d0c0", "scrim": "#000000b8", "text": "#ece6da", "text-muted": "#a09a8f", "text-faint": "#847f78", "accent": "#546d85", "accent-hover": "#607991", "accent-pressed": "#465f76", "accent-soft": "#141b22", "accent-text": "#87a2bc", "on-accent": "#ffffff", "focus": "#657e98", "error": "#ff6b78", "warning": "#d9a441", "success": "#8fb894", "info": "#8ea8c8", "syntax-keyword": "#87a2bc", "syntax-string": "#cdb98a", "syntax-number": "#d99a6c", "syntax-function": "#f4efe6", "syntax-type": "#9db4cf", "syntax-constant": "#c3a6c9", "syntax-comment": "#8a847a", "syntax-operator": "#a09a8f", "chart-1": "#546d85", "chart-2": "#ece6da", "chart-3": "#8c877f", "chart-4": "#cdb98a", "chart-5": "#8ea8c8" },
-        pluto: { "background": "#08060a", "surface": "#0e0c11", "surface-raised": "#161319", "surface-sunken": "#050406", "border": "#29262e", "border-strong": "#6e6a63", "border-active": "#746388", "line": "#d8d0c0", "scrim": "#000000b8", "text": "#ece6da", "text-muted": "#a09a8f", "text-faint": "#847f78", "accent": "#746388", "accent-hover": "#806f94", "accent-pressed": "#665579", "accent-soft": "#1d1822", "accent-text": "#a795bd", "on-accent": "#ffffff", "focus": "#86759a", "error": "#ff6b78", "warning": "#d9a441", "success": "#8fb894", "info": "#8ea8c8", "syntax-keyword": "#a795bd", "syntax-string": "#cdb98a", "syntax-number": "#d99a6c", "syntax-function": "#f4efe6", "syntax-type": "#9db4cf", "syntax-constant": "#c3a6c9", "syntax-comment": "#8a847a", "syntax-operator": "#a09a8f", "chart-1": "#746388", "chart-2": "#ece6da", "chart-3": "#8c877f", "chart-4": "#cdb98a", "chart-5": "#8ea8c8" },
-        bacchus: { "background": "#0b0607", "surface": "#120b0c", "surface-raised": "#191213", "surface-sunken": "#060404", "border": "#2f2426", "border-strong": "#6e6a63", "border-active": "#93535e", "line": "#d8d0c0", "scrim": "#000000b8", "text": "#ece6da", "text-muted": "#a09a8f", "text-faint": "#847f78", "accent": "#93535e", "accent-hover": "#a05e69", "accent-pressed": "#834550", "accent-soft": "#271517", "accent-text": "#cd8893", "on-accent": "#ffffff", "focus": "#a6646f", "error": "#f8875a", "warning": "#d9a441", "success": "#8fb894", "info": "#8ea8c8", "syntax-keyword": "#cd8893", "syntax-string": "#cdb98a", "syntax-number": "#d99a6c", "syntax-function": "#f4efe6", "syntax-type": "#9db4cf", "syntax-constant": "#c3a6c9", "syntax-comment": "#8a847a", "syntax-operator": "#a09a8f", "chart-1": "#93535e", "chart-2": "#ece6da", "chart-3": "#8c877f", "chart-4": "#cdb98a", "chart-5": "#8ea8c8" }
+        saturnus: { "background": "#0b0a09", "surface": "#0b0a09", "surface-raised": "#181513", "surface-sunken": "#080706", "border": "#26221f", "border-strong": "#443d38", "border-active": "#c43a24", "line": "#d8d0c0", "scrim": "#00000059", "text": "#f3e9df", "text-muted": "#b3a69c", "text-faint": "#847f78", "accent": "#c43a24", "accent-hover": "#d0432b", "accent-pressed": "#9e2c1b", "accent-soft": "#331410", "accent-text": "#ff8a6b", "on-accent": "#ffffff", "focus": "#ff8a6b", "light-day": "#f7ead0", "light-low": "#f0a467", "light-dusk": "#e07a55", "light-moon": "#f1e5ca", "light-stars": "#cfccc6", "on-light": "#16110c", "error": "#f8875a", "warning": "#d9a441", "success": "#8fb894", "info": "#8ea8c8", "syntax-keyword": "#ff8a6b", "syntax-string": "#cdb98a", "syntax-number": "#d99a6c", "syntax-function": "#f4efe6", "syntax-type": "#9db4cf", "syntax-constant": "#c3a6c9", "syntax-comment": "#8a847a", "syntax-operator": "#b3a69c", "chart-1": "#c43a24", "chart-2": "#f3e9df", "chart-3": "#8c877f", "chart-4": "#cdb98a", "chart-5": "#8ea8c8" },
+        janus: { "background": "#070c09", "surface": "#070c09", "surface-raised": "#101815", "surface-sunken": "#050807", "border": "#1b2521", "border-strong": "#443d38", "border-active": "#688f7f", "line": "#d8d0c0", "scrim": "#00000059", "text": "#f3e9df", "text-muted": "#b3a69c", "text-faint": "#847f78", "accent": "#688f7f", "accent-hover": "#749b8b", "accent-pressed": "#5a8071", "accent-soft": "#131d19", "accent-text": "#81a999", "on-accent": "#050807", "focus": "#7aa191", "light-day": "#f7ead0", "light-low": "#f0a467", "light-dusk": "#e07a55", "light-moon": "#f1e5ca", "light-stars": "#cfccc6", "on-light": "#16110c", "error": "#ff6b78", "warning": "#d9a441", "success": "#8fb894", "info": "#8ea8c8", "syntax-keyword": "#81a999", "syntax-string": "#cdb98a", "syntax-number": "#d99a6c", "syntax-function": "#f4efe6", "syntax-type": "#9db4cf", "syntax-constant": "#c3a6c9", "syntax-comment": "#8a847a", "syntax-operator": "#b3a69c", "chart-1": "#688f7f", "chart-2": "#f3e9df", "chart-3": "#8c877f", "chart-4": "#cdb98a", "chart-5": "#8ea8c8" },
+        apollo: { "background": "#0d0a06", "surface": "#0d0a06", "surface-raised": "#191510", "surface-sunken": "#090705", "border": "#27221a", "border-strong": "#443d38", "border-active": "#b5925a", "line": "#d8d0c0", "scrim": "#00000059", "text": "#f3e9df", "text-muted": "#b3a69c", "text-faint": "#847f78", "accent": "#b5925a", "accent-hover": "#c29e66", "accent-pressed": "#a5834b", "accent-soft": "#22190a", "accent-text": "#bb9860", "on-accent": "#090705", "focus": "#c8a56c", "light-day": "#f7ead0", "light-low": "#f0a467", "light-dusk": "#e07a55", "light-moon": "#f1e5ca", "light-stars": "#cfccc6", "on-light": "#16110c", "error": "#ff6b78", "warning": "#d9a441", "success": "#8fb894", "info": "#8ea8c8", "syntax-keyword": "#bb9860", "syntax-string": "#cdb98a", "syntax-number": "#d99a6c", "syntax-function": "#f4efe6", "syntax-type": "#9db4cf", "syntax-constant": "#c3a6c9", "syntax-comment": "#8a847a", "syntax-operator": "#b3a69c", "chart-1": "#b5925a", "chart-2": "#f3e9df", "chart-3": "#8c877f", "chart-4": "#cdb98a", "chart-5": "#8ea8c8" },
+        mars: { "background": "#0e0907", "surface": "#0e0907", "surface-raised": "#1a1411", "surface-sunken": "#0a0605", "border": "#2a211d", "border-strong": "#443d38", "border-active": "#9f5836", "line": "#d8d0c0", "scrim": "#00000059", "text": "#f3e9df", "text-muted": "#b3a69c", "text-faint": "#847f78", "accent": "#9f5836", "accent-hover": "#ac6341", "accent-pressed": "#8f4927", "accent-soft": "#29150c", "accent-text": "#d58966", "on-accent": "#ffffff", "focus": "#b26947", "light-day": "#f7ead0", "light-low": "#f0a467", "light-dusk": "#e07a55", "light-moon": "#f1e5ca", "light-stars": "#cfccc6", "on-light": "#16110c", "error": "#ff6b78", "warning": "#d9a441", "success": "#8fb894", "info": "#8ea8c8", "syntax-keyword": "#d58966", "syntax-string": "#cdb98a", "syntax-number": "#d99a6c", "syntax-function": "#f4efe6", "syntax-type": "#9db4cf", "syntax-constant": "#c3a6c9", "syntax-comment": "#8a847a", "syntax-operator": "#b3a69c", "chart-1": "#9f5836", "chart-2": "#f3e9df", "chart-3": "#8c877f", "chart-4": "#cdb98a", "chart-5": "#8ea8c8" },
+        vulcanus: { "background": "#0a0b06", "surface": "#0a0b06", "surface-raised": "#161610", "surface-sunken": "#070705", "border": "#23241b", "border-strong": "#443d38", "border-active": "#878a5d", "line": "#d8d0c0", "scrim": "#00000059", "text": "#f3e9df", "text-muted": "#b3a69c", "text-faint": "#847f78", "accent": "#878a5d", "accent-hover": "#939668", "accent-pressed": "#787b4e", "accent-soft": "#1b1c0f", "accent-text": "#9fa375", "on-accent": "#070705", "focus": "#999c6e", "light-day": "#f7ead0", "light-low": "#f0a467", "light-dusk": "#e07a55", "light-moon": "#f1e5ca", "light-stars": "#cfccc6", "on-light": "#16110c", "error": "#ff6b78", "warning": "#d9a441", "success": "#8fb894", "info": "#8ea8c8", "syntax-keyword": "#9fa375", "syntax-string": "#cdb98a", "syntax-number": "#d99a6c", "syntax-function": "#f4efe6", "syntax-type": "#9db4cf", "syntax-constant": "#c3a6c9", "syntax-comment": "#8a847a", "syntax-operator": "#b3a69c", "chart-1": "#878a5d", "chart-2": "#f3e9df", "chart-3": "#8c877f", "chart-4": "#cdb98a", "chart-5": "#8ea8c8" },
+        neptunus: { "background": "#070b0e", "surface": "#070b0e", "surface-raised": "#12161b", "surface-sunken": "#05070a", "border": "#1d242a", "border-strong": "#443d38", "border-active": "#546d85", "line": "#d8d0c0", "scrim": "#00000059", "text": "#f3e9df", "text-muted": "#b3a69c", "text-faint": "#847f78", "accent": "#546d85", "accent-hover": "#607991", "accent-pressed": "#465f76", "accent-soft": "#141b22", "accent-text": "#87a2bc", "on-accent": "#ffffff", "focus": "#657e98", "light-day": "#f7ead0", "light-low": "#f0a467", "light-dusk": "#e07a55", "light-moon": "#f1e5ca", "light-stars": "#cfccc6", "on-light": "#16110c", "error": "#ff6b78", "warning": "#d9a441", "success": "#8fb894", "info": "#8ea8c8", "syntax-keyword": "#87a2bc", "syntax-string": "#cdb98a", "syntax-number": "#d99a6c", "syntax-function": "#f4efe6", "syntax-type": "#9db4cf", "syntax-constant": "#c3a6c9", "syntax-comment": "#8a847a", "syntax-operator": "#b3a69c", "chart-1": "#546d85", "chart-2": "#f3e9df", "chart-3": "#8c877f", "chart-4": "#cdb98a", "chart-5": "#8ea8c8" },
+        pluto: { "background": "#0b090e", "surface": "#0b090e", "surface-raised": "#17141a", "surface-sunken": "#08070a", "border": "#252129", "border-strong": "#443d38", "border-active": "#746388", "line": "#d8d0c0", "scrim": "#00000059", "text": "#f3e9df", "text-muted": "#b3a69c", "text-faint": "#847f78", "accent": "#746388", "accent-hover": "#806f94", "accent-pressed": "#665579", "accent-soft": "#1d1822", "accent-text": "#a795bd", "on-accent": "#ffffff", "focus": "#86759a", "light-day": "#f7ead0", "light-low": "#f0a467", "light-dusk": "#e07a55", "light-moon": "#f1e5ca", "light-stars": "#cfccc6", "on-light": "#16110c", "error": "#ff6b78", "warning": "#d9a441", "success": "#8fb894", "info": "#8ea8c8", "syntax-keyword": "#a795bd", "syntax-string": "#cdb98a", "syntax-number": "#d99a6c", "syntax-function": "#f4efe6", "syntax-type": "#9db4cf", "syntax-constant": "#c3a6c9", "syntax-comment": "#8a847a", "syntax-operator": "#b3a69c", "chart-1": "#746388", "chart-2": "#f3e9df", "chart-3": "#8c877f", "chart-4": "#cdb98a", "chart-5": "#8ea8c8" },
+        bacchus: { "background": "#0e0909", "surface": "#0e0909", "surface-raised": "#1b1414", "surface-sunken": "#0a0607", "border": "#2a2021", "border-strong": "#443d38", "border-active": "#93535e", "line": "#d8d0c0", "scrim": "#00000059", "text": "#f3e9df", "text-muted": "#b3a69c", "text-faint": "#847f78", "accent": "#93535e", "accent-hover": "#a05e69", "accent-pressed": "#834550", "accent-soft": "#271517", "accent-text": "#cd8893", "on-accent": "#ffffff", "focus": "#a6646f", "light-day": "#f7ead0", "light-low": "#f0a467", "light-dusk": "#e07a55", "light-moon": "#f1e5ca", "light-stars": "#cfccc6", "on-light": "#16110c", "error": "#f8875a", "warning": "#d9a441", "success": "#8fb894", "info": "#8ea8c8", "syntax-keyword": "#cd8893", "syntax-string": "#cdb98a", "syntax-number": "#d99a6c", "syntax-function": "#f4efe6", "syntax-type": "#9db4cf", "syntax-constant": "#c3a6c9", "syntax-comment": "#8a847a", "syntax-operator": "#b3a69c", "chart-1": "#93535e", "chart-2": "#f3e9df", "chart-3": "#8c877f", "chart-4": "#cdb98a", "chart-5": "#8ea8c8" }
     })
     readonly property var terminals: ({
-        saturnus: { "background": "#080707", "foreground": "#e2dbcd", "cursor": "#c8102e", "selection": "#3a1219", "black": "#1b1917", "red": "#cc6b5f", "green": "#9ca474", "yellow": "#c7a26a", "blue": "#8b9fb2", "magenta": "#b08a9e", "cyan": "#8eab9f", "white": "#c9c1b1", "bright-black": "#857f76", "bright-red": "#e08e7f", "bright-green": "#b9c08f", "bright-yellow": "#dfc08a", "bright-blue": "#a9bccd", "bright-magenta": "#cba7b9", "bright-cyan": "#aac6ba", "bright-white": "#f2ece0" },
-        janus: { "background": "#040807", "foreground": "#e2dbcd", "cursor": "#678d7e", "selection": "#1d2a25", "black": "#1b1917", "red": "#cc6b5f", "green": "#9ca474", "yellow": "#c7a26a", "blue": "#8b9fb2", "magenta": "#b08a9e", "cyan": "#8eab9f", "white": "#c9c1b1", "bright-black": "#857f76", "bright-red": "#e08e7f", "bright-green": "#b9c08f", "bright-yellow": "#dfc08a", "bright-blue": "#a9bccd", "bright-magenta": "#cba7b9", "bright-cyan": "#aac6ba", "bright-white": "#f2ece0" },
-        apollo: { "background": "#090704", "foreground": "#e2dbcd", "cursor": "#b5925a", "selection": "#302413", "black": "#1b1917", "red": "#cc6b5f", "green": "#9ca474", "yellow": "#c7a26a", "blue": "#8b9fb2", "magenta": "#b08a9e", "cyan": "#8eab9f", "white": "#c9c1b1", "bright-black": "#857f76", "bright-red": "#e08e7f", "bright-green": "#b9c08f", "bright-yellow": "#dfc08a", "bright-blue": "#a9bccd", "bright-magenta": "#cba7b9", "bright-cyan": "#aac6ba", "bright-white": "#f2ece0" },
-        mars: { "background": "#0b0605", "foreground": "#e2dbcd", "cursor": "#9f5836", "selection": "#372015", "black": "#1b1917", "red": "#cc6b5f", "green": "#9ca474", "yellow": "#c7a26a", "blue": "#8b9fb2", "magenta": "#b08a9e", "cyan": "#8eab9f", "white": "#c9c1b1", "bright-black": "#857f76", "bright-red": "#e08e7f", "bright-green": "#b9c08f", "bright-yellow": "#dfc08a", "bright-blue": "#a9bccd", "bright-magenta": "#cba7b9", "bright-cyan": "#aac6ba", "bright-white": "#f2ece0" },
-        vulcanus: { "background": "#070804", "foreground": "#e2dbcd", "cursor": "#85895b", "selection": "#272819", "black": "#1b1917", "red": "#cc6b5f", "green": "#9ca474", "yellow": "#c7a26a", "blue": "#8b9fb2", "magenta": "#b08a9e", "cyan": "#8eab9f", "white": "#c9c1b1", "bright-black": "#857f76", "bright-red": "#e08e7f", "bright-green": "#b9c08f", "bright-yellow": "#dfc08a", "bright-blue": "#a9bccd", "bright-magenta": "#cba7b9", "bright-cyan": "#aac6ba", "bright-white": "#f2ece0" },
-        neptunus: { "background": "#05080b", "foreground": "#e2dbcd", "cursor": "#546d85", "selection": "#1f2730", "black": "#1b1917", "red": "#cc6b5f", "green": "#9ca474", "yellow": "#c7a26a", "blue": "#8b9fb2", "magenta": "#b08a9e", "cyan": "#8eab9f", "white": "#c9c1b1", "bright-black": "#857f76", "bright-red": "#e08e7f", "bright-green": "#b9c08f", "bright-yellow": "#dfc08a", "bright-blue": "#a9bccd", "bright-magenta": "#cba7b9", "bright-cyan": "#aac6ba", "bright-white": "#f2ece0" },
-        pluto: { "background": "#08060a", "foreground": "#e2dbcd", "cursor": "#746388", "selection": "#292430", "black": "#1b1917", "red": "#cc6b5f", "green": "#9ca474", "yellow": "#c7a26a", "blue": "#8b9fb2", "magenta": "#b08a9e", "cyan": "#8eab9f", "white": "#c9c1b1", "bright-black": "#857f76", "bright-red": "#e08e7f", "bright-green": "#b9c08f", "bright-yellow": "#dfc08a", "bright-blue": "#a9bccd", "bright-magenta": "#cba7b9", "bright-cyan": "#aac6ba", "bright-white": "#f2ece0" },
-        bacchus: { "background": "#0b0607", "foreground": "#e2dbcd", "cursor": "#93535e", "selection": "#351f23", "black": "#1b1917", "red": "#cc6b5f", "green": "#9ca474", "yellow": "#c7a26a", "blue": "#8b9fb2", "magenta": "#b08a9e", "cyan": "#8eab9f", "white": "#c9c1b1", "bright-black": "#857f76", "bright-red": "#e08e7f", "bright-green": "#b9c08f", "bright-yellow": "#dfc08a", "bright-blue": "#a9bccd", "bright-magenta": "#cba7b9", "bright-cyan": "#aac6ba", "bright-white": "#f2ece0" }
+        saturnus: { "background": "#0b0a09", "foreground": "#e2dbcd", "cursor": "#c43a24", "selection": "#42170f", "black": "#1b1917", "red": "#cc6b5f", "green": "#9ca474", "yellow": "#c7a26a", "blue": "#8b9fb2", "magenta": "#b08a9e", "cyan": "#8eab9f", "white": "#c9c1b1", "bright-black": "#857f76", "bright-red": "#e08e7f", "bright-green": "#b9c08f", "bright-yellow": "#dfc08a", "bright-blue": "#a9bccd", "bright-magenta": "#cba7b9", "bright-cyan": "#aac6ba", "bright-white": "#f2ece0" },
+        janus: { "background": "#070c09", "foreground": "#e2dbcd", "cursor": "#688f7f", "selection": "#1d2a25", "black": "#1b1917", "red": "#cc6b5f", "green": "#9ca474", "yellow": "#c7a26a", "blue": "#8b9fb2", "magenta": "#b08a9e", "cyan": "#8eab9f", "white": "#c9c1b1", "bright-black": "#857f76", "bright-red": "#e08e7f", "bright-green": "#b9c08f", "bright-yellow": "#dfc08a", "bright-blue": "#a9bccd", "bright-magenta": "#cba7b9", "bright-cyan": "#aac6ba", "bright-white": "#f2ece0" },
+        apollo: { "background": "#0d0a06", "foreground": "#e2dbcd", "cursor": "#b5925a", "selection": "#302413", "black": "#1b1917", "red": "#cc6b5f", "green": "#9ca474", "yellow": "#c7a26a", "blue": "#8b9fb2", "magenta": "#b08a9e", "cyan": "#8eab9f", "white": "#c9c1b1", "bright-black": "#857f76", "bright-red": "#e08e7f", "bright-green": "#b9c08f", "bright-yellow": "#dfc08a", "bright-blue": "#a9bccd", "bright-magenta": "#cba7b9", "bright-cyan": "#aac6ba", "bright-white": "#f2ece0" },
+        mars: { "background": "#0e0907", "foreground": "#e2dbcd", "cursor": "#9f5836", "selection": "#372015", "black": "#1b1917", "red": "#cc6b5f", "green": "#9ca474", "yellow": "#c7a26a", "blue": "#8b9fb2", "magenta": "#b08a9e", "cyan": "#8eab9f", "white": "#c9c1b1", "bright-black": "#857f76", "bright-red": "#e08e7f", "bright-green": "#b9c08f", "bright-yellow": "#dfc08a", "bright-blue": "#a9bccd", "bright-magenta": "#cba7b9", "bright-cyan": "#aac6ba", "bright-white": "#f2ece0" },
+        vulcanus: { "background": "#0a0b06", "foreground": "#e2dbcd", "cursor": "#878a5d", "selection": "#272819", "black": "#1b1917", "red": "#cc6b5f", "green": "#9ca474", "yellow": "#c7a26a", "blue": "#8b9fb2", "magenta": "#b08a9e", "cyan": "#8eab9f", "white": "#c9c1b1", "bright-black": "#857f76", "bright-red": "#e08e7f", "bright-green": "#b9c08f", "bright-yellow": "#dfc08a", "bright-blue": "#a9bccd", "bright-magenta": "#cba7b9", "bright-cyan": "#aac6ba", "bright-white": "#f2ece0" },
+        neptunus: { "background": "#070b0e", "foreground": "#e2dbcd", "cursor": "#546d85", "selection": "#1f2730", "black": "#1b1917", "red": "#cc6b5f", "green": "#9ca474", "yellow": "#c7a26a", "blue": "#8b9fb2", "magenta": "#b08a9e", "cyan": "#8eab9f", "white": "#c9c1b1", "bright-black": "#857f76", "bright-red": "#e08e7f", "bright-green": "#b9c08f", "bright-yellow": "#dfc08a", "bright-blue": "#a9bccd", "bright-magenta": "#cba7b9", "bright-cyan": "#aac6ba", "bright-white": "#f2ece0" },
+        pluto: { "background": "#0b090e", "foreground": "#e2dbcd", "cursor": "#746388", "selection": "#292430", "black": "#1b1917", "red": "#cc6b5f", "green": "#9ca474", "yellow": "#c7a26a", "blue": "#8b9fb2", "magenta": "#b08a9e", "cyan": "#8eab9f", "white": "#c9c1b1", "bright-black": "#857f76", "bright-red": "#e08e7f", "bright-green": "#b9c08f", "bright-yellow": "#dfc08a", "bright-blue": "#a9bccd", "bright-magenta": "#cba7b9", "bright-cyan": "#aac6ba", "bright-white": "#f2ece0" },
+        bacchus: { "background": "#0e0909", "foreground": "#e2dbcd", "cursor": "#93535e", "selection": "#351f23", "black": "#1b1917", "red": "#cc6b5f", "green": "#9ca474", "yellow": "#c7a26a", "blue": "#8b9fb2", "magenta": "#b08a9e", "cyan": "#8eab9f", "white": "#c9c1b1", "bright-black": "#857f76", "bright-red": "#e08e7f", "bright-green": "#b9c08f", "bright-yellow": "#dfc08a", "bright-blue": "#a9bccd", "bright-magenta": "#cba7b9", "bright-cyan": "#aac6ba", "bright-white": "#f2ece0" }
     })
 }

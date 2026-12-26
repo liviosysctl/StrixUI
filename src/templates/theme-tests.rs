@@ -24,7 +24,10 @@ mod tests {
             need("on-accent on accent", c.on_accent, c.accent, 4.5);
             need("on-accent on accent-hover", c.on_accent, c.accent_hover, 4.5);
             need("on-accent on accent-pressed", c.on_accent, c.accent_pressed, 4.5);
-            need("border-strong on surface", c.border_strong, c.surface, 3.0);
+            need("border-strong on surface", c.border_strong, c.surface, 1.65);
+            need("text-faint on surface", c.text_faint, c.surface, 4.5);
+            need("on-light on light-dusk", c.on_light, c.light_dusk, 4.5);
+            assert_eq!(c.background, c.surface, "{}: a panel and the frame are one piece", t.id);
             need("terminal foreground", t.terminal.foreground, t.terminal.background, 4.5);
             assert!(c.text.luminance() > c.background.luminance(), "{} is dark", t.id);
         }

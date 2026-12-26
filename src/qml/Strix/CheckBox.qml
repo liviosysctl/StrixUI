@@ -1,4 +1,4 @@
-// One of several independent choices: a small square, filled with an accent square when on.
+// One of several independent choices, or something to be done: a ring that fills like the moon.
 import QtQuick
 import QtQuick.Templates as T
 
@@ -16,26 +16,28 @@ T.CheckBox {
     hoverEnabled: true
     opacity: enabled ? 1 : Theme.dimDisabled
 
-    indicator: Rectangle {
-        implicitWidth: Theme.icon
-        implicitHeight: Theme.icon
+    indicator: Item {
+        implicitWidth: Theme.mark
+        implicitHeight: Theme.mark
         y: (control.height - height) / 2
-        radius: Theme.radiusSm
-        color: Theme.surfaceSunken
-        border.width: Theme.lineHair
-        border.color: control.checked ? Theme.accentText : Theme.borderStrong
-
-        Rectangle {
-            anchors.centerIn: parent
-            width: Theme.space2
-            height: Theme.space2
-            radius: Theme.radiusSm / 2
-            color: Theme.accent
-            scale: control.checked ? 1 : 0
-            Behavior on scale { NumberAnimation { duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeSpring } }
+        Phase {
+            anchors.fill: parent
+            ring: Theme.alpha(Theme.text, control.hovered ? 0.8 : 0.45)
+            glow: 0.5
+            // Under the pointer it begins
+            full: control.checked ? 1 : control.down ? 0.5 : control.hovered ? 0.22 : 0
+            Behavior on full { NumberAnimation { duration: Theme.durSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
         }
-
-        FocusRing { target: control; targetRadius: parent.radius }
+        Icon {
+            anchors.centerIn: parent
+            size: 13
+            name: "check"
+            tinted: false
+            color: Theme.inkOnLight
+            opacity: control.checked ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: Theme.durBase } }
+        }
+        FocusRing { target: control; targetRadius: Theme.mark / 2 }
     }
 
     contentItem: Label {

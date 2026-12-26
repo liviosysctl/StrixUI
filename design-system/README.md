@@ -51,14 +51,14 @@ On the plate stands the lens: a circle in which the plate is brighter, in the mi
 
 | God | `accent` | `background` | Colour |
 | --- | --- | --- | --- |
-| Saturnus | `#c8102e` | `#080707` | Strix red. Saturn, lord of time and of the night hours; the default. |
-| Janus | `#678d7e` | `#040807` | Patina, the green of old bronze doors and keys. |
-| Apollo | `#b5925a` | `#090704` | Antique gold, worn brass. |
-| Mars | `#9f5836` | `#0b0605` | Rust, iron and burnt sienna. |
-| Vulcanus | `#85895b` | `#070804` | Olive, the patina on old bronze from the forge. |
-| Neptunus | `#546d85` | `#05080b` | Deep water, slate and ink blue. |
-| Pluto | `#746388` | `#08060a` | Heather, faded plum. |
-| Bacchus | `#93535e` | `#0b0607` | Claret, old wine. |
+| Saturnus | `#c43a24` | `#0b0a09` | Strix red. Saturn, lord of time and of the night hours; the default. |
+| Janus | `#688f7f` | `#070c09` | Patina, the green of old bronze doors and keys. |
+| Apollo | `#b5925a` | `#0d0a06` | Antique gold, worn brass. |
+| Mars | `#9f5836` | `#0e0907` | Rust, iron and burnt sienna. |
+| Vulcanus | `#878a5d` | `#0a0b06` | Olive, the patina on old bronze from the forge. |
+| Neptunus | `#546d85` | `#070b0e` | Deep water, slate and ink blue. |
+| Pluto | `#746388` | `#0b090e` | Heather, faded plum. |
+| Bacchus | `#93535e` | `#0e0909` | Claret, old wine. |
 
 - A god theme sets only `background`, `surface`, `surface-raised`, `surface-sunken`, `border`, the accent family (`accent`, `accent-hover`, `accent-pressed`, `accent-soft`, `accent-text`, `on-accent`, `focus`, `border-active`) and `term-background`, `term-cursor`, `term-selection`. Grounds keep the default's lightness and take only a faint tint of the god's hue. Everything else is shared, so text, status and syntax read the same under every god.
 - The colours follow dark academia: deep, muted and warm, like leather, brass, ink and old bindings. Every accent but the default's has an OKLCH chroma between 0.05 and 0.11, so none is pure or bright; only the Strix red stays at full strength, as the colour of the brand.

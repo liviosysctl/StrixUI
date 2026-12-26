@@ -50,10 +50,9 @@ pub const TERMINAL: [&str; 20] = [
     "bright-white",
 ];
 const FAMILY: [(&str, &str); 3] = [
-    ("sans", "Hanken Grotesk"),
-    // The variable files of Cormorant Garamond carry the name of their lightest cut as the name
-    // of the family; under the plain name fontconfig and Qt find nothing and take another font
-    ("serif", "Cormorant Garamond Light"),
+    ("sans", "Barlow"),
+    // The large face. It has kept the name of the serif that stood here before it
+    ("serif", "Big Shoulders Display"),
     ("mono", "IBM Plex Mono"),
 ];
 
@@ -920,8 +919,8 @@ fn write_theme_toml(src: &Src, out: &Path, tables: &[(String, Table)], gods: &Go
         o.push(String::new());
         o.push("[variants.light.terminal]".into());
         for n in TERMINAL {
-            let v = if n == "background" {
-                lc("background")
+            let v = if n == "background" || n == "cursor" {
+                lc(n)
             } else {
                 tab.t(n)
             };

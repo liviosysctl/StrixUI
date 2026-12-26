@@ -18,7 +18,7 @@ T.Button {
     readonly property bool primary: variant === "primary"
     readonly property bool quiet: variant === "quiet"
     readonly property bool danger: variant === "danger"
-    readonly property color ink: primary ? Theme.inkOnAccent : danger ? Theme.error : quiet && !hovered ? Theme.textMuted : Theme.text
+    readonly property color ink: primary ? Theme.inkOnLight : danger ? Theme.error : quiet && !hovered ? Theme.textMuted : Theme.text
 
     implicitHeight: Theme.control
     implicitWidth: Math.max(implicitHeight, implicitContentWidth + leftPadding + rightPadding)
@@ -67,18 +67,16 @@ T.Button {
 
     background: Rectangle {
         radius: Theme.radiusMd
-        color: control.primary ? (control.down ? Theme.accentPressed : control.hovered ? Theme.accentHover : Theme.accent)
+        color: control.primary ? (control.down ? Theme.alpha(Theme.light, 0.8) : Theme.light)
              : control.danger ? (control.hovered ? Theme.accentSoft : "transparent")
              : control.quiet ? "transparent"
-             : control.hovered ? Theme.surfaceRaised : "transparent"
-        border.width: Theme.lineHair
-        border.color: control.primary ? color
-                    : control.quiet ? "transparent"
-                    : control.danger ? Theme.error
-                    : control.hovered ? Theme.textMuted : Theme.borderStrong
+             : control.hovered ? Theme.fieldOver : Theme.fieldGround
+        border.width: control.danger ? Theme.lineHair : 0
+        border.color: Theme.error
         Behavior on color { ColorAnimation { duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
-        Behavior on border.color { ColorAnimation { duration: Theme.durFast } }
 
+        // Under the pointer more of the light lies on it
+        Lit { visible: !control.primary && (!control.quiet || control.hovered); radius: parent.radius; dust: 0; lies: control.hovered ? 2.2 : 0.8; answers: false }
         // Clipped on its own: the focus ring stands outside the button
         Item {
             anchors.fill: parent
@@ -106,6 +104,6 @@ T.Button {
             }
         }
 
-        FocusRing { target: control }
+        FocusRing { target: control; hovers: true }
     }
 }
