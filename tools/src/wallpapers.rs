@@ -259,8 +259,9 @@ pub struct Cut {
 /// and text read alike on all of them
 const DEPTH: f64 = 56.0;
 
-/// The plate of an album: the picture itself, filling the screen, greyed a little and darkened
-pub fn plate(scan: &Path, cut: &Cut, out: &Path) {
+/// The picture of an album's plate, filling the screen and greyed a little but still in its full
+/// light, and the share of that light the plate keeps
+fn cut_out(scan: &Path, cut: &Cut) -> (RgbImage, f64) {
     let scan_img = image::open(scan)
         .unwrap_or_else(|e| panic!("cannot read {}: {e}", scan.display()))
         .to_rgb8();
@@ -287,7 +288,12 @@ pub fn plate(scan: &Path, cut: &Cut, out: &Path) {
     }
     let mean = sum / f64::from(W * H);
     // A dark print keeps most of its light, a pale sheet loses most of it
-    let f = (DEPTH / mean).clamp(0.3, 0.8);
+    (img, (DEPTH / mean).clamp(0.3, 0.8))
+}
+
+/// The plate of an album: the picture itself, filling the screen, greyed a little and darkened
+pub fn plate(scan: &Path, cut: &Cut, out: &Path) {
+    let (mut img, f) = cut_out(scan, cut);
     for p in img.pixels_mut() {
         *p = Rgb(p.0.map(|v| (f64::from(v) * f).round() as u8));
     }
@@ -297,47 +303,59 @@ pub fn plate(scan: &Path, cut: &Cut, out: &Path) {
     save(&img, out);
 }
 
-/// A guided filter (He, Sun, Tang), guided by the plate's own brightness: in a window of `r` pixels
-/// around each point, what varies less than `eps` (of 0 to 1, squared) is grain and is averaged
-/// away, an edge or a line that varies more stays. It runs in O(n) on sums over the window.
+/// The grey of an album's plate, 0 to 1, as `plate` writes it but without the steps of eight bits:
+/// what is drawn from it can be brightened again
+pub fn grey(scan: &Path, cut: &Cut) -> Vec<f64> {
+    let (img, f) = cut_out(scan, cut);
+    let grey: Vec<f64> = img
+        .pixels()
+        .map(|p| {
+            let c = p.0.map(f64::from);
+            (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) * f / 255.0
+        })
+        .collect();
+    if cut.smooth > 0.0 {
+        guided(&grey, &grey, [W as usize, H as usize], 6, cut.smooth)
+    } else {
+        grey
+    }
+}
+
+/// The guided filter on a picture in colour, guided by its own brightness
 fn smoothed(img: &RgbImage, r: u32, eps: f64) -> RgbImage {
-    let (w, h) = (img.width() as usize, img.height() as usize);
-    let n = w * h;
-    let mut ch = [vec![0.0; n], vec![0.0; n], vec![0.0; n]];
-    let mut g = vec![0.0; n];
-    for (i, p) in img.pixels().enumerate() {
-        let c = p.0.map(|v| f64::from(v) / 255.0);
-        for k in 0..3 {
-            ch[k][i] = c[k];
-        }
-        g[i] = 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
-    }
-    let mean = |v: &[f64]| window_mean(v, w, h, r as usize);
-    let gg: Vec<f64> = g.iter().map(|v| v * v).collect();
-    let mg = mean(&g);
-    let var: Vec<f64> = mean(&gg).iter().zip(&mg).map(|(a, m)| a - m * m).collect();
+    let size = [img.width() as usize, img.height() as usize];
+    let ch = [0, 1, 2]
+        .map(|k| -> Vec<f64> { img.pixels().map(|p| f64::from(p.0[k]) / 255.0).collect() });
+    let g: Vec<f64> = (0..ch[0].len())
+        .map(|i| 0.299 * ch[0][i] + 0.587 * ch[1][i] + 0.114 * ch[2][i])
+        .collect();
+    let done = ch.map(|p| guided(&p, &g, size, r as usize, eps));
     let mut out = RgbImage::new(img.width(), img.height());
-    let mut done = [vec![0.0; n], vec![0.0; n], vec![0.0; n]];
-    for k in 0..3 {
-        let p = &ch[k];
-        let gp: Vec<f64> = g.iter().zip(p).map(|(a, b)| a * b).collect();
-        let mp = mean(p);
-        let mgp = mean(&gp);
-        let a: Vec<f64> = (0..n)
-            .map(|i| (mgp[i] - mg[i] * mp[i]) / (var[i] + eps))
-            .collect();
-        let b: Vec<f64> = (0..n).map(|i| mp[i] - a[i] * mg[i]).collect();
-        let (ma, mb) = (mean(&a), mean(&b));
-        done[k] = (0..n).map(|i| ma[i] * g[i] + mb[i]).collect();
-    }
     for (i, px) in out.pixels_mut().enumerate() {
         *px = Rgb([0, 1, 2].map(|k| (done[k][i] * 255.0).round().clamp(0.0, 255.0) as u8));
     }
     out
 }
 
+/// A guided filter (He, Sun, Tang), guided by the brightness `g`: in a window of `r` pixels
+/// around each point, what varies less than `eps` (of 0 to 1, squared) is grain and is averaged
+/// away, an edge or a line that varies more stays. It runs in O(n) on sums over the window.
+pub fn guided(p: &[f64], g: &[f64], [w, h]: [usize; 2], r: usize, eps: f64) -> Vec<f64> {
+    let mean = |v: &[f64]| window_mean(v, w, h, r);
+    let product =
+        |a: &[f64], b: &[f64]| -> Vec<f64> { a.iter().zip(b).map(|(a, b)| a * b).collect() };
+    let (mg, mp) = (mean(g), mean(p));
+    let (mgg, mgp) = (mean(&product(g, g)), mean(&product(g, p)));
+    let a: Vec<f64> = (0..w * h)
+        .map(|i| (mgp[i] - mg[i] * mp[i]) / (mgg[i] - mg[i] * mg[i] + eps))
+        .collect();
+    let b: Vec<f64> = (0..w * h).map(|i| mp[i] - a[i] * mg[i]).collect();
+    let (ma, mb) = (mean(&a), mean(&b));
+    (0..w * h).map(|i| ma[i] * g[i] + mb[i]).collect()
+}
+
 /// The mean of `v` over a square window of 2r + 1 around each point, shrunk at the edges
-fn window_mean(v: &[f64], w: usize, h: usize, r: usize) -> Vec<f64> {
+pub fn window_mean(v: &[f64], w: usize, h: usize, r: usize) -> Vec<f64> {
     // Sums over the rectangle from the corner to each point, one row and column more
     let mut sum = vec![0.0; (w + 1) * (h + 1)];
     for y in 0..h {

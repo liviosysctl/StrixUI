@@ -30,30 +30,44 @@
     "sky": false
   },
   "nocturne-battersea": {
-    "sky": false
+    "sky": true,
+    "horizon": 0.285,
+    "rise": 0.2,
+    "shore": 0.385,
+    "disc": 0.75,
+    "mist": 0.09
   },
   "nocturne-evening": {
     "sky": false
   },
   "nocturne-limehouse": {
-    "sky": false
+    "sky": true,
+    "horizon": 0.45,
+    "rise": 0.34
   },
   "nocturne-ploughman": {
-    "sky": false
+    "sky": true,
+    "horizon": 0.56,
+    "rise": 0.47,
+    "left": 0.32,
+    "right": 0.74
   },
   "nocturne-pond": {
-    "sky": false
+    "sky": true,
+    "horizon": 0.545,
+    "rise": 0.45,
+    "left": 0.31,
+    "right": 0.62
   },
   "nocturne-spring": {
-    "sky": false
+    "sky": true,
+    "horizon": 0.625
   },
   "nocturne-sunset": {
     "sky": true,
     "horizon": 0.635,
-    "rise": 0.5,
     "shore": 0.655,
-    "sun": 0.075,
-    "moon": 0.082
+    "gaps": 1
   },
   "nocturne-thun": {
     "sky": false
@@ -62,13 +76,22 @@
     "sky": false
   },
   "nocturne-trees": {
-    "sky": false
+    "sky": true,
+    "horizon": 0.765,
+    "rise": 0.62
   },
   "nocturne-venice": {
-    "sky": false
+    "sky": true,
+    "horizon": 0.478,
+    "rise": 0.37,
+    "shore": 0.487
   },
   "nocturne-weymouth": {
-    "sky": false
+    "sky": true,
+    "horizon": 0.8,
+    "rise": 0.64,
+    "left": 0.42,
+    "right": 0.9
   },
   "pluto-light": {
     "sky": false

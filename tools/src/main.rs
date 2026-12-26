@@ -4,6 +4,7 @@
 //!     strixui build --artifact DIR   the same system as the Claude Design System artifact expects it
 //!     strixui check                  contrast of every colour pair and of every god theme
 //!     strixui wallpapers [name ...]  remakes the plates of a god or of an album in src/wallpapers/
+//!     strixui skies [plate ...]      remakes the drawing and the mask of the sky of a plate in src/skies/
 //!     strixui pack REPO [--check]    a theme repository from its source.toml
 //!     strixui render [name ...] [--scale N]
 //!                                    PNG of every preview into build/renders/ (headless Chromium)
@@ -68,8 +69,8 @@ fn repo() -> PathBuf {
 }
 
 const USAGE: &str =
-    "usage: strixui build [--artifact DIR] | check | wallpapers [name ...] | pack REPO [--check]
-               | render [name ...] [--scale N] | render-qml [theme ...] [--tokens FILE]";
+    "usage: strixui build [--artifact DIR] | check | wallpapers [name ...] | skies [plate ...]
+               | pack REPO [--check] | render [name ...] [--scale N] | render-qml [theme ...] [--tokens FILE]";
 
 fn status(ok: bool) -> ExitCode {
     if ok {
@@ -156,6 +157,11 @@ fn main() -> ExitCode {
         ["wallpapers", names @ ..] => {
             let names: Vec<String> = names.iter().map(|s| s.to_string()).collect();
             wallpapers::remake(&src, &gods, &albums, &names);
+            ExitCode::SUCCESS
+        }
+        ["skies", names @ ..] => {
+            let names: Vec<String> = names.iter().map(|s| s.to_string()).collect();
+            skies::remake(&src, &albums, &names);
             ExitCode::SUCCESS
         }
         ["pack", repo] => status(pack::build(&src, &gods, &absolute(repo), false)),

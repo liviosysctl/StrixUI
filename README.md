@@ -27,9 +27,9 @@ The same system is published as a Claude Design System artifact, where every com
 | `design-system/fonts/` | Hanken Grotesk, Cormorant Garamond, IBM Plex Mono (all SIL Open Font License) |
 | `design-system/assets/Wallpapers/` | The eight god plates, each dark and light (`<god>.jpg`, `<god>-light.jpg`), and the star chart, with sources and licences |
 | `design-system/assets/Skies/` | For every plate whether the sun and the moon can move in its sky, with the horizon, the drawing and the mask of what stands before the sky |
-| `src/` | Sources: `bundle.css`, `bundle.js`, the QML components (`src/qml/`), the hand-written Rust (`src/rust/`), fonts, the Lucide symbols in use (ISC), the wallpapers |
+| `src/` | Sources: `bundle.css`, `bundle.js`, the QML components (`src/qml/`), the hand-written Rust (`src/rust/`), fonts, the Lucide symbols in use (ISC), the wallpapers and the skies of those the sun and the moon move in |
 | `src/design/`, `src/components/`, `src/docs/`, `src/templates/` | The data the build reads: gods and their accents, the palette, every other token, the plates, the hotkeys; each component's preview, style and script; the texts; the templates of the generated Rust and QML |
-| `tools/` | `strixui`, the tools of the design system in Rust (`cargo strixui` from the repository): build, contrast check, wallpapers, theme repositories, renders; and `artifact.json` |
+| `tools/` | `strixui`, the tools of the design system in Rust (`cargo strixui` from the repository): build, contrast check, wallpapers, skies, theme repositories, renders; and `artifact.json` |
 | `docs/renders/` | Renderings of the shell of StrixOS and of the previews |
 
 ## Build
@@ -37,6 +37,7 @@ The same system is published as a Claude Design System artifact, where every com
 ```sh
 cargo strixui check                         # contrast of every colour pair and of every god theme, ends with FAILS 0
 cargo strixui wallpapers                    # remakes the dark and light plates in src/wallpapers/ (cargo strixui wallpapers mars: one god)
+cargo strixui skies                         # remakes the drawing and the mask of every sky in src/skies/ (cargo strixui skies nocturne-venice: one plate)
 cargo strixui build                         # writes design-system/ and build/preview/
 xdg-open build/preview/index.html           # every preview in the browser
 cargo strixui render                        # PNG of every preview into build/renders/ (headless Chromium)
