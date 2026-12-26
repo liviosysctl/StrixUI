@@ -23,6 +23,7 @@ mod skies;
 mod targets;
 mod themes;
 mod tokens;
+mod tone;
 mod wallpapers;
 
 use serde_json::Value;

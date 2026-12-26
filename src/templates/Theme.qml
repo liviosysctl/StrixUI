@@ -33,7 +33,8 @@ QtObject {
     property var moreAlbums: []
     /// Name, description and plates of every album. A plate has id, title, short (who and when), its
     /// accent and second, file, lens (where the lens sits when it follows the picture, as shares of
-    /// the width and the height) and light (it has a picture for the light variant).
+    /// the width and the height), glow (where the light of the picture itself is, in the same shares,
+    /// or null) and light (it has a picture for the light variant).
     readonly property var albums: {
         const all = Object.assign({}, ownAlbums)
         for (const a of moreAlbums) all[a.id] = a
@@ -83,19 +84,28 @@ QtObject {
         live = null
     }
 
+    /// Names the plate that is on the desktop: the engine's, for a theme from a repository the one
+    /// the shell lists for it
+    function hang(a, p) {
+        for (const more of external ? moreAlbums : []) if (more.plates.some(x => x.id === current)) {
+            a = more.id
+            p = current
+        }
+        if (!albums[a]) return
+        album = a
+        plate = plateOf(a, p).id
+    }
+    onAlbumsChanged: if (external) hang(album, plate)
+
     /// Takes the engine's tokens.json (already parsed). Unknown or missing colours fall back to the built-in ones.
     function apply(tokens) {
         if (!tokens || !tokens.colors) return
         if (tokens.variant) variant = tokens.variant
         if (tokens.theme) {
-            external = ownAlbums[tokens.theme] ? null : { id: tokens.theme, name: tokens.name || tokens.theme, description: tokens.description || "", dir: tokens.dir || "", caption: "" }
+            external = ownAlbums[tokens.theme] ? null : { id: tokens.theme, name: tokens.name || tokens.theme, description: tokens.description || "", dir: tokens.dir || "", caption: tokens.caption || "" }
             current = tokens.theme
         }
-        const a = tokens.album || current
-        if (albums[a]) {
-            album = a
-            plate = plateOf(a, tokens.plate || "").id
-        }
+        hang(tokens.album || current, tokens.plate || "")
         const next = Object.assign({}, builtIn)
         for (const k in tokens.colors) if (k in next) next[k] = tokens.colors[k]
         const t = tokens.terminal || {}
@@ -218,9 +228,12 @@ QtObject {
     /// The sun is so far down that no red is left
     readonly property bool night: sunAlt <= -11
     readonly property bool moonUp: !!sky && sky.moon.alt > 0
-    /// Where the light comes from, as a place in the picture: the sun, the red of the evening over the
-    /// place where it went down, the moon, or from above
+    /// Where the light comes from, as a place in the picture: the light of the picture itself where it
+    /// has one (a comet, an eclipse), else the sun, the red of the evening over the place where it went
+    /// down, the moon, or from above
     readonly property point lightAt: {
+        const own = external && external.id === current ? null : aboutPlate
+        if (own && own.glow) return Qt.point(own.glow[0], own.glow[1])
         if (!sky) return Qt.point(0.3, 0.2)
         if (sunAlt > -1) return Qt.point(sky.sun.x, sky.sun.y)
         if (!night) return Qt.point(Math.min(0.9, Math.max(0.1, sky.sun.x)), 0.6)

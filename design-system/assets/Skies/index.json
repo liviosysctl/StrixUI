@@ -62,5 +62,85 @@
     "rise": 0.64,
     "left": 0.42,
     "right": 0.9
+  },
+  "tides-after-storm": {
+    "sky": true,
+    "horizon": 0.366,
+    "rise": 0.3,
+    "shore": 0.368,
+    "disc": 0.75,
+    "left": 0.12,
+    "right": 0.92,
+    "mist": 0.01
+  },
+  "tides-bognor": {
+    "sky": true,
+    "horizon": 0.329,
+    "rise": 0.27,
+    "shore": 0.332,
+    "disc": 0.7,
+    "left": 0.16,
+    "right": 0.94,
+    "mist": 0.008
+  },
+  "tides-calm": {
+    "sky": true,
+    "horizon": 0.705,
+    "rise": 0.6,
+    "shore": 0.707,
+    "disc": 0.95,
+    "left": 0.12,
+    "mist": 0.008
+  },
+  "tides-dutchman": {
+    "sky": false
+  },
+  "tides-kanagawa": {
+    "sky": true,
+    "horizon": 0.83,
+    "rise": 0.46,
+    "left": 0.43,
+    "right": 0.93
+  },
+  "tides-keelmen": {
+    "sky": false
+  },
+  "tides-naruto": {
+    "sky": false
+  },
+  "tides-north-cape": {
+    "sky": false
+  },
+  "tides-penobscot": {
+    "sky": true,
+    "horizon": 0.79,
+    "rise": 0.62,
+    "shore": 0.797,
+    "disc": 0.9,
+    "left": 0.12,
+    "mist": 0.012
+  },
+  "tides-pourville": {
+    "sky": true,
+    "horizon": 0.549,
+    "rise": 0.47,
+    "shore": 0.565,
+    "disc": 0.95,
+    "left": 0.1,
+    "right": 0.92,
+    "mist": 0.012
+  },
+  "tides-resounding": {
+    "sky": true,
+    "horizon": 0.335,
+    "rise": 0.28,
+    "shore": 0.35,
+    "disc": 0.75,
+    "left": 0.12,
+    "right": 0.92,
+    "mist": 0.03
+  },
+  "tides-stranded": {
+    "sky": false
   }
 }

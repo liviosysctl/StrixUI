@@ -3,6 +3,7 @@
 
 use crate::themes::{self, Look, Tokens, Variant};
 use crate::tokens::Palette;
+use crate::tone::Tone;
 use crate::wallpapers::Cut;
 use serde_json::Value;
 
@@ -20,6 +21,9 @@ pub struct Plate {
     pub light: bool,
     /// Where the lens sits when it follows the picture, as shares of the width and the height
     pub lens: [f64; 2],
+    /// Where the light of the picture itself is (a comet, an eclipse, a moon), in the same shares: the
+    /// interface is lit from there instead of from the sun and the moon of the hour
+    pub glow: Option<[f64; 2]>,
     /// Where the scan comes from
     pub source: String,
     pub cut: Cut,
@@ -77,7 +81,7 @@ fn numbers<const N: usize>(v: &Value, key: &str) -> [f64; N] {
     std::array::from_fn(|i| a[i].as_f64().expect("a number"))
 }
 
-fn plate(album: &str, look: &Look, p: &Value) -> Plate {
+fn plate(album: &str, look: &Look, tone: &Value, p: &Value) -> Plate {
     let id = s(p, "id");
     let own =
         |key: &str, of_album: &String| p.get(key).map_or_else(|| of_album.clone(), themes::colour);
@@ -93,12 +97,14 @@ fn plate(album: &str, look: &Look, p: &Value) -> Plate {
         },
         light: p["light"].as_bool().unwrap_or(false),
         lens: numbers(p, "lens"),
+        glow: p.get("glow").map(|_| numbers(p, "glow")),
         source: s(p, "source"),
         cut: Cut {
             crop: numbers(p, "crop"),
             anchor: numbers(p, "anchor"),
-            grey: p["grey"].as_f64().expect("grey"),
+            grey: p["grey"].as_f64().unwrap_or(0.0),
             smooth: p["smooth"].as_f64().unwrap_or(0.0),
+            tone: Tone::load(tone, &p["tone"]),
         },
         id,
     }
@@ -121,7 +127,7 @@ fn album(a: &Value) -> Album {
         .as_array()
         .unwrap_or_else(|| panic!("albums.json: {id} has no plates"))
         .iter()
-        .map(|p| plate(&id, &look, p))
+        .map(|p| plate(&id, &look, &a["tone"], p))
         .collect();
     assert!(!plates.is_empty(), "albums.json: {id} has no plate");
     Album {

@@ -7,6 +7,7 @@
 //! its paper takes the accent inside the ring. The scans come from open-access collections at their
 //! full resolution.
 
+use crate::tone::{Tone, brightness};
 use image::imageops::{self, FilterType};
 use image::{GrayImage, Luma, Rgb, RgbImage};
 use std::fs;
@@ -21,7 +22,10 @@ const INK: [f64; 3] = [8.0, 7.0, 7.0];
 const PAPER: [f64; 3] = [186.0, 184.0, 178.0];
 const LINE: [f64; 3] = [214.0, 208.0, 196.0];
 
-/// A plate source: aic:<IIIF id>, rijks:<Micrio id>:<width>, met:<path of the image> or file:<path>
+/// A plate source: aic:<IIIF id>, rijks:<Micrio id>:<width>, met:<path of the image>, nga:<image id>
+/// (National Gallery of Art, 4000 wide), cma:<accession number> (Cleveland), si:<id of the
+/// Smithsonian's picture service>, getty:<image id> (4000 wide), commons:<file name, written as in an
+/// address> (3840 wide) or file:<path>
 pub fn fetch(cache: &Path, base: &Path, source: &str) -> PathBuf {
     let (kind, rest) = source
         .split_once(':')
@@ -43,6 +47,26 @@ pub fn fetch(cache: &Path, base: &Path, source: &str) -> PathBuf {
             cache.join(format!("met-{}", rest.replace('/', "-"))),
             format!("https://images.metmuseum.org/CRDImages/{rest}"),
         ),
+        "nga" => (
+            cache.join(format!("nga-{rest}.jpg")),
+            format!("https://api.nga.gov/iiif/{rest}/full/4000,/0/default.jpg"),
+        ),
+        "cma" => (
+            cache.join(format!("cma-{rest}.jpg")),
+            format!("https://openaccess-cdn.clevelandart.org/{rest}/{rest}_print.jpg"),
+        ),
+        "si" => (
+            cache.join(format!("si-{rest}.jpg")),
+            format!("https://ids.si.edu/ids/deliveryService?id={rest}"),
+        ),
+        "commons" => (
+            cache.join(format!("commons-{}.jpg", rest.trim_end_matches(".jpg"))),
+            format!("https://commons.wikimedia.org/wiki/Special:FilePath/{rest}?width=3840"),
+        ),
+        "getty" => (
+            cache.join(format!("getty-{rest}.jpg")),
+            format!("https://media.getty.edu/iiif/image/{rest}/full/4000,/0/default.jpg"),
+        ),
         _ => panic!("unknown plate source: {source}"),
     };
     if !path.exists() {
@@ -54,7 +78,7 @@ pub fn fetch(cache: &Path, base: &Path, source: &str) -> PathBuf {
                 "--max-time",
                 "300",
                 "-A",
-                "strixui-wallpapers",
+                "wallpaper-tool/1.0",
                 "-o",
             ])
             .arg(&part)
@@ -249,11 +273,14 @@ pub fn three(v: &serde_json::Value) -> [f64; 3] {
 /// the grain of the paper and the stone out of a tonal print (a lithotint, an aquatint, a
 /// mezzotint) and keeps its forms: it is the threshold of an edge-keeping filter, the variance (of
 /// 0 to 1) below which a patch counts as grain. 0, for an etching of lines, leaves the plate as it is.
+/// `tone` is the treatment of a painting that keeps its colours (tone.rs) and takes the place of
+/// `grey` and of the depth below.
 pub struct Cut {
     pub crop: [f64; 4],
     pub anchor: [f64; 2],
     pub grey: f64,
     pub smooth: f64,
+    pub tone: Option<Tone>,
 }
 
 /// How bright a plate of an album is on average, of 255: every plate is darkened to this, so glass
@@ -294,6 +321,9 @@ fn cut_out(scan: &Path, cut: &Cut) -> (RgbImage, f64) {
 
 /// The plate of an album: the picture itself, filling the screen, greyed a little and darkened
 pub fn plate(scan: &Path, cut: &Cut, out: &Path) {
+    if let Some(tone) = &cut.tone {
+        return toned_plate(&developed(scan, cut, tone), tone, out);
+    }
     let (mut img, f) = cut_out(scan, cut);
     for p in img.pixels_mut() {
         *p = Rgb(p.0.map(|v| (f64::from(v) * f).round() as u8));
@@ -304,9 +334,37 @@ pub fn plate(scan: &Path, cut: &Cut, out: &Path) {
     save(&img, out);
 }
 
+/// The picture of a plate in the tones of its album, its grain taken out where it has a `smooth`
+fn developed(scan: &Path, cut: &Cut, tone: &Tone) -> [Vec<f64>; 3] {
+    let picture = tone.develop(&cut_out(scan, cut).0);
+    if cut.smooth > 0.0 {
+        let grey = greyed(&picture);
+        picture.map(|c| guided(&c, &grey, [W as usize, H as usize], 6, cut.smooth))
+    } else {
+        picture
+    }
+}
+
+fn greyed([r, g, b]: &[Vec<f64>; 3]) -> Vec<f64> {
+    (0..r.len())
+        .map(|i| brightness([r[i], g[i], b[i]]))
+        .collect()
+}
+
+fn toned_plate(picture: &[Vec<f64>; 3], tone: &Tone, out: &Path) {
+    let img = RgbImage::from_fn(W, H, |x, y| {
+        let (i, grain) = ((y * W + x) as usize, tone.grain_at(x, y));
+        Rgb([0, 1, 2].map(|k| ((picture[k][i] + grain) * 255.0).round().clamp(0.0, 255.0) as u8))
+    });
+    save(&img, out);
+}
+
 /// The grey of an album's plate, 0 to 1, as `plate` writes it but without the steps of eight bits:
 /// what is drawn from it can be brightened again
 pub fn grey(scan: &Path, cut: &Cut) -> Vec<f64> {
+    if let Some(tone) = &cut.tone {
+        return greyed(&developed(scan, cut, tone));
+    }
     let (img, f) = cut_out(scan, cut);
     let grey: Vec<f64> = img
         .pixels()
@@ -327,6 +385,18 @@ pub fn grey(scan: &Path, cut: &Cut) -> Vec<f64> {
 pub fn hue(scan: &Path, cut: &Cut) -> [Vec<f64>; 3] {
     /// Keeps the hue of what is nearly black from running wild
     const FLOOR: f64 = 5.0;
+    if let Some(tone) = &cut.tone {
+        let picture = developed(scan, cut, tone);
+        let (grey, floor) = (greyed(&picture), FLOOR / 255.0);
+        return picture.map(|c| {
+            let hue: Vec<f64> = c
+                .iter()
+                .zip(&grey)
+                .map(|(v, g)| (v + floor) / (g + floor))
+                .collect();
+            window_mean(&hue, W as usize, H as usize, 2)
+        });
+    }
     let (img, _) = cut_out(scan, cut);
     [0, 1, 2].map(|k| {
         let channel: Vec<f64> = img

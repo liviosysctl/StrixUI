@@ -26,14 +26,15 @@ QtObject {
 
     /// Ids of the albums in the order of the theme picker, the default first.
     readonly property var albumOrder: ownAlbumOrder.concat(moreAlbums.map(a => a.id))
-    readonly property var ownAlbumOrder: ["nocturne"]
+    readonly property var ownAlbumOrder: ["nocturne", "tides"]
     /// Albums the shell adds beside the built-in ones (the themes of theme repositories): each
     /// { id, name, description, plates }, a plate with id, title, short, theme (the one it is shown
     /// in), accent, lens and `address`, where its own picture is.
     property var moreAlbums: []
     /// Name, description and plates of every album. A plate has id, title, short (who and when), its
     /// accent and second, file, lens (where the lens sits when it follows the picture, as shares of
-    /// the width and the height) and light (it has a picture for the light variant).
+    /// the width and the height), glow (where the light of the picture itself is, in the same shares,
+    /// or null) and light (it has a picture for the light variant).
     readonly property var albums: {
         const all = Object.assign({}, ownAlbums)
         for (const a of moreAlbums) all[a.id] = a
@@ -41,18 +42,32 @@ QtObject {
     }
     readonly property var ownAlbums: ({
         "nocturne": { name: "Nocturne", description: "Dusk and weather in etching, lithotint and mezzotint.", plates: [
-            { id: "battersea", title: "Nocturne", short: "Whistler, 1878", accent: "#c19f66", second: "#7797ae", file: "nocturne-battersea.jpg", lens: [0.36, 0.5], light: false },
-            { id: "trees", title: "The Three Trees", short: "Rembrandt, 1643", accent: "#96a76e", second: "#799ab1", file: "nocturne-trees.jpg", lens: [0.37, 0.36], light: false },
-            { id: "venice", title: "Nocturne, Venice", short: "Whistler, 1879 to 1880", accent: "#cf8c6a", second: "#699ca2", file: "nocturne-venice.jpg", lens: [0.39, 0.42], light: false },
-            { id: "limehouse", title: "Limehouse", short: "Whistler, 1878", accent: "#c39464", second: "#6a9d98", file: "nocturne-limehouse.jpg", lens: [0.52, 0.42], light: false },
-            { id: "tower", title: "The Lonely Tower", short: "Palmer, 1879", accent: "#d5a276", second: "#958ab9", file: "nocturne-tower.jpg", lens: [0.62, 0.52], light: false },
-            { id: "weymouth", title: "Weymouth Bay", short: "Lucas after Constable, 1830", accent: "#5ea2ac", second: "#b8a17e", file: "nocturne-weymouth.jpg", lens: [0.62, 0.45], light: false },
-            { id: "evening", title: "Summer Evening", short: "Lucas after Constable, 1829", accent: "#8c94ca", second: "#bfa77c", file: "nocturne-evening.jpg", lens: [0.45, 0.28], light: false },
-            { id: "spring", title: "Spring", short: "Lucas after Constable, 1829", accent: "#80ac7b", second: "#7f9cb6", file: "nocturne-spring.jpg", lens: [0.52, 0.3], light: false },
-            { id: "ploughman", title: "The Early Ploughman", short: "Palmer, before 1861", accent: "#d49970", second: "#74a095", file: "nocturne-ploughman.jpg", lens: [0.4, 0.42], light: false },
-            { id: "thun", title: "Lake of Thun", short: "Turner, 1808", accent: "#c07e9b", second: "#beac83", file: "nocturne-thun.jpg", lens: [0.6, 0.32], light: false },
-            { id: "pond", title: "A Pond with a Fisherman", short: "Appian, 1868 to 1870", accent: "#a6a266", second: "#b78090", file: "nocturne-pond.jpg", lens: [0.46, 0.5], light: false },
-            { id: "sunset", title: "Sunset", short: "Lalanne, 1882", accent: "#d98854", second: "#9985b2", file: "nocturne-sunset.jpg", lens: [0.62, 0.42], light: false }
+            { id: "battersea", title: "Nocturne", short: "Whistler, 1878", accent: "#c19f66", second: "#7797ae", file: "nocturne-battersea.jpg", lens: [0.36, 0.5], glow: null, light: false },
+            { id: "trees", title: "The Three Trees", short: "Rembrandt, 1643", accent: "#96a76e", second: "#799ab1", file: "nocturne-trees.jpg", lens: [0.37, 0.36], glow: null, light: false },
+            { id: "venice", title: "Nocturne, Venice", short: "Whistler, 1879 to 1880", accent: "#cf8c6a", second: "#699ca2", file: "nocturne-venice.jpg", lens: [0.39, 0.42], glow: null, light: false },
+            { id: "limehouse", title: "Limehouse", short: "Whistler, 1878", accent: "#c39464", second: "#6a9d98", file: "nocturne-limehouse.jpg", lens: [0.52, 0.42], glow: null, light: false },
+            { id: "tower", title: "The Lonely Tower", short: "Palmer, 1879", accent: "#d5a276", second: "#958ab9", file: "nocturne-tower.jpg", lens: [0.62, 0.52], glow: [0.65, 0.56], light: false },
+            { id: "weymouth", title: "Weymouth Bay", short: "Lucas after Constable, 1830", accent: "#5ea2ac", second: "#b8a17e", file: "nocturne-weymouth.jpg", lens: [0.62, 0.45], glow: null, light: false },
+            { id: "evening", title: "Summer Evening", short: "Lucas after Constable, 1829", accent: "#8c94ca", second: "#bfa77c", file: "nocturne-evening.jpg", lens: [0.45, 0.28], glow: [0.68, 0.16], light: false },
+            { id: "spring", title: "Spring", short: "Lucas after Constable, 1829", accent: "#80ac7b", second: "#7f9cb6", file: "nocturne-spring.jpg", lens: [0.52, 0.3], glow: null, light: false },
+            { id: "ploughman", title: "The Early Ploughman", short: "Palmer, before 1861", accent: "#d49970", second: "#74a095", file: "nocturne-ploughman.jpg", lens: [0.4, 0.42], glow: null, light: false },
+            { id: "thun", title: "Lake of Thun", short: "Turner, 1808", accent: "#c07e9b", second: "#beac83", file: "nocturne-thun.jpg", lens: [0.6, 0.32], glow: [0.7, 0.25], light: false },
+            { id: "pond", title: "A Pond with a Fisherman", short: "Appian, 1868 to 1870", accent: "#a6a266", second: "#b78090", file: "nocturne-pond.jpg", lens: [0.46, 0.5], glow: null, light: false },
+            { id: "sunset", title: "Sunset", short: "Lalanne, 1882", accent: "#d98854", second: "#9985b2", file: "nocturne-sunset.jpg", lens: [0.62, 0.42], glow: null, light: false }
+        ] },
+        "tides": { name: "Tides", description: "The sea in paint and print, from a flat calm under the moon to a storm.", plates: [
+            { id: "bognor", title: "Nocturne, Bognor", short: "Whistler, 1871 to 1876", accent: "#79adc5", second: "#d0b289", file: "tides-bognor.jpg", lens: [0.62, 0.3], glow: null, light: false },
+            { id: "north-cape", title: "The North Cape by Moonlight", short: "Balke, 1848", accent: "#cfbc8e", second: "#719fa4", file: "tides-north-cape.jpg", lens: [0.45, 0.14], glow: [0.455, 0.14], light: false },
+            { id: "penobscot", title: "Evening on Penobscot Bay", short: "Lane, 1863", accent: "#d48899", second: "#8794bb", file: "tides-penobscot.jpg", lens: [0.58, 0.6], glow: null, light: false },
+            { id: "pourville", title: "Low Tide at Pourville", short: "Monet, 1882", accent: "#5e9fd1", second: "#dbb970", file: "tides-pourville.jpg", lens: [0.62, 0.5], glow: null, light: false },
+            { id: "calm", title: "Calm Sea", short: "Courbet, 1866", accent: "#7bb69f", second: "#cdaf8a", file: "tides-calm.jpg", lens: [0.5, 0.68], glow: null, light: false },
+            { id: "keelmen", title: "Keelmen by Moonlight", short: "Turner, 1835", accent: "#e3a25d", second: "#7ea9be", file: "tides-keelmen.jpg", lens: [0.35, 0.3], glow: [0.355, 0.265], light: false },
+            { id: "naruto", title: "The Whirlpools of Naruto", short: "Hiroshige, 1857", accent: "#68b3b9", second: "#cd9a8a", file: "tides-naruto.jpg", lens: [0.6, 0.55], glow: null, light: false },
+            { id: "kanagawa", title: "Under the Wave off Kanagawa", short: "Hokusai, 1829 to 1833", accent: "#6b8ed2", second: "#dab28d", file: "tides-kanagawa.jpg", lens: [0.6, 0.56], glow: null, light: false },
+            { id: "resounding", title: "The Much Resounding Sea", short: "Moran, 1884", accent: "#8bb890", second: "#d09b77", file: "tides-resounding.jpg", lens: [0.4, 0.45], glow: null, light: false },
+            { id: "after-storm", title: "Morning After a Storm", short: "Homer, 1900 to 1903", accent: "#a4acce", second: "#c99e75", file: "tides-after-storm.jpg", lens: [0.55, 0.35], glow: null, light: false },
+            { id: "stranded", title: "The Stranded Ship", short: "Durand, 1844", accent: "#db8566", second: "#6ca0a3", file: "tides-stranded.jpg", lens: [0.7, 0.6], glow: [0.7, 0.71], light: false },
+            { id: "dutchman", title: "Flying Dutchman", short: "Ryder, before 1887", accent: "#c8ba58", second: "#7ba082", file: "tides-dutchman.jpg", lens: [0.62, 0.42], glow: [0.6, 0.43], light: false }
         ] }
     })
 
@@ -96,19 +111,28 @@ QtObject {
         live = null
     }
 
+    /// Names the plate that is on the desktop: the engine's, for a theme from a repository the one
+    /// the shell lists for it
+    function hang(a, p) {
+        for (const more of external ? moreAlbums : []) if (more.plates.some(x => x.id === current)) {
+            a = more.id
+            p = current
+        }
+        if (!albums[a]) return
+        album = a
+        plate = plateOf(a, p).id
+    }
+    onAlbumsChanged: if (external) hang(album, plate)
+
     /// Takes the engine's tokens.json (already parsed). Unknown or missing colours fall back to the built-in ones.
     function apply(tokens) {
         if (!tokens || !tokens.colors) return
         if (tokens.variant) variant = tokens.variant
         if (tokens.theme) {
-            external = ownAlbums[tokens.theme] ? null : { id: tokens.theme, name: tokens.name || tokens.theme, description: tokens.description || "", dir: tokens.dir || "", caption: "" }
+            external = ownAlbums[tokens.theme] ? null : { id: tokens.theme, name: tokens.name || tokens.theme, description: tokens.description || "", dir: tokens.dir || "", caption: tokens.caption || "" }
             current = tokens.theme
         }
-        const a = tokens.album || current
-        if (albums[a]) {
-            album = a
-            plate = plateOf(a, tokens.plate || "").id
-        }
+        hang(tokens.album || current, tokens.plate || "")
         const next = Object.assign({}, builtIn)
         for (const k in tokens.colors) if (k in next) next[k] = tokens.colors[k]
         const t = tokens.terminal || {}
@@ -345,9 +369,12 @@ QtObject {
     /// The sun is so far down that no red is left
     readonly property bool night: sunAlt <= -11
     readonly property bool moonUp: !!sky && sky.moon.alt > 0
-    /// Where the light comes from, as a place in the picture: the sun, the red of the evening over the
-    /// place where it went down, the moon, or from above
+    /// Where the light comes from, as a place in the picture: the light of the picture itself where it
+    /// has one (a comet, an eclipse), else the sun, the red of the evening over the place where it went
+    /// down, the moon, or from above
     readonly property point lightAt: {
+        const own = external && external.id === current ? null : aboutPlate
+        if (own && own.glow) return Qt.point(own.glow[0], own.glow[1])
         if (!sky) return Qt.point(0.3, 0.2)
         if (sunAlt > -1) return Qt.point(sky.sun.x, sky.sun.y)
         if (!night) return Qt.point(Math.min(0.9, Math.max(0.1, sky.sun.x)), 0.6)
@@ -418,6 +445,10 @@ QtObject {
         "nocturne": {
             dark: { "background": "#0b0a09", "surface": "#0b0a09", "surface-raised": "#181513", "surface-sunken": "#080706", "border": "#26221f", "border-strong": "#443d38", "border-active": "#c19f66", "line": "#d8d0c0", "scrim": "#00000059", "text": "#f3e9df", "text-muted": "#b3a69c", "text-faint": "#847f78", "accent": "#c19f66", "accent-hover": "#ceac72", "accent-pressed": "#b19057", "accent-soft": "#231a0b", "accent-text": "#c19f66", "on-accent": "#080706", "focus": "#d4b278", "second": "#7797ae", "second-soft": "#141d23", "second-text": "#83a3bb", "alert": "#c43a24", "alert-hover": "#d0432b", "alert-pressed": "#9e2c1b", "alert-soft": "#331410", "alert-text": "#ff8a6b", "on-alert": "#ffffff", "light-day": "#f7ead0", "light-low": "#f0a467", "light-dusk": "#e07a55", "light-moon": "#f1e5ca", "light-stars": "#cfccc6", "on-light": "#16110c", "error": "#ff6b78", "warning": "#d9a441", "success": "#8fb894", "info": "#8ea8c8", "syntax-keyword": "#c19f66", "syntax-string": "#a9bd93", "syntax-number": "#d59aa6", "syntax-function": "#f4efe6", "syntax-type": "#83a3bb", "syntax-constant": "#c3a6c9", "syntax-comment": "#8a847a", "syntax-operator": "#b3a69c", "chart-1": "#c19f66", "chart-2": "#7797ae", "chart-3": "#8c877f", "chart-4": "#e9cd9f", "chart-5": "#a8c2d5", "term-background": "#0b0a09", "term-foreground": "#e2dbcd", "term-cursor": "#c19f66", "term-selection": "#2f2513", "term-black": "#1b1917", "term-red": "#cc6b5f", "term-green": "#9ca474", "term-yellow": "#c7a26a", "term-blue": "#8b9fb2", "term-magenta": "#b08a9e", "term-cyan": "#8eab9f", "term-white": "#c9c1b1", "term-bright-black": "#857f76", "term-bright-red": "#e08e7f", "term-bright-green": "#b9c08f", "term-bright-yellow": "#dfc08a", "term-bright-blue": "#a9bccd", "term-bright-magenta": "#cba7b9", "term-bright-cyan": "#aac6ba", "term-bright-white": "#f2ece0" },
             light: { "background": "#1d1b19", "surface": "#1d1b19", "surface-raised": "#292623", "surface-sunken": "#161412", "border": "#383430", "border-strong": "#5d5650", "border-active": "#c19f66", "line": "#d8d0c0", "scrim": "#00000059", "text": "#f3e9df", "text-muted": "#b3a69c", "text-faint": "#949088", "accent": "#c19f66", "accent-hover": "#ceac72", "accent-pressed": "#b19057", "accent-soft": "#352b1c", "accent-text": "#c19f66", "on-accent": "#161412", "focus": "#d4b278", "second": "#7797ae", "second-soft": "#252e35", "second-text": "#83a3bb", "alert": "#c43a24", "alert-hover": "#d0432b", "alert-pressed": "#9e2c1b", "alert-soft": "#331410", "alert-text": "#f1735c", "on-alert": "#ffffff", "light-day": "#f7ead0", "light-low": "#f0a467", "light-dusk": "#e07a55", "light-moon": "#f1e5ca", "light-stars": "#cfccc6", "on-light": "#16110c", "error": "#ff6b78", "warning": "#d9a441", "success": "#8fb894", "info": "#8ea8c8", "syntax-keyword": "#c19f66", "syntax-string": "#a9bd93", "syntax-number": "#d59aa6", "syntax-function": "#f4efe6", "syntax-type": "#83a3bb", "syntax-constant": "#c3a6c9", "syntax-comment": "#8a847a", "syntax-operator": "#b3a69c", "chart-1": "#c19f66", "chart-2": "#7797ae", "chart-3": "#8c877f", "chart-4": "#e9cd9f", "chart-5": "#a8c2d5", "term-background": "#1d1b19", "term-foreground": "#e2dbcd", "term-cursor": "#c19f66", "term-selection": "#3f3421", "term-black": "#1b1917", "term-red": "#cc6b5f", "term-green": "#9ca474", "term-yellow": "#c7a26a", "term-blue": "#8b9fb2", "term-magenta": "#b08a9e", "term-cyan": "#8eab9f", "term-white": "#c9c1b1", "term-bright-black": "#8c867d", "term-bright-red": "#e08e7f", "term-bright-green": "#b9c08f", "term-bright-yellow": "#dfc08a", "term-bright-blue": "#a9bccd", "term-bright-magenta": "#cba7b9", "term-bright-cyan": "#aac6ba", "term-bright-white": "#f2ece0" }
+        },
+        "tides": {
+            dark: { "background": "#070b0e", "surface": "#070b0e", "surface-raised": "#11171a", "surface-sunken": "#05080a", "border": "#1c242a", "border-strong": "#443d38", "border-active": "#79adc5", "line": "#d8d0c0", "scrim": "#00000059", "text": "#f3e9df", "text-muted": "#b3a69c", "text-faint": "#847f78", "accent": "#79adc5", "accent-hover": "#85bad2", "accent-pressed": "#6a9db5", "accent-soft": "#101e24", "accent-text": "#79adc5", "on-accent": "#05080a", "focus": "#8bc0d8", "second": "#d0b289", "second-soft": "#221a10", "second-text": "#d0b289", "alert": "#c43a24", "alert-hover": "#d0432b", "alert-pressed": "#9e2c1b", "alert-soft": "#331410", "alert-text": "#ff8a6b", "on-alert": "#ffffff", "light-day": "#f7ead0", "light-low": "#f0a467", "light-dusk": "#e07a55", "light-moon": "#f1e5ca", "light-stars": "#cfccc6", "on-light": "#16110c", "error": "#ff6b78", "warning": "#d9a441", "success": "#8fb894", "info": "#8ea8c8", "syntax-keyword": "#79adc5", "syntax-string": "#a9bd93", "syntax-number": "#d59aa6", "syntax-function": "#f4efe6", "syntax-type": "#d0b289", "syntax-constant": "#c3a6c9", "syntax-comment": "#8a847a", "syntax-operator": "#b3a69c", "chart-1": "#79adc5", "chart-2": "#d0b289", "chart-3": "#8c877f", "chart-4": "#aed8ec", "chart-5": "#f9e0bf", "term-background": "#070b0e", "term-foreground": "#e2dbcd", "term-cursor": "#79adc5", "term-selection": "#192931", "term-black": "#1b1917", "term-red": "#cc6b5f", "term-green": "#9ca474", "term-yellow": "#c7a26a", "term-blue": "#8b9fb2", "term-magenta": "#b08a9e", "term-cyan": "#8eab9f", "term-white": "#c9c1b1", "term-bright-black": "#857f76", "term-bright-red": "#e08e7f", "term-bright-green": "#b9c08f", "term-bright-yellow": "#dfc08a", "term-bright-blue": "#a9bccd", "term-bright-magenta": "#cba7b9", "term-bright-cyan": "#aac6ba", "term-bright-white": "#f2ece0" },
+            light: { "background": "#171c1f", "surface": "#171c1f", "surface-raised": "#21282c", "surface-sunken": "#111518", "border": "#2d363c", "border-strong": "#5d5650", "border-active": "#79adc5", "line": "#d8d0c0", "scrim": "#00000059", "text": "#f3e9df", "text-muted": "#b3a69c", "text-faint": "#949088", "accent": "#79adc5", "accent-hover": "#85bad2", "accent-pressed": "#6a9db5", "accent-soft": "#212f36", "accent-text": "#79adc5", "on-accent": "#111518", "focus": "#8bc0d8", "second": "#d0b289", "second-soft": "#342c20", "second-text": "#d0b289", "alert": "#c43a24", "alert-hover": "#d0432b", "alert-pressed": "#9e2c1b", "alert-soft": "#331410", "alert-text": "#f1735c", "on-alert": "#ffffff", "light-day": "#f7ead0", "light-low": "#f0a467", "light-dusk": "#e07a55", "light-moon": "#f1e5ca", "light-stars": "#cfccc6", "on-light": "#16110c", "error": "#ff6b78", "warning": "#d9a441", "success": "#8fb894", "info": "#8ea8c8", "syntax-keyword": "#79adc5", "syntax-string": "#a9bd93", "syntax-number": "#d59aa6", "syntax-function": "#f4efe6", "syntax-type": "#d0b289", "syntax-constant": "#c3a6c9", "syntax-comment": "#8a847a", "syntax-operator": "#b3a69c", "chart-1": "#79adc5", "chart-2": "#d0b289", "chart-3": "#8c877f", "chart-4": "#aed8ec", "chart-5": "#f9e0bf", "term-background": "#171c1f", "term-foreground": "#e2dbcd", "term-cursor": "#79adc5", "term-selection": "#273840", "term-black": "#1b1917", "term-red": "#cc6b5f", "term-green": "#9ca474", "term-yellow": "#c7a26a", "term-blue": "#8b9fb2", "term-magenta": "#b08a9e", "term-cyan": "#8eab9f", "term-white": "#c9c1b1", "term-bright-black": "#8c867d", "term-bright-red": "#e08e7f", "term-bright-green": "#b9c08f", "term-bright-yellow": "#dfc08a", "term-bright-blue": "#a9bccd", "term-bright-magenta": "#cba7b9", "term-bright-cyan": "#aac6ba", "term-bright-white": "#f2ece0" }
         }
     })
     /// The colours that change from plate to plate, and of every plate its own in that order
@@ -434,6 +465,18 @@ QtObject {
         "nocturne/ploughman": { dark: ["#d49970", "#d49970", "#e1a57c", "#c48a61", "#27170d", "#d49970", "#e8ac82", "#74a095", "#121e1b", "#7da99e", "#ff6b78", "#d49970", "#cdb98a", "#d59aa6", "#7da99e", "#c3a6c9", "#d49970", "#74a095", "#fac9a7", "#a6cac1", "#d49970", "#342215"], light: ["#d49970", "#d49970", "#e1a57c", "#c48a61", "#39291d", "#d49970", "#e8ac82", "#74a095", "#23302d", "#7da99e", "#ff6b78", "#d49970", "#cdb98a", "#d59aa6", "#7da99e", "#c3a6c9", "#d49970", "#74a095", "#fac9a7", "#a6cac1", "#d49970", "#443123"] },
         "nocturne/thun": { dark: ["#c07e9b", "#c07e9b", "#cd8aa7", "#b06f8c", "#27151d", "#ca87a4", "#d490ae", "#beac83", "#201b10", "#beac83", "#f8875a", "#ca87a4", "#a9bd93", "#d99a6c", "#beac83", "#c3a6c9", "#c07e9b", "#beac83", "#e6aec6", "#e8d9b8", "#c07e9b", "#341f28"], light: ["#c07e9b", "#c07e9b", "#cd8aa7", "#b06f8c", "#39262e", "#ca87a4", "#d490ae", "#beac83", "#312c21", "#beac83", "#f8875a", "#ca87a4", "#a9bd93", "#d99a6c", "#beac83", "#c3a6c9", "#c07e9b", "#beac83", "#e6aec6", "#e8d9b8", "#c07e9b", "#442e37"] },
         "nocturne/pond": { dark: ["#a6a266", "#a6a266", "#b2af72", "#979357", "#1d1c0c", "#a6a266", "#b9b578", "#b78090", "#25171b", "#c48c9c", "#ff6b78", "#a6a266", "#d9a98c", "#d99a6c", "#c48c9c", "#c3a6c9", "#a6a266", "#b78090", "#d1ce9d", "#deafbc", "#a6a266", "#292714"], light: ["#a6a266", "#a6a266", "#b2af72", "#979357", "#2f2e1d", "#a6a266", "#b9b578", "#b78090", "#38282c", "#c48c9c", "#ff6b78", "#a6a266", "#d9a98c", "#d99a6c", "#c48c9c", "#c3a6c9", "#a6a266", "#b78090", "#d1ce9d", "#deafbc", "#a6a266", "#383623"] },
-        "nocturne/sunset": { dark: ["#d98854", "#d98854", "#e79460", "#c87945", "#2b1507", "#d98854", "#ed9b67", "#9985b2", "#1e1925", "#a894c2", "#ff6b78", "#d98854", "#cdb98a", "#d59aa6", "#a894c2", "#9db4cf", "#d98854", "#9985b2", "#fdb990", "#c3b2d8", "#d98854", "#391f0f"], light: ["#d98854", "#d98854", "#e79460", "#c87945", "#3d2718", "#d98854", "#ed9b67", "#9985b2", "#2f2a37", "#a894c2", "#ff6b78", "#d98854", "#cdb98a", "#d59aa6", "#a894c2", "#9db4cf", "#d98854", "#9985b2", "#fdb990", "#c3b2d8", "#d98854", "#492e1d"] }
+        "nocturne/sunset": { dark: ["#d98854", "#d98854", "#e79460", "#c87945", "#2b1507", "#d98854", "#ed9b67", "#9985b2", "#1e1925", "#a894c2", "#ff6b78", "#d98854", "#cdb98a", "#d59aa6", "#a894c2", "#9db4cf", "#d98854", "#9985b2", "#fdb990", "#c3b2d8", "#d98854", "#391f0f"], light: ["#d98854", "#d98854", "#e79460", "#c87945", "#3d2718", "#d98854", "#ed9b67", "#9985b2", "#2f2a37", "#a894c2", "#ff6b78", "#d98854", "#cdb98a", "#d59aa6", "#a894c2", "#9db4cf", "#d98854", "#9985b2", "#fdb990", "#c3b2d8", "#d98854", "#492e1d"] },
+        "tides/bognor": { dark: ["#79adc5", "#79adc5", "#85bad2", "#6a9db5", "#101e24", "#79adc5", "#8bc0d8", "#d0b289", "#221a10", "#d0b289", "#ff6b78", "#79adc5", "#a9bd93", "#d59aa6", "#d0b289", "#c3a6c9", "#79adc5", "#d0b289", "#aed8ec", "#f9e0bf", "#79adc5", "#192931"], light: ["#79adc5", "#79adc5", "#85bad2", "#6a9db5", "#212f36", "#79adc5", "#8bc0d8", "#d0b289", "#342c20", "#d0b289", "#ff6b78", "#79adc5", "#a9bd93", "#d59aa6", "#d0b289", "#c3a6c9", "#79adc5", "#d0b289", "#aed8ec", "#f9e0bf", "#79adc5", "#273840"] },
+        "tides/north-cape": { dark: ["#cfbc8e", "#cfbc8e", "#dcc99a", "#bfac7f", "#201b0f", "#cfbc8e", "#e3cfa1", "#719fa4", "#121e1f", "#7aa8ad", "#ff6b78", "#cfbc8e", "#a9bd93", "#d99a6c", "#7aa8ad", "#c3a6c9", "#cfbc8e", "#719fa4", "#faeac4", "#a4c9cd", "#cfbc8e", "#2c2618"], light: ["#cfbc8e", "#cfbc8e", "#dcc99a", "#bfac7f", "#322c20", "#cfbc8e", "#e3cfa1", "#719fa4", "#233031", "#7aa8ad", "#ff6b78", "#cfbc8e", "#a9bd93", "#d99a6c", "#7aa8ad", "#c3a6c9", "#cfbc8e", "#719fa4", "#faeac4", "#a4c9cd", "#cfbc8e", "#3b3526"] },
+        "tides/penobscot": { dark: ["#d48899", "#d48899", "#e194a5", "#c3798a", "#291519", "#d48899", "#e89bac", "#8794bb", "#181b26", "#909dc5", "#f8875a", "#d48899", "#cdb98a", "#d99a6c", "#909dc5", "#c3a6c9", "#d48899", "#8794bb", "#fab9c7", "#b5c0e1", "#d48899", "#361e24"], light: ["#d48899", "#d48899", "#e194a5", "#c3798a", "#3b262b", "#d48899", "#e89bac", "#8794bb", "#292d38", "#909dc5", "#f8875a", "#d48899", "#cdb98a", "#d99a6c", "#909dc5", "#c3a6c9", "#d48899", "#8794bb", "#fab9c7", "#b5c0e1", "#d48899", "#462d33"] },
+        "tides/pourville": { dark: ["#5e9fd1", "#5e9fd1", "#6aacde", "#4f90c1", "#0c1d2b", "#64a5d8", "#71b2e5", "#dbb970", "#231a07", "#dbb970", "#ff6b78", "#64a5d8", "#a9bd93", "#d99a6c", "#dbb970", "#c3a6c9", "#5e9fd1", "#dbb970", "#97cbf4", "#ffe9bb", "#5e9fd1", "#142938"], light: ["#5e9fd1", "#5e9fd1", "#6aacde", "#4f90c1", "#1d2f3d", "#64a5d8", "#71b2e5", "#dbb970", "#352c18", "#dbb970", "#ff6b78", "#64a5d8", "#a9bd93", "#d99a6c", "#dbb970", "#c3a6c9", "#5e9fd1", "#dbb970", "#97cbf4", "#ffe9bb", "#5e9fd1", "#233848"] },
+        "tides/calm": { dark: ["#7bb69f", "#7bb69f", "#87c3ab", "#6ca690", "#101f19", "#7bb69f", "#8ec9b2", "#cdaf8a", "#221a11", "#cdaf8a", "#ff6b78", "#7bb69f", "#a9bd93", "#d59aa6", "#cdaf8a", "#c3a6c9", "#7bb69f", "#cdaf8a", "#b1e0cd", "#f6ddbf", "#7bb69f", "#182b24"], light: ["#7bb69f", "#7bb69f", "#87c3ab", "#6ca690", "#21312b", "#7bb69f", "#8ec9b2", "#cdaf8a", "#342b21", "#cdaf8a", "#ff6b78", "#7bb69f", "#a9bd93", "#d59aa6", "#cdaf8a", "#c3a6c9", "#7bb69f", "#cdaf8a", "#b1e0cd", "#f6ddbf", "#7bb69f", "#273a33"] },
+        "tides/keelmen": { dark: ["#e3a25d", "#e3a25d", "#f0af6a", "#d2924d", "#281705", "#e3a25d", "#f7b570", "#7ea9be", "#121e23", "#7ea9be", "#ff6b78", "#e3a25d", "#a9bd93", "#d59aa6", "#7ea9be", "#c3a6c9", "#e3a25d", "#7ea9be", "#fed6af", "#b1d4e6", "#e3a25d", "#36210b"], light: ["#e3a25d", "#e3a25d", "#f0af6a", "#d2924d", "#3b2916", "#e3a25d", "#f7b570", "#7ea9be", "#232f35", "#7ea9be", "#ff6b78", "#e3a25d", "#a9bd93", "#d59aa6", "#7ea9be", "#c3a6c9", "#e3a25d", "#7ea9be", "#fed6af", "#b1d4e6", "#e3a25d", "#46301a"] },
+        "tides/naruto": { dark: ["#68b3b9", "#68b3b9", "#75c0c6", "#58a3a9", "#0b1f21", "#68b3b9", "#7bc6cc", "#cd9a8a", "#251814", "#cd9a8a", "#ff6b78", "#68b3b9", "#cdb98a", "#d59aa6", "#cd9a8a", "#c3a6c9", "#68b3b9", "#cd9a8a", "#a3dde2", "#f4c9bc", "#68b3b9", "#132b2d"], light: ["#68b3b9", "#68b3b9", "#75c0c6", "#58a3a9", "#1d3133", "#68b3b9", "#7bc6cc", "#cd9a8a", "#372925", "#cd9a8a", "#ff6b78", "#68b3b9", "#cdb98a", "#d59aa6", "#cd9a8a", "#c3a6c9", "#68b3b9", "#cd9a8a", "#a3dde2", "#f4c9bc", "#68b3b9", "#223a3c"] },
+        "tides/kanagawa": { dark: ["#6b8ed2", "#6b8ed2", "#779adf", "#5d7fc2", "#121b2e", "#7a9ee3", "#7da1e6", "#dab28d", "#241910", "#dab28d", "#ff6b78", "#7a9ee3", "#a9bd93", "#d59aa6", "#dab28d", "#c3a6c9", "#6b8ed2", "#dab28d", "#9dbbf3", "#ffe2c8", "#6b8ed2", "#1b263c"], light: ["#6b8ed2", "#6b8ed2", "#779adf", "#5d7fc2", "#232d40", "#7a9ee3", "#7da1e6", "#dab28d", "#362b21", "#dab28d", "#ff6b78", "#7a9ee3", "#a9bd93", "#d59aa6", "#dab28d", "#c3a6c9", "#6b8ed2", "#dab28d", "#9dbbf3", "#ffe2c8", "#6b8ed2", "#29354c"] },
+        "tides/resounding": { dark: ["#8bb890", "#8bb890", "#97c59c", "#7ca881", "#131f15", "#8bb890", "#9ecba2", "#d09b77", "#26180f", "#d09b77", "#ff6b78", "#8bb890", "#cdb98a", "#d59aa6", "#d09b77", "#c3a6c9", "#8bb890", "#d09b77", "#bee3c1", "#f7caad", "#8bb890", "#1c2b1e"], light: ["#8bb890", "#8bb890", "#97c59c", "#7ca881", "#243126", "#8bb890", "#9ecba2", "#d09b77", "#38291f", "#d09b77", "#ff6b78", "#8bb890", "#cdb98a", "#d59aa6", "#d09b77", "#c3a6c9", "#8bb890", "#d09b77", "#bee3c1", "#f7caad", "#8bb890", "#2b3a2d"] },
+        "tides/after-storm": { dark: ["#a4acce", "#a4acce", "#b0b9db", "#959cbe", "#191b24", "#a4acce", "#b7bfe2", "#c99e75", "#24190e", "#c99e75", "#ff6b78", "#a4acce", "#a9bd93", "#d59aa6", "#c99e75", "#c3a6c9", "#a4acce", "#c99e75", "#d2d9f6", "#f1cdab", "#a4acce", "#232630"], light: ["#a4acce", "#a4acce", "#b0b9db", "#959cbe", "#2a2c36", "#a4acce", "#b7bfe2", "#c99e75", "#362a1f", "#c99e75", "#ff6b78", "#a4acce", "#a9bd93", "#d59aa6", "#c99e75", "#c3a6c9", "#a4acce", "#c99e75", "#d2d9f6", "#f1cdab", "#a4acce", "#323540"] },
+        "tides/stranded": { dark: ["#db8566", "#db8566", "#e99172", "#ca7657", "#2b150d", "#db8566", "#ef9878", "#6ca0a3", "#111e1f", "#75a9ac", "#ff6b78", "#db8566", "#cdb98a", "#d59aa6", "#75a9ac", "#c3a6c9", "#db8566", "#6ca0a3", "#feb79e", "#a0cacc", "#db8566", "#391e14"], light: ["#db8566", "#db8566", "#e99172", "#ca7657", "#3e261d", "#db8566", "#ef9878", "#6ca0a3", "#223031", "#75a9ac", "#ff6b78", "#db8566", "#cdb98a", "#d59aa6", "#75a9ac", "#c3a6c9", "#db8566", "#6ca0a3", "#feb79e", "#a0cacc", "#db8566", "#4a2d23"] },
+        "tides/dutchman": { dark: ["#c8ba58", "#c8ba58", "#d5c765", "#b8aa47", "#201c03", "#c8ba58", "#dbcd6c", "#7ba082", "#151f17", "#84a98b", "#ff6b78", "#c8ba58", "#d9a98c", "#d59aa6", "#84a98b", "#c3a6c9", "#c8ba58", "#7ba082", "#f2e89c", "#accab1", "#c8ba58", "#2b2707"], light: ["#c8ba58", "#c8ba58", "#d5c765", "#b8aa47", "#312e13", "#c8ba58", "#dbcd6c", "#7ba082", "#263028", "#84a98b", "#ff6b78", "#c8ba58", "#d9a98c", "#d59aa6", "#84a98b", "#c3a6c9", "#c8ba58", "#7ba082", "#f2e89c", "#accab1", "#c8ba58", "#3b3617"] }
     })
 }
