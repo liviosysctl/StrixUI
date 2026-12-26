@@ -11,7 +11,7 @@ An album of paintings keeps its colours: it has a `tone` instead of the `grey` o
 
 A plate may bring a second picture for the light variant (`light`), `<album>-<plate>-light.jpg`; without one it keeps its own.
 
-Firmament keeps its colours: `tone`, once for the album and over it per plate, bends every picture to a nearly black sky with one curve and one shadow. `depth` is how bright a plate is on average, `black` the grey of the scan that is bare ink, `ceiling` what nothing passes, `contrast` how far the darks fall away, `saturation` the colour (over 1 where the thin inks of a lithograph need it on a screen), `deep` the colour of the shadow, `grain` a fine grain that keeps a glow from showing steps. For its sheets there are three more values:
+Firmament is an album of printed sheets, mostly upright ones, and its skies are ink. Its `tone` names the grey of the scan that is the bare ink as `black` (without it the darkest part is measured), and a `saturation` above 1 where the thin inks of a lithograph need it on a screen. For the sheets there are three more values of a plate:
 
 - `turn`: quarter turns to the right, for a picture that lies on its side in a book.
 - `beside`, `[left, right]`: the share of the width that stays beside an upright sheet. It is filled with the bare sky of the edge of the sheet, in its own grain. Only for a sheet whose sky is plain there; nothing is drawn.
