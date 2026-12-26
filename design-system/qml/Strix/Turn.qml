@@ -1,5 +1,5 @@
 // Turns its target over like a page or a card: it folds to its edge, shows its other face and
-// unfolds from there. What changes in between is the callback's: a page of Settings, the god of a
+// unfolds from there. What changes in between is the callback's: a page of Settings, the plate of an
 // card, the next window of the switcher.
 //   Turn { id: turn; target: page }      turn.over(() => page.current = next)
 // Under reduced motion the change simply happens.

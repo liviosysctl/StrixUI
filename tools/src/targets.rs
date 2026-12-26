@@ -1,13 +1,14 @@
 //! The design system for the code that uses it, from the finished tokens.json:
 //!
 //!     rust/strix-design/   Rust crate: tokens, themes, cycle, hotkeys (every back end)
-//!     themes/<god>/        theme.toml in format 1 for the theme engine of StrixOS
+//!     themes/<album>/      theme.toml in format 1 for the theme engine of StrixOS
 //!     qml/Strix/           QML module for Quickshell (the shell and the Linux apps)
 //!
 //! Hand-written parts live in src/rust/ and src/qml/; this adds the generated ones.
 
-use crate::albums::Albums;
-use crate::gods::Gods;
+use crate::albums::{Albums, Plate};
+use crate::themes::{self, Tokens, Variant, get};
+use crate::tokens::{self, Palette};
 use crate::{Src, py, read, write};
 use regex::Regex;
 use serde_json::Value;
@@ -56,49 +57,45 @@ const FAMILY: [(&str, &str); 3] = [
     ("mono", "IBM Plex Mono"),
 ];
 
-/// Every colour of one theme, resolved: (colours by name in token order, terminal by name)
-pub struct Table {
-    pub colors: Vec<(String, String)>,
-    pub terminal: Vec<(String, String)>,
+/// What the targets are made from
+pub struct Design<'a> {
+    pub src: &'a Src,
+    pub out: &'a Path,
+    /// The finished tokens.json
+    pub tokens: &'a Value,
+    /// The names of every colour token, the terminal's last
+    pub order: &'a [String],
+    pub albums: &'a Albums,
+    pub palette: &'a Palette,
+    pub hotkeys: &'a Value,
+    pub icons: &'a [(String, String)],
 }
 
-impl Table {
-    pub fn c(&self, n: &str) -> &str {
-        &self
-            .colors
-            .iter()
-            .find(|(k, _)| k == n)
-            .expect("a colour")
-            .1
+impl Design<'_> {
+    /// The names of the colours that are not the terminal's
+    fn colours(&self) -> Vec<&str> {
+        let own = |n: &&String| !n.starts_with("term-");
+        self.order.iter().filter(own).map(String::as_str).collect()
     }
-    pub fn t(&self, n: &str) -> &str {
-        &self
-            .terminal
-            .iter()
-            .find(|(k, _)| k == n)
-            .expect("a terminal colour")
-            .1
-    }
-}
 
-pub fn table(t: &Value, god: &str, first: &str) -> Table {
-    let mut colors = Vec::new();
-    let mut terminal = Vec::new();
-    for tok in t["color"]["tokens"].as_array().expect("tokens") {
-        let v = &tok["value"];
-        let v = v
-            .get(god)
-            .or_else(|| v.get(first))
-            .and_then(Value::as_str)
-            .expect("a value")
-            .to_string();
-        let name = tok["name"].as_str().expect("name");
-        match name.strip_prefix("term-") {
-            Some(n) => terminal.push((n.to_string(), v)),
-            None => colors.push((name.to_string(), v)),
-        }
+    /// The colours that change from plate to plate of an album, in the order of the tokens
+    fn of_a_plate(&self) -> Vec<&str> {
+        let differs = |n: &&String| {
+            self.albums.albums.iter().any(|a| {
+                Variant::ALL.iter().any(|v| {
+                    let of_album = a.colours(self.palette, *v);
+                    a.plates.iter().any(|p| {
+                        get(&themes::colours(self.palette, &p.look, *v), n) != get(&of_album, n)
+                    })
+                })
+            })
+        };
+        self.order
+            .iter()
+            .filter(differs)
+            .map(String::as_str)
+            .collect()
     }
-    Table { colors, terminal }
 }
 
 fn px(v: &Value) -> f64 {
@@ -454,23 +451,9 @@ fn capitalize(s: &str) -> String {
     }
 }
 
-fn rust_themes(
-    src: &Src,
-    t: &Value,
-    tables: &[(String, Table)],
-    gods: &Gods,
-    plates: &[(String, String)],
-) -> String {
-    let all: Vec<&Value> = t["color"]["tokens"]
-        .as_array()
-        .expect("tokens")
-        .iter()
-        .collect();
-    let names: Vec<&str> = all
-        .iter()
-        .map(|x| x["name"].as_str().expect("name"))
-        .filter(|n| !n.starts_with("term-"))
-        .collect();
+fn rust_themes(d: &Design) -> String {
+    let names = d.colours();
+    let all = d.tokens["color"]["tokens"].as_array().expect("tokens");
     let usage = |n: &str| {
         all.iter()
             .find(|x| x["name"] == n)
@@ -479,11 +462,11 @@ fn rust_themes(
             .to_string()
     };
     let mut o: Vec<String> = [
-        &format!("//! The eight god themes. {GENERATED}") as &str,
+        &format!("//! The themes, one per album. {GENERATED}") as &str,
         "",
         "use crate::Color;",
         "",
-        "/// Light or dark, as `appearance` in theme.toml. Every theme has only its dark variant so far.",
+        "/// Light or dark, as `appearance` in theme.toml. These are the dark variants; the light ones are in theme.toml.",
         "#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]",
         "pub enum Appearance {",
         "    Light,",
@@ -568,16 +551,16 @@ fn rust_themes(
             "    }",
             "}",
             "",
-            "/// One god: id, name, its wallpaper and every colour.",
+            "/// One theme: an album in the colours of its first plate. A plate with an accent of its own (Plate) changes them.",
             "#[derive(Clone, Copy, Debug, PartialEq, Eq)]",
             "pub struct Theme {",
             "    /// Id as in theme.toml and `data-theme`.",
             "    pub id: &'static str,",
             "    pub name: &'static str,",
             "    pub description: &'static str,",
-            "    /// File in `assets/Wallpapers/`.",
+            "    /// The picture of the first plate, a file in `assets/Wallpapers/`.",
             "    pub wallpaper: &'static str,",
-            "    /// Caption of the engraving: what it shows and who made it.",
+            "    /// Its caption: what it shows and who made it.",
             "    pub plate: &'static str,",
             "    pub appearance: Appearance,",
             "    pub colors: Colors,",
@@ -590,38 +573,24 @@ fn rust_themes(
     );
     o.push(format!(
         "pub const DEFAULT: &str = \"{}\";",
-        gods.gods[0].id
+        d.albums.default().id
     ));
     o.push(String::new());
     o.push("/// Every theme, the default first.".into());
     o.push(format!(
         "pub static THEMES: [Theme; {}] = [",
-        gods.gods.len()
+        d.albums.albums.len()
     ));
-    for g in &gods.gods {
-        let tab = &tables
-            .iter()
-            .find(|(id, _)| *id == g.id)
-            .expect("a table")
-            .1;
-        let plate = &plates
-            .iter()
-            .find(|(id, _)| *id == g.id)
-            .expect("a plate")
-            .1;
+    for a in &d.albums.albums {
+        let t = a.colours(d.palette, Variant::Dark);
+        let text = |s: &str| py::json_ascii(&Value::String(s.into()));
         o.extend([
             "    Theme {".into(),
-            format!("        id: \"{}\",", g.id),
-            format!("        name: \"{}\",", g.name),
-            format!(
-                "        description: {},",
-                py::json_ascii(&Value::String(g.description.clone()))
-            ),
-            format!("        wallpaper: \"{}.jpg\",", g.id),
-            format!(
-                "        plate: {},",
-                py::json_ascii(&Value::String(plate.clone()))
-            ),
+            format!("        id: \"{}\",", a.id),
+            format!("        name: {},", text(&a.name)),
+            format!("        description: {},", text(&a.description)),
+            format!("        wallpaper: \"{}\",", a.plates[0].file),
+            format!("        plate: {},", text(&a.plates[0].caption())),
             "        appearance: Appearance::Dark,".into(),
             "        colors: Colors {".into(),
         ]);
@@ -629,7 +598,7 @@ fn rust_themes(
             o.push(format!(
                 "            {}: {},",
                 snake(n),
-                rust_color(tab.c(n))
+                rust_color(get(&t, n))
             ));
         }
         o.push("        },".into());
@@ -638,7 +607,7 @@ fn rust_themes(
             o.push(format!(
                 "            {}: {},",
                 snake(n),
-                rust_color(tab.t(n))
+                rust_color(get(&t, &format!("term-{n}")))
             ));
         }
         o.push("        },".into());
@@ -653,7 +622,7 @@ fn rust_themes(
             "    THEMES.iter().find(|t| t.id == id)",
             "}",
             "",
-            "/// The default theme, Saturnus.",
+            "/// The default theme.",
             "pub fn default_theme() -> &'static Theme {",
             "    &THEMES[0]",
             "}",
@@ -661,7 +630,7 @@ fn rust_themes(
         ]
         .map(String::from),
     );
-    o.push(read(&src.root.join("templates/theme-tests.rs")));
+    o.push(read(&d.src.root.join("templates/theme-tests.rs")));
     o.join("\n")
 }
 
@@ -750,11 +719,13 @@ mod tests {
 "#;
 
 /// albums.rs of the crate: every album with its plates
-fn rust_albums(src: &Src, albums: &Albums) -> String {
+fn rust_albums(d: &Design) -> String {
     let mut o = vec![
         format!("//! The albums of the theme picker. {GENERATED}"),
         String::new(),
-        "/// One plate of an album: a wallpaper and the colour theme it is shown in.".into(),
+        "use crate::Color;".into(),
+        String::new(),
+        "/// One plate of an album: a wallpaper and the two colours it is shown in.".into(),
         "#[derive(Clone, Copy, Debug, PartialEq)]".into(),
         "pub struct Plate {".into(),
         "    pub id: &'static str,".into(),
@@ -762,8 +733,10 @@ fn rust_albums(src: &Src, albums: &Albums) -> String {
         "    /// Who made it and when, as short as the picker shows it.".into(),
         "    pub short: &'static str,".into(),
         "    pub credit: &'static str,".into(),
-        "    /// Id of the theme whose colours the plate is shown in.".into(),
-        "    pub theme: &'static str,".into(),
+        "    /// The colour of the picture, in the dark variant.".into(),
+        "    pub accent: Color,".into(),
+        "    /// Its quieter partner.".into(),
+        "    pub second: Color,".into(),
         "    /// File in `assets/Wallpapers/`.".into(),
         "    pub file: &'static str,".into(),
         "    /// Where the lens sits when it follows the picture: shares of the width and the height."
@@ -771,7 +744,7 @@ fn rust_albums(src: &Src, albums: &Albums) -> String {
         "    pub lens: (f32, f32),".into(),
         "}".into(),
         String::new(),
-        "/// A set of plates the theme picker leafs through.".into(),
+        "/// A set of plates the theme picker leafs through, and the theme of the same id.".into(),
         "#[derive(Clone, Copy, Debug, PartialEq)]".into(),
         "pub struct Album {".into(),
         "    pub id: &'static str,".into(),
@@ -787,18 +760,19 @@ fn rust_albums(src: &Src, albums: &Albums) -> String {
         "}".into(),
         String::new(),
         "/// Every album in the order of the picker, the default first.".into(),
-        format!("pub const ALBUMS: [Album; {}] = [", albums.albums.len()),
+        format!("pub const ALBUMS: [Album; {}] = [", d.albums.albums.len()),
     ];
-    for a in &albums.albums {
+    for a in &d.albums.albums {
         o.push("    Album {".into());
         o.push(format!("        id: {:?},", a.id));
         o.push(format!("        name: {:?},", a.name));
         o.push(format!("        description: {:?},", a.description));
         o.push("        plates: &[".into());
         for p in &a.plates {
+            let t = themes::colours(d.palette, &p.look, Variant::Dark);
             o.push(format!(
-                "            Plate {{ id: {:?}, title: {:?}, short: {:?}, credit: {:?}, theme: {:?}, file: {:?}, lens: ({:?}, {:?}) }},",
-                p.id, p.title, p.short, p.credit, p.theme, p.file,
+                "            Plate {{ id: {:?}, title: {:?}, short: {:?}, credit: {:?}, accent: {}, second: {}, file: {:?}, lens: ({:?}, {:?}) }},",
+                p.id, p.title, p.short, p.credit, rust_color(get(&t, "accent")), rust_color(get(&t, "second")), p.file,
                 py::round(p.lens[0], 3), py::round(p.lens[1], 3)
             ));
         }
@@ -815,30 +789,18 @@ fn rust_albums(src: &Src, albums: &Albums) -> String {
     o.push("    &ALBUMS[0]".into());
     o.push("}".into());
     o.push(String::new());
-    o.push(read(&src.root.join("templates/album-tests.rs")));
+    o.push(read(&d.src.root.join("templates/album-tests.rs")));
     o.join("\n")
 }
 
-#[allow(clippy::too_many_arguments)]
-fn write_rust(
-    src: &Src,
-    out: &Path,
-    t: &Value,
-    tables: &[(String, Table)],
-    gods: &Gods,
-    plates: &[(String, String)],
-    albums: &Albums,
-    hotkeys: &Value,
-) {
-    let d = out.join("rust/strix-design");
+fn write_rust(design: &Design) {
+    let src = design.src;
+    let d = design.out.join("rust/strix-design");
     copy_tree(&src.root.join("rust"), &d);
-    write(&d.join("src/tokens.rs"), &rust_tokens(t));
-    write(
-        &d.join("src/themes.rs"),
-        &rust_themes(src, t, tables, gods, plates),
-    );
-    write(&d.join("src/hotkeys.rs"), &rust_hotkeys(hotkeys));
-    write(&d.join("src/albums.rs"), &rust_albums(src, albums));
+    write(&d.join("src/tokens.rs"), &rust_tokens(design.tokens));
+    write(&d.join("src/themes.rs"), &rust_themes(design));
+    write(&d.join("src/hotkeys.rs"), &rust_hotkeys(design.hotkeys));
+    write(&d.join("src/albums.rs"), &rust_albums(design));
     // rustfmt, when it is there, so the generated code reads like the rest; cargo fmt --check stays clean
     let status = std::process::Command::new("rustfmt")
         .args(["--edition", "2024", "--config-path"])
@@ -852,103 +814,125 @@ fn write_rust(
 
 // ---------------------------------------------------------------- theme.toml for the theme engine
 
-fn write_theme_toml(src: &Src, out: &Path, tables: &[(String, Table)], gods: &Gods) {
-    let plates = crate::read_json(&src.root.join("design/plates.json"));
-    for g in &gods.gods {
-        let tab = &tables
-            .iter()
-            .find(|(id, _)| *id == g.id)
-            .expect("a table")
-            .1;
+/// One theme.toml, of an album or of a theme repository
+pub struct ThemeToml<'a> {
+    pub name: &'a str,
+    pub description: &'a str,
+    /// Who writes the file, as its second line says it
+    pub made: &'a str,
+    pub variants: &'a [(Variant, Tokens)],
+    /// What a plate has of its own over the colours of the theme
+    pub plates: &'a [(&'a str, Vec<(Variant, Tokens)>)],
+}
+
+impl ThemeToml<'_> {
+    pub fn text(&self, order: &[String]) -> String {
+        let q = |s: &str| py::json_ascii(&Value::String(s.into()));
         let mut o = vec![
-            format!("# {}. {}", g.name, g.description),
-            format!("# {}", GENERATED.replace("Do not edit.", "Edit src/design/gods.json and build again.")),
+            format!("# {}. {}", self.name, self.description),
+            format!("# {}", self.made),
             "# The ten required colours carry the same names in the design system; every other token is an extra colour.".into(),
             "format = 1".into(),
-            format!("name = \"{}\"", g.name),
-            format!("description = {}", py::json_ascii(&Value::String(g.description.clone()))),
+            format!("name = {}", q(self.name)),
+            format!("description = {}", q(self.description)),
             "default-variant = \"dark\"".into(),
-            String::new(),
-            "[variants.dark]".into(),
-            "name = \"Dark\"".into(),
-            "appearance = \"dark\"".into(),
-            String::new(),
-            "[variants.dark.colors]".into(),
         ];
-        for n in REQUIRED {
-            o.push(format!("{n} = \"{}\"", tab.c(n)));
-        }
-        o.push("# every other token of the design system, under its own name".into());
-        for (n, v) in &tab.colors {
-            if !REQUIRED.contains(&n.as_str()) {
-                o.push(format!("{n} = \"{v}\""));
-            }
-        }
-        o.push(String::new());
-        o.push("[variants.dark.terminal]".into());
-        for n in TERMINAL {
-            o.push(format!("{n} = \"{}\"", tab.t(n)));
-        }
-        // The light variant: the god's colours on dark grey grounds, with the light plate
-        let light = gods.light(&g.id);
-        let lc = |n: &str| {
-            light
-                .iter()
-                .find(|(k, _)| k == n)
-                .map_or_else(|| tab.c(n), |(_, v)| v.as_str())
-        };
-        o.extend(
-            [
-                "",
-                "[variants.light]",
-                "name = \"Light\"",
-                "appearance = \"dark\"",
-                "",
-                "[variants.light.colors]",
-            ]
-            .map(String::from),
-        );
-        for n in REQUIRED {
-            o.push(format!("{n} = \"{}\"", lc(n)));
-        }
-        for (n, _) in &tab.colors {
-            if !REQUIRED.contains(&n.as_str()) {
-                o.push(format!("{n} = \"{}\"", lc(n)));
-            }
-        }
-        o.push(String::new());
-        o.push("[variants.light.terminal]".into());
-        for n in TERMINAL {
-            let v = if n == "background" || n == "cursor" {
-                lc(n)
+        for (variant, t) in self.variants {
+            let id = variant.id();
+            let name = if *variant == Variant::Dark {
+                "Dark"
             } else {
-                tab.t(n)
+                "Light"
             };
-            o.push(format!("{n} = \"{v}\""));
+            // The light variant is a warm dark grey: programs that only know light and dark take the dark one
+            o.extend([
+                String::new(),
+                format!("[variants.{id}]"),
+                format!("name = \"{name}\""),
+                "appearance = \"dark\"".into(),
+                String::new(),
+                format!("[variants.{id}.colors]"),
+            ]);
+            let line = |n: &str| format!("{n} = \"{}\"", get(t, n));
+            o.extend(REQUIRED.iter().map(|n| line(n)));
+            let extra = |n: &&String| !n.starts_with("term-") && !REQUIRED.contains(&n.as_str());
+            o.extend(order.iter().filter(extra).map(|n| line(n)));
+            o.extend([String::new(), format!("[variants.{id}.terminal]")]);
+            o.extend(
+                TERMINAL
+                    .iter()
+                    .map(|n| format!("{n} = \"{}\"", get(t, &format!("term-{n}")))),
+            );
         }
-        let dir = out.join("themes").join(&g.id);
-        write(&dir.join("theme.toml"), &(o.join("\n") + "\n"));
-        // The caption of the plate, for every theme that takes this one's picture (strix-theme complete)
-        let p = &plates[&g.id];
-        let credit = p["credit"].as_str().expect("credit");
-        let licence = if credit.ends_with("CC0") {
-            "CC0"
-        } else {
-            "public domain"
+        for (plate, variants) in self.plates {
+            for (variant, own) in variants {
+                for (table, terminal) in [("colors", false), ("terminal", true)] {
+                    let lines: Vec<String> = order
+                        .iter()
+                        .filter(|n| n.starts_with("term-") == terminal)
+                        .filter_map(|n| own.iter().find(|(k, _)| k == n))
+                        .map(|(k, v)| format!("{} = \"{v}\"", k.trim_start_matches("term-")))
+                        .collect();
+                    if !lines.is_empty() {
+                        o.push(String::new());
+                        o.push(format!("[plates.{plate}.{}.{table}]", variant.id()));
+                        o.extend(lines);
+                    }
+                }
+            }
+        }
+        o.join("\n") + "\n"
+    }
+}
+
+/// The licence of a picture, as its credit ends
+fn licence(credit: &str) -> &'static str {
+    if credit.ends_with("CC0") {
+        "CC0"
+    } else {
+        "public domain"
+    }
+}
+
+fn write_themes(d: &Design) {
+    for a in &d.albums.albums {
+        let variants = Variant::ALL.map(|v| (v, a.colours(d.palette, v)));
+        let own = |p: &Plate| {
+            let of_plate = |(v, t): &(Variant, Tokens)| {
+                (*v, tokens::own(t, &themes::colours(d.palette, &p.look, *v)))
+            };
+            variants.iter().map(of_plate).collect::<Vec<_>>()
         };
+        let plates: Vec<(&str, Vec<(Variant, Tokens)>)> =
+            a.plates.iter().map(|p| (p.id.as_str(), own(p))).collect();
+        let theme = ThemeToml {
+            name: &a.name,
+            description: &a.description,
+            made: &GENERATED.replace(
+                "Do not edit.",
+                "Edit src/design/albums.json and build again.",
+            ),
+            variants: &variants,
+            plates: &plates,
+        };
+        let dir = d.out.join("themes").join(&a.id);
+        write(&dir.join("theme.toml"), &theme.text(d.order));
+        // The caption of the first plate, for every theme that takes this one's picture (strix-theme complete)
+        let p = &a.plates[0];
         write(
             &dir.join("wallpaper.toml"),
-            &crate::pack::wallpaper_toml(p["caption"].as_str().expect("caption"), credit, licence),
+            &crate::pack::wallpaper_toml(&p.caption(), &p.credit, licence(&p.credit)),
         );
     }
-    let rows: Vec<String> = gods
-        .gods
+    let rows: Vec<String> = d
+        .albums
+        .albums
         .iter()
-        .map(|g| format!("| `{}` | {} | {} |", g.id, g.name, g.description))
+        .map(|a| format!("| `{}` | {} | {} |", a.id, a.name, a.description))
         .collect();
     write(
-        &out.join("themes/README.md"),
-        &read(&src.root.join("templates/themes-README.md")).replace("{{rows}}", &rows.join("\n")),
+        &d.out.join("themes/README.md"),
+        &read(&d.src.root.join("templates/themes-README.md")).replace("{{rows}}", &rows.join("\n")),
     );
 }
 
@@ -1086,76 +1070,61 @@ fn icons_qml(icons: &[(String, String)]) -> String {
     )
 }
 
-fn theme_qml(
-    src: &Src,
-    t: &Value,
-    tables: &[(String, Table)],
-    gods: &Gods,
-    plates: &[(String, String)],
-    albums: &Albums,
-) -> String {
-    let all: Vec<&Value> = t["color"]["tokens"]
-        .as_array()
-        .expect("tokens")
+/// A list of strings as QML writes it
+fn qml_list<'a>(items: impl IntoIterator<Item = &'a str>) -> String {
+    let quoted: Vec<String> = items.into_iter().map(py::quote).collect();
+    format!("[{}]", quoted.join(", "))
+}
+
+fn theme_qml(d: &Design) -> String {
+    let t = d.tokens;
+    let names = d.colours();
+    let of_a_plate = d.of_a_plate();
+    let tables: Vec<String> = d
+        .albums
+        .albums
         .iter()
-        .collect();
-    let names: Vec<&str> = all
-        .iter()
-        .map(|x| x["name"].as_str().expect("name"))
-        .filter(|n| !n.starts_with("term-"))
-        .collect();
-    let order: Vec<Value> = gods
-        .gods
-        .iter()
-        .map(|g| Value::String(g.id.clone()))
-        .collect();
-    let tab = |id: &str| &tables.iter().find(|(g, _)| g == id).expect("a table").1;
-    let themes: Vec<String> = gods
-        .gods
-        .iter()
-        .map(|g| {
-            let pairs: Vec<String> = names
+        .map(|a| {
+            let variants: Vec<String> = Variant::ALL
                 .iter()
-                .map(|n| format!("{}: \"{}\"", py::quote(n), tab(&g.id).c(n)))
+                .map(|v| {
+                    let t = a.colours(d.palette, *v);
+                    let pairs: Vec<String> = d
+                        .order
+                        .iter()
+                        .map(|n| format!("{}: \"{}\"", py::quote(n), get(&t, n)))
+                        .collect();
+                    format!("            {}: {{ {} }}", v.id(), pairs.join(", "))
+                })
                 .collect();
-            format!("        {}: {{ {} }}", g.id, pairs.join(", "))
-        })
-        .collect();
-    let terms: Vec<String> = gods
-        .gods
-        .iter()
-        .map(|g| {
-            let pairs: Vec<String> = TERMINAL
-                .iter()
-                .map(|n| format!("{}: \"{}\"", py::quote(n), tab(&g.id).t(n)))
-                .collect();
-            format!("        {}: {{ {} }}", g.id, pairs.join(", "))
-        })
-        .collect();
-    let info: Vec<String> = gods
-        .gods
-        .iter()
-        .map(|g| {
-            let plate = &plates
-                .iter()
-                .find(|(id, _)| *id == g.id)
-                .expect("a plate")
-                .1;
             format!(
-                "        {}: {{ name: {}, description: {}, wallpaper: \"{}.jpg\", plate: {} }}",
-                g.id,
-                py::quote(&g.name),
-                py::quote(&g.description),
-                g.id,
-                py::quote(plate)
+                "        {}: {{\n{}\n        }}",
+                py::quote(&a.id),
+                variants.join(",\n")
             )
+        })
+        .collect();
+    let looks: Vec<String> = d
+        .albums
+        .plates()
+        .map(|(a, p)| {
+            let variants: Vec<String> = Variant::ALL
+                .iter()
+                .map(|v| {
+                    let t = themes::colours(d.palette, &p.look, *v);
+                    let values = qml_list(of_a_plate.iter().map(|n| get(&t, n)));
+                    format!("{}: {values}", v.id())
+                })
+                .collect();
+            let key = py::quote(&format!("{}/{}", a.id, p.id));
+            format!("        {key}: {{ {} }}", variants.join(", "))
         })
         .collect();
     let colours: Vec<String> = names
         .iter()
         .map(|n| {
             format!(
-                "    readonly property color {}: css(c[{}])",
+                "    readonly property color {}: colour({})",
                 camel(n),
                 py::quote(n)
             )
@@ -1165,9 +1134,9 @@ fn theme_qml(
         .iter()
         .map(|n| {
             format!(
-                "    readonly property color {}: css(tc[{}])",
+                "    readonly property color {}: colour({})",
                 camel(&format!("term-{n}")),
-                py::quote(n)
+                py::quote(&format!("term-{n}"))
             )
         })
         .collect();
@@ -1242,10 +1211,6 @@ fn theme_qml(
             )
         })
         .collect();
-    let palette: Vec<Value> = TERMINAL[4..]
-        .iter()
-        .map(|n| Value::String((*n).into()))
-        .collect();
     // Every font file the tokens name, so the module loads exactly what the design system ships
     let fonts: Vec<String> = t["type"]["fonts"]
         .as_array()
@@ -1258,7 +1223,8 @@ fn theme_qml(
             )
         })
         .collect();
-    let album_info: Vec<String> = albums
+    let album_info: Vec<String> = d
+        .albums
         .albums
         .iter()
         .map(|a| {
@@ -1266,16 +1232,18 @@ fn theme_qml(
                 .plates
                 .iter()
                 .map(|p| {
+                    let t = themes::colours(d.palette, &p.look, Variant::Dark);
                     format!(
-                        "            {{ id: {}, title: {}, short: {}, theme: {}, file: {}, lens: [{}, {}], light: {} }}",
+                        "            {{ id: {}, title: {}, short: {}, accent: \"{}\", second: \"{}\", file: {}, lens: [{}, {}], light: {} }}",
                         py::quote(&p.id),
                         py::quote(&p.title),
                         py::quote(&p.short),
-                        py::quote(&p.theme),
+                        get(&t, "accent"),
+                        get(&t, "second"),
                         py::quote(&p.file),
                         py::g(py::round(p.lens[0], 3)),
                         py::g(py::round(p.lens[1], 3)),
-                        p.source.is_none()
+                        p.light
                     )
                 })
                 .collect();
@@ -1288,21 +1256,18 @@ fn theme_qml(
             )
         })
         .collect();
-    let album_order: Vec<Value> = albums
-        .albums
-        .iter()
-        .map(|a| Value::String(a.id.clone()))
-        .collect();
     let fills = [
         ("albums", album_info.join(",\n")),
-        ("albumOrder", py::json(&Value::Array(album_order), None)),
-        ("album", albums.albums[0].id.clone()),
-        ("plate", albums.albums[0].plates[0].id.clone()),
+        (
+            "albumOrder",
+            qml_list(d.albums.albums.iter().map(|a| a.id.as_str())),
+        ),
+        ("album", d.albums.default().id.clone()),
+        ("plate", d.albums.default().plates[0].id.clone()),
         ("generated", GENERATED.to_string()),
-        ("order", py::json(&Value::Array(order), None)),
-        ("themes", themes.join(",\n")),
-        ("terms", terms.join(",\n")),
-        ("info", info.join(",\n")),
+        ("tables", tables.join(",\n")),
+        ("ofAPlate", qml_list(of_a_plate.iter().copied())),
+        ("looks", looks.join(",\n")),
         ("colours", colours.join("\n")),
         ("term", term.join("\n")),
         ("dims", dims.join("\n")),
@@ -1311,8 +1276,7 @@ fn theme_qml(
         ("opac", opac.join("\n")),
         ("motion", motion.join("\n")),
         ("styles", styles.join(",\n")),
-        ("palette", py::json(&Value::Array(palette), None)),
-        ("default", gods.gods[0].id.clone()),
+        ("palette", qml_list(TERMINAL[4..].iter().copied())),
         ("fonts", fonts.join(",\n")),
         ("sans", family("sans").into()),
         ("serif", family("serif").into()),
@@ -1320,7 +1284,7 @@ fn theme_qml(
     ];
     // One pass, so a filled value is never read as a placeholder
     let re = Regex::new(r"\{\{(\w+)\}\}").expect("regex");
-    let template = read(&src.root.join("templates/Theme.qml"));
+    let template = read(&d.src.root.join("templates/Theme.qml"));
     re.replace_all(&template, |c: &regex::Captures| {
         fills
             .iter()
@@ -1331,25 +1295,13 @@ fn theme_qml(
     .into_owned()
 }
 
-#[allow(clippy::too_many_arguments)]
-fn write_qml(
-    src: &Src,
-    out: &Path,
-    t: &Value,
-    tables: &[(String, Table)],
-    gods: &Gods,
-    plates: &[(String, String)],
-    albums: &Albums,
-    icons: &[(String, String)],
-) {
-    let d = out.join("qml");
+fn write_qml(design: &Design) {
+    let src = design.src;
+    let d = design.out.join("qml");
     copy_tree(&src.root.join("qml"), &d);
     let m = d.join("Strix");
-    write(
-        &m.join("Theme.qml"),
-        &theme_qml(src, t, tables, gods, plates, albums),
-    );
-    write(&m.join("Icons.qml"), &icons_qml(icons));
+    write(&m.join("Theme.qml"), &theme_qml(design));
+    write(&m.join("Icons.qml"), &icons_qml(design.icons));
     for f in crate::site::sorted(&src.root.join("fonts")) {
         if f.ends_with(".woff2") {
             fs::create_dir_all(m.join("fonts")).expect("fonts");
@@ -1358,26 +1310,10 @@ fn write_qml(
     }
 }
 
-#[allow(clippy::too_many_arguments)]
-pub fn write_all(
-    src: &Src,
-    out: &Path,
-    t: &Value,
-    gods: &Gods,
-    plates: &[(String, String)],
-    albums: &Albums,
-    hotkeys: &Value,
-    icons: &[(String, String)],
-) {
-    let first = gods.gods[0].id.clone();
-    let tables: Vec<(String, Table)> = gods
-        .gods
-        .iter()
-        .map(|g| (g.id.clone(), table(t, &g.id, &first)))
-        .collect();
-    write_rust(src, out, t, &tables, gods, plates, albums, hotkeys);
-    write_theme_toml(src, out, &tables, gods);
-    write_qml(src, out, t, &tables, gods, plates, albums, icons);
+pub fn write_all(design: &Design) {
+    write_rust(design);
+    write_themes(design);
+    write_qml(design);
 }
 
 pub fn copy_tree(from: &Path, to: &Path) {

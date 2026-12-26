@@ -23,7 +23,7 @@ body { margin: 0; background: var(--background); color: var(--text); font-family
 
 /* The light of the sky: one light shines on everything. A page has no picture to follow, so the moon shines from the upper
    right; set --light to --light-day, --light-low, --light-dusk or --light-stars for another hour. */
-:root { --light: var(--light-moon); }
+:root { --light: color-mix(in srgb, var(--light-moon), var(--accent-text) calc(var(--light-tint) * 100%)); }
 
 /* surface */
 /* The one plate: the dark sheet of the page, with the light on the edge that looks at it */
@@ -1111,7 +1111,7 @@ svg[data-icon] { transition: color var(--dur-fast) var(--ease-out); }
 .k-symbol-pop { animation: k-symbol-pop var(--dur-base) var(--ease-spring); }
 .k-count-bump { animation: k-count-bump var(--dur-slow) var(--ease-spring); }
 
-/* The one title of a surface carries the colour of the god; headings inside it stay in the text colour */
+/* The one title of a surface carries the colour of the picture; headings inside it stay in the text colour */
 .k-dialog h3, .k-wordmark, .k-slant > .k-slant-name, .k-cheat-head .title, .k-settings-main header h2 { color: var(--text); }
 
 /* Direct manipulation (motion.md). What the pointer is on answers where it stands, it never moves.

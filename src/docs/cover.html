@@ -24,10 +24,10 @@
 <div class="art" aria-hidden="true">
 <svg viewBox="0 0 960 288" width="960" height="288">
 <!--
-  blocks      the theme picker in three cards, skew 40: the god's plate in the wide card (240), then accent and accent-soft as narrow cards (96), 3 apart, the last bleeding off the right
-  arrangement the wide card centred at x 640, its plate placed so the god's head and his accent disc sit in its middle; bled off top and bottom; everything right of x 480
-  pattern     the wallpaper's own mark, carried by the plate: the hair rings and the graduated ring around the head; the cream edge of the chosen card
-  scales      card widths 240 and 96 as in SlantCard, gap 3; the disc drawn at radius 78; square corners like the cards
+  blocks      the theme picker in three cards, skew 40: a plate in the wide card (240), then accent and accent-soft as narrow cards (96), 3 apart, the last bleeding off the right
+  arrangement the wide card centred at x 640, its plate placed so its lens sits in the middle; bled off top and bottom; everything right of x 480
+  pattern     the picture itself and the cream edge of the chosen card
+  scales      card widths 240 and 96 as in SlantCard, gap 3; the picture 640 wide; square corners like the cards
 -->
 <defs><clipPath id="slant"><path d="M560 -8H800L760 296H520Z"/></clipPath></defs>
 <path class="acc" d="M803 -8H899L859 296H763Z"/>
@@ -47,13 +47,13 @@
 <script>
 (function () {
   var plate = document.getElementById('plate');
-  // place the plate so the god's disc (on the 2560 by 1440 picture) lands in the ring at 640, 144
+  // the plate stands so that the place of its lens lands at 640, 144, as far as the picture reaches
   function show(id) {
-    var g = Kit.god(id), d = g.disc || [1280, 720, 250];
-    var w = 2560 * 78 / d[2], h = w * 9 / 16;
+    var g = Kit.plate(id), w = 640, h = w * 9 / 16;
+    var x = Math.min(520, Math.max(800 - w, 640 - g.lens[0] * w)), y = Math.min(-8, Math.max(296 - h, 144 - g.lens[1] * h));
     plate.setAttribute('href', g.wall);
     plate.setAttribute('width', w); plate.setAttribute('height', h);
-    plate.setAttribute('x', 640 - d[0] / 2560 * w); plate.setAttribute('y', 144 - d[1] / 1440 * h);
+    plate.setAttribute('x', x); plate.setAttribute('y', y);
   }
   if (window.Kit) Kit.onTheme(show);
 })();

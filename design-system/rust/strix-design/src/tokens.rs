@@ -111,6 +111,8 @@ pub const LAY_FIELD: f32 = 0.05;
 pub const LAY_FIELD_OVER: f32 = 0.085;
 /// The line between two rows.
 pub const LAY_LINE: f32 = 0.09;
+/// How far the light of the sky goes toward the colour of the picture (accent-text), in sRGB.
+pub const LIGHT_TINT: f32 = 0.34;
 /// How much brighter the wallpaper is inside the lens.
 pub const LENS_LIGHT: f32 = 0.38;
 /// How much more contrast the wallpaper has inside the lens.

@@ -1,7 +1,7 @@
 // Every QML component on one board, for a look and for the render test.
 //   qml -I design-system/qml design-system/qml/gallery.qml        (Qt's qml tool)
-//   cargo strixui render-qml                                       (PNG of every theme into build/renders/)
-// Another theme: qml -I design-system/qml design-system/qml/gallery.qml -- --theme=janus
+//   cargo strixui render-qml                                       (PNG of every album into build/renders/)
+// Another plate: qml -I design-system/qml design-system/qml/gallery.qml -- --plate=nocturne:venice
 import QtQuick
 import Strix
 
@@ -13,8 +13,8 @@ Rectangle {
     color: Theme.background
 
     Component.onCompleted: {
-        const id = Qt.application.arguments.find(a => a.startsWith("--theme="))
-        if (id) Theme.preview(id.slice(8))
+        const plate = Qt.application.arguments.find(a => a.startsWith("--plate="))
+        if (plate) Theme.show(...plate.slice(8).split(":"))
     }
 
     component Caption: Label { textStyle: "caption"; color: Theme.textMuted }
@@ -136,7 +136,7 @@ Rectangle {
                 Column {
                     x: 4; y: 6
                     SearchHit { width: 416; text: "Theme picker"; iconName: "palette"; hits: [0, 1, 2, 3, 4]; path: ["Style", "Theme"]; keys: "Super G"; selected: true }
-                    SearchHit { width: 416; text: "strix-theme set janus"; kind: "command"; iconName: "square-terminal"; path: ["Command"] }
+                    SearchHit { width: 416; text: "strix-theme set nocturne"; kind: "command"; iconName: "square-terminal"; path: ["Command"] }
                 }
             }
         }

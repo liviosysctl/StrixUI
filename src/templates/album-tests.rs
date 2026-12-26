@@ -3,11 +3,15 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_plate_names_a_theme_and_a_file() {
+    fn every_album_is_a_theme_and_every_plate_has_a_file() {
         for a in &ALBUMS {
             assert!(!a.plates.is_empty(), "{} has no plate", a.id);
+            let theme = crate::theme(a.id).expect("a theme of the same id");
+            assert_eq!(theme.colors.accent, a.plates[0].accent, "{}", a.id);
             for p in a.plates {
-                assert!(crate::theme(p.theme).is_some(), "{}: no theme {}", p.id, p.theme);
+                assert!(p.accent.contrast(theme.colors.background) >= 3.0, "{}: the accent", p.id);
+                assert!(p.second.contrast(theme.colors.background) >= 3.0, "{}: the second", p.id);
+                assert_ne!(p.accent, p.second, "{}", p.id);
                 assert!(p.file.ends_with(".jpg"), "{}", p.file);
                 assert!((0.0..=1.0).contains(&p.lens.0) && (0.0..=1.0).contains(&p.lens.1));
             }

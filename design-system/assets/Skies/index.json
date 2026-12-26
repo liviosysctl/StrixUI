@@ -1,34 +1,4 @@
 {
-  "apollo-light": {
-    "sky": false
-  },
-  "apollo": {
-    "sky": false
-  },
-  "bacchus-light": {
-    "sky": false
-  },
-  "bacchus": {
-    "sky": false
-  },
-  "janus-light": {
-    "sky": false
-  },
-  "janus": {
-    "sky": false
-  },
-  "mars-light": {
-    "sky": false
-  },
-  "mars": {
-    "sky": false
-  },
-  "neptunus-light": {
-    "sky": false
-  },
-  "neptunus": {
-    "sky": false
-  },
   "nocturne-battersea": {
     "sky": true,
     "horizon": 0.285,
@@ -92,23 +62,5 @@
     "rise": 0.64,
     "left": 0.42,
     "right": 0.9
-  },
-  "pluto-light": {
-    "sky": false
-  },
-  "pluto": {
-    "sky": false
-  },
-  "saturnus-light": {
-    "sky": false
-  },
-  "saturnus": {
-    "sky": false
-  },
-  "vulcanus-light": {
-    "sky": false
-  },
-  "vulcanus": {
-    "sky": false
   }
 }

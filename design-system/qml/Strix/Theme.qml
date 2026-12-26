@@ -2,7 +2,7 @@
 //
 // The colours follow the theme engine at runtime: Strix.Shell's ThemeFile reads
 // /run/strix/theme/tokens.json and calls apply(). Without it (a gallery, a test) the
-// built-in themes below are used, picked by `current`.
+// built-in colours below are used, picked by `album`, `plate` and `variant`.
 pragma Singleton
 import QtQuick
 
@@ -10,39 +10,30 @@ QtObject {
     id: theme
 
     // ------------------------------------------------------------ which theme
-    /// Id of the theme in use. Set it to preview a god; apply() sets it from the engine.
-    property string current: "saturnus"
-    /// Variant of the theme in use: dark or light. apply() sets it from the engine.
+    // A theme is an album: a set of plates in one accent and one second colour, and a plate may have
+    // its own two. show() puts a plate on the desktop, apply() takes what the engine wrote.
+    /// Id of the theme in use: an album, or a theme of a connected theme repository.
+    property string current: "nocturne"
+    /// Variant of the theme in use: dark or light.
     property string variant: "dark"
-    /// Ids in the order of the theme picker, the default first.
-    readonly property var order: ["saturnus", "janus", "apollo", "mars", "vulcanus", "neptunus", "pluto", "bacchus"]
-    /// Name, description, wallpaper file and plate caption of every theme.
-    readonly property var gods: ({
-        saturnus: { name: "Saturnus", description: "Strix red. Saturn, lord of time and of the night hours; the default.", wallpaper: "saturnus.jpg", plate: "Saturnus devours one of his children, his scythe beside him in the niche. Jacob Binck after Rosso Fiorentino, 1530" },
-        janus: { name: "Janus", description: "Patina, the green of old bronze doors and keys.", wallpaper: "janus.jpg", plate: "Janus with both faces opens the door of the year. Engraved by Robert van Audenaerd after Carlo Maratta" },
-        apollo: { name: "Apollo", description: "Antique gold, worn brass.", wallpaper: "apollo.jpg", plate: "Apollo with his laurel wreath on the chariot of the sun, in his niche. Jacob Binck after Rosso Fiorentino" },
-        mars: { name: "Mars", description: "Rust, iron and burnt sienna.", wallpaper: "mars.jpg", plate: "Mars with helmet, shield and sword, seen from behind in his niche. Jacob Binck after Rosso Fiorentino, 1530" },
-        vulcanus: { name: "Vulcanus", description: "Olive, the patina on old bronze from the forge.", wallpaper: "vulcanus.jpg", plate: "Vulcanus swings his hammers over the anvil in his niche. Jacob Binck after Rosso Fiorentino, 1530" },
-        neptunus: { name: "Neptunus", description: "Deep water, slate and ink blue.", wallpaper: "neptunus.jpg", plate: "Neptunus with trident and hippocamp in his niche. Jacob Binck after Rosso Fiorentino, 1530" },
-        pluto: { name: "Pluto", description: "Heather, faded plum.", wallpaper: "pluto.jpg", plate: "Pluto with his two-pronged fork and Cerberus in his niche. Jacob Binck after Rosso Fiorentino, 1530" },
-        bacchus: { name: "Bacchus", description: "Claret, old wine.", wallpaper: "bacchus.jpg", plate: "Bacchus with drinking bowl and vines, a small satyr at his feet, in his niche. Jacob Binck after Rosso Fiorentino, 1530" }
-    })
-    /// Folder of the wallpapers, with a trailing slash. The shell may point it elsewhere.
-    property url wallpapers: Qt.resolvedUrl("../../assets/Wallpapers/")
-    /// A theme from a connected theme repository: id, name, description, dir (its folder), plate. Set by apply().
+    /// The album and the plate on the desktop.
+    property string album: "nocturne"
+    property string plate: "battersea"
+    /// A theme from a theme repository: id, name, description, dir (its folder), caption. Set by apply().
     property var external: null
-    /// Name, description and plate of the theme in use, built in or external.
-    readonly property var about: gods[current] || (external && external.id === current ? external : gods["saturnus"])
+    /// Name and description of the theme in use.
+    readonly property var about: external && external.id === current ? external : albums[current] || albums["nocturne"]
+
     /// Ids of the albums in the order of the theme picker, the default first.
     readonly property var albumOrder: ownAlbumOrder.concat(moreAlbums.map(a => a.id))
-    readonly property var ownAlbumOrder: ["nocturne", "gods"]
+    readonly property var ownAlbumOrder: ["nocturne"]
     /// Albums the shell adds beside the built-in ones (the themes of theme repositories): each
-    /// { id, name, description, plates }, a plate with id, title, short, theme, lens and `address`,
-    /// where its own picture is.
+    /// { id, name, description, plates }, a plate with id, title, short, theme (the one it is shown
+    /// in), accent, lens and `address`, where its own picture is.
     property var moreAlbums: []
-    /// Name, description and plates of every album. A plate has id, title, short (who and when),
-    /// theme (the colours it is shown in), file, lens (where the lens sits when it follows the
-    /// picture, as shares of the width and the height) and light (it has a plate for the light variant).
+    /// Name, description and plates of every album. A plate has id, title, short (who and when), its
+    /// accent and second, file, lens (where the lens sits when it follows the picture, as shares of
+    /// the width and the height) and light (it has a picture for the light variant).
     readonly property var albums: {
         const all = Object.assign({}, ownAlbums)
         for (const a of moreAlbums) all[a.id] = a
@@ -50,117 +41,135 @@ QtObject {
     }
     readonly property var ownAlbums: ({
         "nocturne": { name: "Nocturne", description: "Dusk and weather in etching, lithotint and mezzotint.", plates: [
-            { id: "battersea", title: "Nocturne", short: "Whistler, 1878", theme: "saturnus", file: "nocturne-battersea.jpg", lens: [0.36, 0.5], light: false },
-            { id: "trees", title: "The Three Trees", short: "Rembrandt, 1643", theme: "saturnus", file: "nocturne-trees.jpg", lens: [0.37, 0.36], light: false },
-            { id: "venice", title: "Nocturne, Venice", short: "Whistler, 1879 to 1880", theme: "saturnus", file: "nocturne-venice.jpg", lens: [0.39, 0.42], light: false },
-            { id: "limehouse", title: "Limehouse", short: "Whistler, 1878", theme: "saturnus", file: "nocturne-limehouse.jpg", lens: [0.52, 0.42], light: false },
-            { id: "tower", title: "The Lonely Tower", short: "Palmer, 1879", theme: "saturnus", file: "nocturne-tower.jpg", lens: [0.62, 0.52], light: false },
-            { id: "weymouth", title: "Weymouth Bay", short: "Lucas after Constable, 1830", theme: "saturnus", file: "nocturne-weymouth.jpg", lens: [0.62, 0.45], light: false },
-            { id: "evening", title: "Summer Evening", short: "Lucas after Constable, 1829", theme: "saturnus", file: "nocturne-evening.jpg", lens: [0.45, 0.28], light: false },
-            { id: "spring", title: "Spring", short: "Lucas after Constable, 1829", theme: "saturnus", file: "nocturne-spring.jpg", lens: [0.52, 0.3], light: false },
-            { id: "ploughman", title: "The Early Ploughman", short: "Palmer, before 1861", theme: "saturnus", file: "nocturne-ploughman.jpg", lens: [0.4, 0.42], light: false },
-            { id: "thun", title: "Lake of Thun", short: "Turner, 1808", theme: "saturnus", file: "nocturne-thun.jpg", lens: [0.6, 0.32], light: false },
-            { id: "pond", title: "A Pond with a Fisherman", short: "Appian, 1868 to 1870", theme: "saturnus", file: "nocturne-pond.jpg", lens: [0.46, 0.5], light: false },
-            { id: "sunset", title: "Sunset", short: "Lalanne, 1882", theme: "saturnus", file: "nocturne-sunset.jpg", lens: [0.62, 0.42], light: false }
-        ] },
-        "gods": { name: "The gods", description: "The eight Roman gods, each in a colour of his own.", plates: [
-            { id: "saturnus", title: "Saturnus", short: "Binck, 1530", theme: "saturnus", file: "saturnus.jpg", lens: [0.485, 0.458], light: true },
-            { id: "janus", title: "Janus", short: "Audenaerd, about 1700", theme: "janus", file: "janus.jpg", lens: [0.434, 0.312], light: true },
-            { id: "apollo", title: "Apollo", short: "Binck, 16th century", theme: "apollo", file: "apollo.jpg", lens: [0.644, 0.458], light: true },
-            { id: "mars", title: "Mars", short: "Binck, 1530", theme: "mars", file: "mars.jpg", lens: [0.5, 0.458], light: true },
-            { id: "vulcanus", title: "Vulcanus", short: "Binck, 1530", theme: "vulcanus", file: "vulcanus.jpg", lens: [0.453, 0.458], light: true },
-            { id: "neptunus", title: "Neptunus", short: "Binck, 1530", theme: "neptunus", file: "neptunus.jpg", lens: [0.453, 0.458], light: true },
-            { id: "pluto", title: "Pluto", short: "Binck, 1530", theme: "pluto", file: "pluto.jpg", lens: [0.5, 0.458], light: true },
-            { id: "bacchus", title: "Bacchus", short: "Binck, 1530", theme: "bacchus", file: "bacchus.jpg", lens: [0.5, 0.458], light: true }
+            { id: "battersea", title: "Nocturne", short: "Whistler, 1878", accent: "#c19f66", second: "#7797ae", file: "nocturne-battersea.jpg", lens: [0.36, 0.5], light: false },
+            { id: "trees", title: "The Three Trees", short: "Rembrandt, 1643", accent: "#96a76e", second: "#799ab1", file: "nocturne-trees.jpg", lens: [0.37, 0.36], light: false },
+            { id: "venice", title: "Nocturne, Venice", short: "Whistler, 1879 to 1880", accent: "#cf8c6a", second: "#699ca2", file: "nocturne-venice.jpg", lens: [0.39, 0.42], light: false },
+            { id: "limehouse", title: "Limehouse", short: "Whistler, 1878", accent: "#c39464", second: "#6a9d98", file: "nocturne-limehouse.jpg", lens: [0.52, 0.42], light: false },
+            { id: "tower", title: "The Lonely Tower", short: "Palmer, 1879", accent: "#d5a276", second: "#958ab9", file: "nocturne-tower.jpg", lens: [0.62, 0.52], light: false },
+            { id: "weymouth", title: "Weymouth Bay", short: "Lucas after Constable, 1830", accent: "#5ea2ac", second: "#b8a17e", file: "nocturne-weymouth.jpg", lens: [0.62, 0.45], light: false },
+            { id: "evening", title: "Summer Evening", short: "Lucas after Constable, 1829", accent: "#8c94ca", second: "#bfa77c", file: "nocturne-evening.jpg", lens: [0.45, 0.28], light: false },
+            { id: "spring", title: "Spring", short: "Lucas after Constable, 1829", accent: "#80ac7b", second: "#7f9cb6", file: "nocturne-spring.jpg", lens: [0.52, 0.3], light: false },
+            { id: "ploughman", title: "The Early Ploughman", short: "Palmer, before 1861", accent: "#d49970", second: "#74a095", file: "nocturne-ploughman.jpg", lens: [0.4, 0.42], light: false },
+            { id: "thun", title: "Lake of Thun", short: "Turner, 1808", accent: "#c07e9b", second: "#beac83", file: "nocturne-thun.jpg", lens: [0.6, 0.32], light: false },
+            { id: "pond", title: "A Pond with a Fisherman", short: "Appian, 1868 to 1870", accent: "#a6a266", second: "#b78090", file: "nocturne-pond.jpg", lens: [0.46, 0.5], light: false },
+            { id: "sunset", title: "Sunset", short: "Lalanne, 1882", accent: "#d98854", second: "#9985b2", file: "nocturne-sunset.jpg", lens: [0.62, 0.42], light: false }
         ] }
     })
-    /// The album and the plate on the desktop. show() sets them; apply() takes them from the engine.
-    property string album: "nocturne"
-    property string plate: "battersea"
+
     /// The plate on the desktop, as the album lists it.
     readonly property var aboutPlate: plateOf(album, plate)
     /// What the plate on the desktop shows and who made it, for a Plate.
     readonly property string plateCaption: {
-        if (external && external.id === current) return external.plate
-        const x = aboutPlate
-        return !x ? "" : gods[x.id] && x.theme === x.id ? gods[x.id].plate : x.title + ". " + x.short
+        if (external && external.id === current) return external.caption
+        return aboutPlate ? aboutPlate.title + ". " + aboutPlate.short : ""
     }
     /// The lens stands where the plate puts it instead of in the middle of the screen.
     property bool lensFollows: false
+    /// Folder of the wallpapers, with a trailing slash. The shell may point it elsewhere.
+    property url wallpapers: Qt.resolvedUrl("../../assets/Wallpapers/")
 
+    /// A plate of an album; its first one for an id it does not have, null without the album.
     function plateOf(a, p) {
         const al = albums[a]
         if (!al) return null
         for (const x of al.plates) if (x.id === p) return x
         return al.plates[0]
     }
-    /// The album that holds the plate of the theme `id`: the album of the gods for a god.
-    function albumOfTheme(id) {
-        for (const a of albumOrder) for (const x of albums[a].plates) if (x.id === id && x.theme === id) return a
-        return ""
-    }
-    /// The file of a plate; the light plate where the plate has one and the variant is light.
+    /// The picture of a plate, for the light variant its light one where it has one.
     function plateFile(a, p) {
-        const x = plateOf(a, p)
-        if (x && x.address) return x.address
-        if (!x) return wallpapers + gods["saturnus"].wallpaper
+        const x = plateOf(a, p) || plateOf("nocturne", "")
+        if (x.address) return x.address
         return wallpapers + (variant === "light" && x.light ? x.file.replace(".jpg", "-light.jpg") : x.file)
     }
-    /// Puts a plate of an album on the desktop, in the colours of its theme.
+    /// The picture on the desktop.
+    function wallpaper() {
+        return external && external.id === current ? "file://" + external.dir + "/wallpaper.jpg" : plateFile(album, plate)
+    }
+
+    /// Puts a plate of an album on the desktop, in its colours.
     function show(a, p) {
         const x = plateOf(a, p)
         if (!x) return
         album = a
         plate = x.id
-        preview(x.theme)
-    }
-    /// The wallpaper on the desktop, or the plate of the god or the external theme `id`.
-    function wallpaper(id) {
-        if (!id) return external && external.id === current ? "file://" + external.dir + "/wallpaper.jpg" : plateFile(album, plate)
-        // Every god has two plates: the dark one and, for the light variant, <god>-light.jpg
-        if (gods[id]) return wallpapers + (variant === "light" ? gods[id].wallpaper.replace(".jpg", "-light.jpg") : gods[id].wallpaper)
-        if (external && external.id === id) return "file://" + external.dir + "/wallpaper.jpg"
-        return wallpapers + gods["saturnus"].wallpaper
+        current = x.theme || a
+        live = null
     }
 
-    /// Colours read from the engine's tokens.json; empty until apply() ran.
-    property var live: null
-    property var liveTerminal: null
-
-    /// Takes the engine's tokens.json (already parsed). Unknown or missing colours fall back to the built-in theme.
+    /// Takes the engine's tokens.json (already parsed). Unknown or missing colours fall back to the built-in ones.
     function apply(tokens) {
         if (!tokens || !tokens.colors) return
-        if (tokens.theme && !themes[tokens.theme])
-            external = { id: tokens.theme, name: tokens.name || tokens.theme, description: tokens.description || "", dir: tokens.dir || "", plate: tokens.plate || "", wallpaper: "wallpaper.jpg" }
-        if (tokens.theme) current = tokens.theme
         if (tokens.variant) variant = tokens.variant
-        // An engine that knows the albums names the plate; one that knows only themes shows the god
-        if (tokens.album && albums[tokens.album]) {
-            album = tokens.album
-            plate = plateOf(album, tokens.plate || "").id
-        } else if (albumOfTheme(current)) {
-            album = albumOfTheme(current)
-            plate = current
+        if (tokens.theme) {
+            external = ownAlbums[tokens.theme] ? null : { id: tokens.theme, name: tokens.name || tokens.theme, description: tokens.description || "", dir: tokens.dir || "", caption: "" }
+            current = tokens.theme
         }
-        const base = themes[current] || themes["saturnus"]
-        const merged = Object.assign({}, base)
-        for (const k in tokens.colors) if (k in base) merged[k] = tokens.colors[k]
-        live = merged
-        const t = tokens.terminal
-        if (t) {
-            const term = Object.assign({}, terminals[current] || terminals["saturnus"])
-            for (const k of ["background", "foreground", "cursor", "selection"]) if (t[k]) term[k] = t[k]
-            const names = ["black", "red", "green", "yellow", "blue", "magenta", "cyan", "white", "bright-black", "bright-red", "bright-green", "bright-yellow", "bright-blue", "bright-magenta", "bright-cyan", "bright-white"]
-            if (t.palette) for (let i = 0; i < names.length && i < t.palette.length; i++) term[names[i]] = t.palette[i]
-            liveTerminal = term
+        const a = tokens.album || current
+        if (albums[a]) {
+            album = a
+            plate = plateOf(a, tokens.plate || "").id
         }
+        const next = Object.assign({}, builtIn)
+        for (const k in tokens.colors) if (k in next) next[k] = tokens.colors[k]
+        const t = tokens.terminal || {}
+        for (const k of ["background", "foreground", "cursor", "selection"]) if (t[k]) next["term-" + k] = t[k]
+        const names = ["black", "red", "green", "yellow", "blue", "magenta", "cyan", "white", "bright-black", "bright-red", "bright-green", "bright-yellow", "bright-blue", "bright-magenta", "bright-cyan", "bright-white"]
+        for (let i = 0; i < names.length && i < (t.palette || []).length; i++) next["term-" + names[i]] = t.palette[i]
+        live = next
+        settled = true
     }
 
-    /// Back to the built-in theme of `id` (or of `current`).
-    function preview(id) {
-        live = null
-        liveTerminal = null
-        if (id) current = id
+    // ------------------------------------------------------------ the colours in use
+    /// Colours by the names of the tokens: what the engine wrote, else the built-in ones of the plate
+    property var live: null
+    readonly property var builtIn: {
+        const of = tables[album] ? album : "nocturne"
+        const table = Object.assign({}, tables[of][variant] || tables[of].dark)
+        const look = looks[of + "/" + plate]
+        if (look) ofAPlate.forEach((name, i) => table[name] = (look[variant] || look.dark)[i])
+        return table
+    }
+    readonly property var wanted: live || builtIn
+    onWantedChanged: turnTo(wanted)
+
+    // A change of plate turns the colours over in the time the picture takes, in a few steps: what
+    // follows a colour is drawn anew at every one of them
+    /// The colours turned to, and those it turns from
+    property var to: null
+    property var from: null
+    property real turned: 1
+    readonly property int turnSteps: 24
+    readonly property real turn: Math.round(turned * turnSteps) / turnSteps
+    /// The first colours stand at once: false until the engine has said which
+    property bool settled: false
+    readonly property NumberAnimation turning: NumberAnimation {
+        target: theme
+        property: "turned"
+        from: 0
+        to: 1
+        duration: theme.durReveal
+        easing.type: Easing.InOutQuad
+    }
+
+    function turnTo(next) {
+        turning.stop()
+        if (to && settled && !reducedMotion) {
+            const now = {}
+            for (const name in next) if (name in to && (to[name] !== next[name] || turned < 1)) now[name] = colour(name)
+            from = now
+            turned = 0
+            to = next
+            turning.start()
+        } else {
+            to = next
+            from = null
+            turned = 1
+        }
+    }
+    /// A colour of the tokens as it is at this moment of the turn
+    function colour(name) {
+        const c = Qt.color(css((to || wanted)[name]))
+        return turn < 1 && from && from[name] ? mix(from[name], c, turn) : c
     }
 
     /// a mixed with b: t = 0 gives a, t = 1 gives b (CSS color-mix in srgb)
@@ -169,83 +178,89 @@ QtObject {
     function alpha(c, a) { return Qt.rgba(c.r, c.g, c.b, a) }
     /// The colour of a floating surface: `c` as far as `glass` lets it cover
     function smoke(c) { return alpha(c, glass) }
-    /// A colour of the tokens as QML reads it: CSS writes the opacity last (#rrggbbaa), QML first
-    /// (#aarrggbb), so the scrim would turn into a clear blue.
     /// The Stage an item stands on (the surface it moves with), or null
     function stageOf(item) {
         for (let p = item ? item.parent : null; p; p = p.parent) if (p.strixStage === true) return p
         return null
     }
+    /// A colour of the tokens as QML reads it: CSS writes the opacity last (#rrggbbaa), QML first
+    /// (#aarrggbb), so the scrim would turn into a clear blue.
     function css(v) { return typeof v === "string" && v.length === 9 ? "#" + v.slice(7) + v.slice(1, 7) : v }
 
-    readonly property var c: live || themes[current] || themes["saturnus"]
-    readonly property var tc: liveTerminal || terminals[current] || terminals["saturnus"]
-
     // ------------------------------------------------------------ colours
-    readonly property color background: css(c["background"])
-    readonly property color surface: css(c["surface"])
-    readonly property color surfaceRaised: css(c["surface-raised"])
-    readonly property color surfaceSunken: css(c["surface-sunken"])
-    readonly property color border: css(c["border"])
-    readonly property color borderStrong: css(c["border-strong"])
-    readonly property color borderActive: css(c["border-active"])
-    readonly property color line: css(c["line"])
-    readonly property color scrim: css(c["scrim"])
-    readonly property color text: css(c["text"])
-    readonly property color textMuted: css(c["text-muted"])
-    readonly property color textFaint: css(c["text-faint"])
-    readonly property color accent: css(c["accent"])
-    readonly property color accentHover: css(c["accent-hover"])
-    readonly property color accentPressed: css(c["accent-pressed"])
-    readonly property color accentSoft: css(c["accent-soft"])
-    readonly property color accentText: css(c["accent-text"])
-    readonly property color inkOnAccent: css(c["on-accent"])
-    readonly property color focus: css(c["focus"])
-    readonly property color lightDay: css(c["light-day"])
-    readonly property color lightLow: css(c["light-low"])
-    readonly property color lightDusk: css(c["light-dusk"])
-    readonly property color lightMoon: css(c["light-moon"])
-    readonly property color lightStars: css(c["light-stars"])
-    readonly property color inkOnLight: css(c["on-light"])
-    readonly property color error: css(c["error"])
-    readonly property color warning: css(c["warning"])
-    readonly property color success: css(c["success"])
-    readonly property color info: css(c["info"])
-    readonly property color syntaxKeyword: css(c["syntax-keyword"])
-    readonly property color syntaxString: css(c["syntax-string"])
-    readonly property color syntaxNumber: css(c["syntax-number"])
-    readonly property color syntaxFunction: css(c["syntax-function"])
-    readonly property color syntaxType: css(c["syntax-type"])
-    readonly property color syntaxConstant: css(c["syntax-constant"])
-    readonly property color syntaxComment: css(c["syntax-comment"])
-    readonly property color syntaxOperator: css(c["syntax-operator"])
-    readonly property color chart1: css(c["chart-1"])
-    readonly property color chart2: css(c["chart-2"])
-    readonly property color chart3: css(c["chart-3"])
-    readonly property color chart4: css(c["chart-4"])
-    readonly property color chart5: css(c["chart-5"])
+    readonly property color background: colour("background")
+    readonly property color surface: colour("surface")
+    readonly property color surfaceRaised: colour("surface-raised")
+    readonly property color surfaceSunken: colour("surface-sunken")
+    readonly property color border: colour("border")
+    readonly property color borderStrong: colour("border-strong")
+    readonly property color borderActive: colour("border-active")
+    readonly property color line: colour("line")
+    readonly property color scrim: colour("scrim")
+    readonly property color text: colour("text")
+    readonly property color textMuted: colour("text-muted")
+    readonly property color textFaint: colour("text-faint")
+    readonly property color accent: colour("accent")
+    readonly property color accentHover: colour("accent-hover")
+    readonly property color accentPressed: colour("accent-pressed")
+    readonly property color accentSoft: colour("accent-soft")
+    readonly property color accentText: colour("accent-text")
+    readonly property color inkOnAccent: colour("on-accent")
+    readonly property color focus: colour("focus")
+    readonly property color second: colour("second")
+    readonly property color secondSoft: colour("second-soft")
+    readonly property color secondText: colour("second-text")
+    readonly property color alert: colour("alert")
+    readonly property color alertHover: colour("alert-hover")
+    readonly property color alertPressed: colour("alert-pressed")
+    readonly property color alertSoft: colour("alert-soft")
+    readonly property color alertText: colour("alert-text")
+    readonly property color inkOnAlert: colour("on-alert")
+    readonly property color lightDay: colour("light-day")
+    readonly property color lightLow: colour("light-low")
+    readonly property color lightDusk: colour("light-dusk")
+    readonly property color lightMoon: colour("light-moon")
+    readonly property color lightStars: colour("light-stars")
+    readonly property color inkOnLight: colour("on-light")
+    readonly property color error: colour("error")
+    readonly property color warning: colour("warning")
+    readonly property color success: colour("success")
+    readonly property color info: colour("info")
+    readonly property color syntaxKeyword: colour("syntax-keyword")
+    readonly property color syntaxString: colour("syntax-string")
+    readonly property color syntaxNumber: colour("syntax-number")
+    readonly property color syntaxFunction: colour("syntax-function")
+    readonly property color syntaxType: colour("syntax-type")
+    readonly property color syntaxConstant: colour("syntax-constant")
+    readonly property color syntaxComment: colour("syntax-comment")
+    readonly property color syntaxOperator: colour("syntax-operator")
+    readonly property color chart1: colour("chart-1")
+    readonly property color chart2: colour("chart-2")
+    readonly property color chart3: colour("chart-3")
+    readonly property color chart4: colour("chart-4")
+    readonly property color chart5: colour("chart-5")
 
     // terminal
-    readonly property color termBackground: css(tc["background"])
-    readonly property color termForeground: css(tc["foreground"])
-    readonly property color termCursor: css(tc["cursor"])
-    readonly property color termSelection: css(tc["selection"])
-    readonly property color termBlack: css(tc["black"])
-    readonly property color termRed: css(tc["red"])
-    readonly property color termGreen: css(tc["green"])
-    readonly property color termYellow: css(tc["yellow"])
-    readonly property color termBlue: css(tc["blue"])
-    readonly property color termMagenta: css(tc["magenta"])
-    readonly property color termCyan: css(tc["cyan"])
-    readonly property color termWhite: css(tc["white"])
-    readonly property color termBrightBlack: css(tc["bright-black"])
-    readonly property color termBrightRed: css(tc["bright-red"])
-    readonly property color termBrightGreen: css(tc["bright-green"])
-    readonly property color termBrightYellow: css(tc["bright-yellow"])
-    readonly property color termBrightBlue: css(tc["bright-blue"])
-    readonly property color termBrightMagenta: css(tc["bright-magenta"])
-    readonly property color termBrightCyan: css(tc["bright-cyan"])
-    readonly property color termBrightWhite: css(tc["bright-white"])
+    readonly property color termBackground: colour("term-background")
+    readonly property color termForeground: colour("term-foreground")
+    readonly property color termCursor: colour("term-cursor")
+    readonly property color termSelection: colour("term-selection")
+    readonly property color termBlack: colour("term-black")
+    readonly property color termRed: colour("term-red")
+    readonly property color termGreen: colour("term-green")
+    readonly property color termYellow: colour("term-yellow")
+    readonly property color termBlue: colour("term-blue")
+    readonly property color termMagenta: colour("term-magenta")
+    readonly property color termCyan: colour("term-cyan")
+    readonly property color termWhite: colour("term-white")
+    readonly property color termBrightBlack: colour("term-bright-black")
+    readonly property color termBrightRed: colour("term-bright-red")
+    readonly property color termBrightGreen: colour("term-bright-green")
+    readonly property color termBrightYellow: colour("term-bright-yellow")
+    readonly property color termBrightBlue: colour("term-bright-blue")
+    readonly property color termBrightMagenta: colour("term-bright-magenta")
+    readonly property color termBrightCyan: colour("term-bright-cyan")
+    readonly property color termBrightWhite: colour("term-bright-white")
 
     // ------------------------------------------------------------ sizes in pixels at scale 1
     readonly property int space1: 4  // Gap between an icon and its value; padding inside the pill.
@@ -304,6 +319,7 @@ QtObject {
     readonly property real layField: 0.05  // What is typed into or pressed: fields, secondary buttons, the track of a choice.
     readonly property real layFieldOver: 0.085  // The same under the pointer or with the keyboard in it.
     readonly property real layLine: 0.09  // The line between two rows.
+    readonly property real lightTint: 0.34  // How far the light of the sky goes toward the colour of the picture (accent-text), in sRGB.
     readonly property real lensLight: 0.38  // How much brighter the wallpaper is inside the lens.
     readonly property real lensContrast: 0.12  // How much more contrast the wallpaper has inside the lens.
     /// The hair line around a floating surface
@@ -319,7 +335,8 @@ QtObject {
 
     // ------------------------------------------------------------ the light of the sky
     // One light shines on everything: the sun or the moon of the picture on the desktop (Lit, Phase,
-    // Ruler). What is on, chosen or under the hand is lit by it; the accent is left for "now" and "wrong".
+    // Ruler). What is on, chosen or under the hand is lit by it. It is tinted by the picture, so an
+    // evening in the mountains glows differently from a night at sea; "wrong" is always `alert`.
     /// Where they stand: { sun: { x, y, alt }, moon: { x, y, alt, lit } }, x and y as shares of the
     /// picture, alt in degrees over the horizon, lit the share of the moon that shines. The shell
     /// writes it; without it the stars shine.
@@ -338,7 +355,9 @@ QtObject {
     }
     readonly property color light: lightOf(sky)
     /// The light under another sky: that of another hour (DayLight)
-    function lightOf(at) {
+    function lightOf(at) { return mix(hourLight(at), accentText, lightTint) }
+    /// The same before the picture tints it: the sun, the red of the evening, the moon or the stars
+    function hourLight(at) {
         const sun = at ? at.sun.alt : -30
         if (sun > 0) return mix(lightLow, lightDay, Math.min(1, sun / 10))
         if (sun > -11) return mix(lightDusk, lightLow, 1 + sun / 11)
@@ -393,25 +412,28 @@ QtObject {
         FontLoader { source: "fonts/IBMPlexMono-Italic.woff2" }
     ]
 
-    // ------------------------------------------------------------ the built-in themes
-    readonly property var themes: ({
-        saturnus: { "background": "#0b0a09", "surface": "#0b0a09", "surface-raised": "#181513", "surface-sunken": "#080706", "border": "#26221f", "border-strong": "#443d38", "border-active": "#c43a24", "line": "#d8d0c0", "scrim": "#00000059", "text": "#f3e9df", "text-muted": "#b3a69c", "text-faint": "#847f78", "accent": "#c43a24", "accent-hover": "#d0432b", "accent-pressed": "#9e2c1b", "accent-soft": "#331410", "accent-text": "#ff8a6b", "on-accent": "#ffffff", "focus": "#ff8a6b", "light-day": "#f7ead0", "light-low": "#f0a467", "light-dusk": "#e07a55", "light-moon": "#f1e5ca", "light-stars": "#cfccc6", "on-light": "#16110c", "error": "#f8875a", "warning": "#d9a441", "success": "#8fb894", "info": "#8ea8c8", "syntax-keyword": "#ff8a6b", "syntax-string": "#cdb98a", "syntax-number": "#d99a6c", "syntax-function": "#f4efe6", "syntax-type": "#9db4cf", "syntax-constant": "#c3a6c9", "syntax-comment": "#8a847a", "syntax-operator": "#b3a69c", "chart-1": "#c43a24", "chart-2": "#f3e9df", "chart-3": "#8c877f", "chart-4": "#cdb98a", "chart-5": "#8ea8c8" },
-        janus: { "background": "#070c09", "surface": "#070c09", "surface-raised": "#101815", "surface-sunken": "#050807", "border": "#1b2521", "border-strong": "#443d38", "border-active": "#688f7f", "line": "#d8d0c0", "scrim": "#00000059", "text": "#f3e9df", "text-muted": "#b3a69c", "text-faint": "#847f78", "accent": "#688f7f", "accent-hover": "#749b8b", "accent-pressed": "#5a8071", "accent-soft": "#131d19", "accent-text": "#81a999", "on-accent": "#050807", "focus": "#7aa191", "light-day": "#f7ead0", "light-low": "#f0a467", "light-dusk": "#e07a55", "light-moon": "#f1e5ca", "light-stars": "#cfccc6", "on-light": "#16110c", "error": "#ff6b78", "warning": "#d9a441", "success": "#8fb894", "info": "#8ea8c8", "syntax-keyword": "#81a999", "syntax-string": "#cdb98a", "syntax-number": "#d99a6c", "syntax-function": "#f4efe6", "syntax-type": "#9db4cf", "syntax-constant": "#c3a6c9", "syntax-comment": "#8a847a", "syntax-operator": "#b3a69c", "chart-1": "#688f7f", "chart-2": "#f3e9df", "chart-3": "#8c877f", "chart-4": "#cdb98a", "chart-5": "#8ea8c8" },
-        apollo: { "background": "#0d0a06", "surface": "#0d0a06", "surface-raised": "#191510", "surface-sunken": "#090705", "border": "#27221a", "border-strong": "#443d38", "border-active": "#b5925a", "line": "#d8d0c0", "scrim": "#00000059", "text": "#f3e9df", "text-muted": "#b3a69c", "text-faint": "#847f78", "accent": "#b5925a", "accent-hover": "#c29e66", "accent-pressed": "#a5834b", "accent-soft": "#22190a", "accent-text": "#bb9860", "on-accent": "#090705", "focus": "#c8a56c", "light-day": "#f7ead0", "light-low": "#f0a467", "light-dusk": "#e07a55", "light-moon": "#f1e5ca", "light-stars": "#cfccc6", "on-light": "#16110c", "error": "#ff6b78", "warning": "#d9a441", "success": "#8fb894", "info": "#8ea8c8", "syntax-keyword": "#bb9860", "syntax-string": "#cdb98a", "syntax-number": "#d99a6c", "syntax-function": "#f4efe6", "syntax-type": "#9db4cf", "syntax-constant": "#c3a6c9", "syntax-comment": "#8a847a", "syntax-operator": "#b3a69c", "chart-1": "#b5925a", "chart-2": "#f3e9df", "chart-3": "#8c877f", "chart-4": "#cdb98a", "chart-5": "#8ea8c8" },
-        mars: { "background": "#0e0907", "surface": "#0e0907", "surface-raised": "#1a1411", "surface-sunken": "#0a0605", "border": "#2a211d", "border-strong": "#443d38", "border-active": "#9f5836", "line": "#d8d0c0", "scrim": "#00000059", "text": "#f3e9df", "text-muted": "#b3a69c", "text-faint": "#847f78", "accent": "#9f5836", "accent-hover": "#ac6341", "accent-pressed": "#8f4927", "accent-soft": "#29150c", "accent-text": "#d58966", "on-accent": "#ffffff", "focus": "#b26947", "light-day": "#f7ead0", "light-low": "#f0a467", "light-dusk": "#e07a55", "light-moon": "#f1e5ca", "light-stars": "#cfccc6", "on-light": "#16110c", "error": "#ff6b78", "warning": "#d9a441", "success": "#8fb894", "info": "#8ea8c8", "syntax-keyword": "#d58966", "syntax-string": "#cdb98a", "syntax-number": "#d99a6c", "syntax-function": "#f4efe6", "syntax-type": "#9db4cf", "syntax-constant": "#c3a6c9", "syntax-comment": "#8a847a", "syntax-operator": "#b3a69c", "chart-1": "#9f5836", "chart-2": "#f3e9df", "chart-3": "#8c877f", "chart-4": "#cdb98a", "chart-5": "#8ea8c8" },
-        vulcanus: { "background": "#0a0b06", "surface": "#0a0b06", "surface-raised": "#161610", "surface-sunken": "#070705", "border": "#23241b", "border-strong": "#443d38", "border-active": "#878a5d", "line": "#d8d0c0", "scrim": "#00000059", "text": "#f3e9df", "text-muted": "#b3a69c", "text-faint": "#847f78", "accent": "#878a5d", "accent-hover": "#939668", "accent-pressed": "#787b4e", "accent-soft": "#1b1c0f", "accent-text": "#9fa375", "on-accent": "#070705", "focus": "#999c6e", "light-day": "#f7ead0", "light-low": "#f0a467", "light-dusk": "#e07a55", "light-moon": "#f1e5ca", "light-stars": "#cfccc6", "on-light": "#16110c", "error": "#ff6b78", "warning": "#d9a441", "success": "#8fb894", "info": "#8ea8c8", "syntax-keyword": "#9fa375", "syntax-string": "#cdb98a", "syntax-number": "#d99a6c", "syntax-function": "#f4efe6", "syntax-type": "#9db4cf", "syntax-constant": "#c3a6c9", "syntax-comment": "#8a847a", "syntax-operator": "#b3a69c", "chart-1": "#878a5d", "chart-2": "#f3e9df", "chart-3": "#8c877f", "chart-4": "#cdb98a", "chart-5": "#8ea8c8" },
-        neptunus: { "background": "#070b0e", "surface": "#070b0e", "surface-raised": "#12161b", "surface-sunken": "#05070a", "border": "#1d242a", "border-strong": "#443d38", "border-active": "#546d85", "line": "#d8d0c0", "scrim": "#00000059", "text": "#f3e9df", "text-muted": "#b3a69c", "text-faint": "#847f78", "accent": "#546d85", "accent-hover": "#607991", "accent-pressed": "#465f76", "accent-soft": "#141b22", "accent-text": "#87a2bc", "on-accent": "#ffffff", "focus": "#657e98", "light-day": "#f7ead0", "light-low": "#f0a467", "light-dusk": "#e07a55", "light-moon": "#f1e5ca", "light-stars": "#cfccc6", "on-light": "#16110c", "error": "#ff6b78", "warning": "#d9a441", "success": "#8fb894", "info": "#8ea8c8", "syntax-keyword": "#87a2bc", "syntax-string": "#cdb98a", "syntax-number": "#d99a6c", "syntax-function": "#f4efe6", "syntax-type": "#9db4cf", "syntax-constant": "#c3a6c9", "syntax-comment": "#8a847a", "syntax-operator": "#b3a69c", "chart-1": "#546d85", "chart-2": "#f3e9df", "chart-3": "#8c877f", "chart-4": "#cdb98a", "chart-5": "#8ea8c8" },
-        pluto: { "background": "#0b090e", "surface": "#0b090e", "surface-raised": "#17141a", "surface-sunken": "#08070a", "border": "#252129", "border-strong": "#443d38", "border-active": "#746388", "line": "#d8d0c0", "scrim": "#00000059", "text": "#f3e9df", "text-muted": "#b3a69c", "text-faint": "#847f78", "accent": "#746388", "accent-hover": "#806f94", "accent-pressed": "#665579", "accent-soft": "#1d1822", "accent-text": "#a795bd", "on-accent": "#ffffff", "focus": "#86759a", "light-day": "#f7ead0", "light-low": "#f0a467", "light-dusk": "#e07a55", "light-moon": "#f1e5ca", "light-stars": "#cfccc6", "on-light": "#16110c", "error": "#ff6b78", "warning": "#d9a441", "success": "#8fb894", "info": "#8ea8c8", "syntax-keyword": "#a795bd", "syntax-string": "#cdb98a", "syntax-number": "#d99a6c", "syntax-function": "#f4efe6", "syntax-type": "#9db4cf", "syntax-constant": "#c3a6c9", "syntax-comment": "#8a847a", "syntax-operator": "#b3a69c", "chart-1": "#746388", "chart-2": "#f3e9df", "chart-3": "#8c877f", "chart-4": "#cdb98a", "chart-5": "#8ea8c8" },
-        bacchus: { "background": "#0e0909", "surface": "#0e0909", "surface-raised": "#1b1414", "surface-sunken": "#0a0607", "border": "#2a2021", "border-strong": "#443d38", "border-active": "#93535e", "line": "#d8d0c0", "scrim": "#00000059", "text": "#f3e9df", "text-muted": "#b3a69c", "text-faint": "#847f78", "accent": "#93535e", "accent-hover": "#a05e69", "accent-pressed": "#834550", "accent-soft": "#271517", "accent-text": "#cd8893", "on-accent": "#ffffff", "focus": "#a6646f", "light-day": "#f7ead0", "light-low": "#f0a467", "light-dusk": "#e07a55", "light-moon": "#f1e5ca", "light-stars": "#cfccc6", "on-light": "#16110c", "error": "#f8875a", "warning": "#d9a441", "success": "#8fb894", "info": "#8ea8c8", "syntax-keyword": "#cd8893", "syntax-string": "#cdb98a", "syntax-number": "#d99a6c", "syntax-function": "#f4efe6", "syntax-type": "#9db4cf", "syntax-constant": "#c3a6c9", "syntax-comment": "#8a847a", "syntax-operator": "#b3a69c", "chart-1": "#93535e", "chart-2": "#f3e9df", "chart-3": "#8c877f", "chart-4": "#cdb98a", "chart-5": "#8ea8c8" }
+    // ------------------------------------------------------------ the built-in colours
+    /// Every album, dark and light, in the colours of its first plate
+    readonly property var tables: ({
+        "nocturne": {
+            dark: { "background": "#0b0a09", "surface": "#0b0a09", "surface-raised": "#181513", "surface-sunken": "#080706", "border": "#26221f", "border-strong": "#443d38", "border-active": "#c19f66", "line": "#d8d0c0", "scrim": "#00000059", "text": "#f3e9df", "text-muted": "#b3a69c", "text-faint": "#847f78", "accent": "#c19f66", "accent-hover": "#ceac72", "accent-pressed": "#b19057", "accent-soft": "#231a0b", "accent-text": "#c19f66", "on-accent": "#080706", "focus": "#d4b278", "second": "#7797ae", "second-soft": "#141d23", "second-text": "#83a3bb", "alert": "#c43a24", "alert-hover": "#d0432b", "alert-pressed": "#9e2c1b", "alert-soft": "#331410", "alert-text": "#ff8a6b", "on-alert": "#ffffff", "light-day": "#f7ead0", "light-low": "#f0a467", "light-dusk": "#e07a55", "light-moon": "#f1e5ca", "light-stars": "#cfccc6", "on-light": "#16110c", "error": "#ff6b78", "warning": "#d9a441", "success": "#8fb894", "info": "#8ea8c8", "syntax-keyword": "#c19f66", "syntax-string": "#a9bd93", "syntax-number": "#d59aa6", "syntax-function": "#f4efe6", "syntax-type": "#83a3bb", "syntax-constant": "#c3a6c9", "syntax-comment": "#8a847a", "syntax-operator": "#b3a69c", "chart-1": "#c19f66", "chart-2": "#7797ae", "chart-3": "#8c877f", "chart-4": "#e9cd9f", "chart-5": "#a8c2d5", "term-background": "#0b0a09", "term-foreground": "#e2dbcd", "term-cursor": "#c19f66", "term-selection": "#2f2513", "term-black": "#1b1917", "term-red": "#cc6b5f", "term-green": "#9ca474", "term-yellow": "#c7a26a", "term-blue": "#8b9fb2", "term-magenta": "#b08a9e", "term-cyan": "#8eab9f", "term-white": "#c9c1b1", "term-bright-black": "#857f76", "term-bright-red": "#e08e7f", "term-bright-green": "#b9c08f", "term-bright-yellow": "#dfc08a", "term-bright-blue": "#a9bccd", "term-bright-magenta": "#cba7b9", "term-bright-cyan": "#aac6ba", "term-bright-white": "#f2ece0" },
+            light: { "background": "#1d1b19", "surface": "#1d1b19", "surface-raised": "#292623", "surface-sunken": "#161412", "border": "#383430", "border-strong": "#5d5650", "border-active": "#c19f66", "line": "#d8d0c0", "scrim": "#00000059", "text": "#f3e9df", "text-muted": "#b3a69c", "text-faint": "#949088", "accent": "#c19f66", "accent-hover": "#ceac72", "accent-pressed": "#b19057", "accent-soft": "#352b1c", "accent-text": "#c19f66", "on-accent": "#161412", "focus": "#d4b278", "second": "#7797ae", "second-soft": "#252e35", "second-text": "#83a3bb", "alert": "#c43a24", "alert-hover": "#d0432b", "alert-pressed": "#9e2c1b", "alert-soft": "#331410", "alert-text": "#f1735c", "on-alert": "#ffffff", "light-day": "#f7ead0", "light-low": "#f0a467", "light-dusk": "#e07a55", "light-moon": "#f1e5ca", "light-stars": "#cfccc6", "on-light": "#16110c", "error": "#ff6b78", "warning": "#d9a441", "success": "#8fb894", "info": "#8ea8c8", "syntax-keyword": "#c19f66", "syntax-string": "#a9bd93", "syntax-number": "#d59aa6", "syntax-function": "#f4efe6", "syntax-type": "#83a3bb", "syntax-constant": "#c3a6c9", "syntax-comment": "#8a847a", "syntax-operator": "#b3a69c", "chart-1": "#c19f66", "chart-2": "#7797ae", "chart-3": "#8c877f", "chart-4": "#e9cd9f", "chart-5": "#a8c2d5", "term-background": "#1d1b19", "term-foreground": "#e2dbcd", "term-cursor": "#c19f66", "term-selection": "#3f3421", "term-black": "#1b1917", "term-red": "#cc6b5f", "term-green": "#9ca474", "term-yellow": "#c7a26a", "term-blue": "#8b9fb2", "term-magenta": "#b08a9e", "term-cyan": "#8eab9f", "term-white": "#c9c1b1", "term-bright-black": "#8c867d", "term-bright-red": "#e08e7f", "term-bright-green": "#b9c08f", "term-bright-yellow": "#dfc08a", "term-bright-blue": "#a9bccd", "term-bright-magenta": "#cba7b9", "term-bright-cyan": "#aac6ba", "term-bright-white": "#f2ece0" }
+        }
     })
-    readonly property var terminals: ({
-        saturnus: { "background": "#0b0a09", "foreground": "#e2dbcd", "cursor": "#c43a24", "selection": "#42170f", "black": "#1b1917", "red": "#cc6b5f", "green": "#9ca474", "yellow": "#c7a26a", "blue": "#8b9fb2", "magenta": "#b08a9e", "cyan": "#8eab9f", "white": "#c9c1b1", "bright-black": "#857f76", "bright-red": "#e08e7f", "bright-green": "#b9c08f", "bright-yellow": "#dfc08a", "bright-blue": "#a9bccd", "bright-magenta": "#cba7b9", "bright-cyan": "#aac6ba", "bright-white": "#f2ece0" },
-        janus: { "background": "#070c09", "foreground": "#e2dbcd", "cursor": "#688f7f", "selection": "#1d2a25", "black": "#1b1917", "red": "#cc6b5f", "green": "#9ca474", "yellow": "#c7a26a", "blue": "#8b9fb2", "magenta": "#b08a9e", "cyan": "#8eab9f", "white": "#c9c1b1", "bright-black": "#857f76", "bright-red": "#e08e7f", "bright-green": "#b9c08f", "bright-yellow": "#dfc08a", "bright-blue": "#a9bccd", "bright-magenta": "#cba7b9", "bright-cyan": "#aac6ba", "bright-white": "#f2ece0" },
-        apollo: { "background": "#0d0a06", "foreground": "#e2dbcd", "cursor": "#b5925a", "selection": "#302413", "black": "#1b1917", "red": "#cc6b5f", "green": "#9ca474", "yellow": "#c7a26a", "blue": "#8b9fb2", "magenta": "#b08a9e", "cyan": "#8eab9f", "white": "#c9c1b1", "bright-black": "#857f76", "bright-red": "#e08e7f", "bright-green": "#b9c08f", "bright-yellow": "#dfc08a", "bright-blue": "#a9bccd", "bright-magenta": "#cba7b9", "bright-cyan": "#aac6ba", "bright-white": "#f2ece0" },
-        mars: { "background": "#0e0907", "foreground": "#e2dbcd", "cursor": "#9f5836", "selection": "#372015", "black": "#1b1917", "red": "#cc6b5f", "green": "#9ca474", "yellow": "#c7a26a", "blue": "#8b9fb2", "magenta": "#b08a9e", "cyan": "#8eab9f", "white": "#c9c1b1", "bright-black": "#857f76", "bright-red": "#e08e7f", "bright-green": "#b9c08f", "bright-yellow": "#dfc08a", "bright-blue": "#a9bccd", "bright-magenta": "#cba7b9", "bright-cyan": "#aac6ba", "bright-white": "#f2ece0" },
-        vulcanus: { "background": "#0a0b06", "foreground": "#e2dbcd", "cursor": "#878a5d", "selection": "#272819", "black": "#1b1917", "red": "#cc6b5f", "green": "#9ca474", "yellow": "#c7a26a", "blue": "#8b9fb2", "magenta": "#b08a9e", "cyan": "#8eab9f", "white": "#c9c1b1", "bright-black": "#857f76", "bright-red": "#e08e7f", "bright-green": "#b9c08f", "bright-yellow": "#dfc08a", "bright-blue": "#a9bccd", "bright-magenta": "#cba7b9", "bright-cyan": "#aac6ba", "bright-white": "#f2ece0" },
-        neptunus: { "background": "#070b0e", "foreground": "#e2dbcd", "cursor": "#546d85", "selection": "#1f2730", "black": "#1b1917", "red": "#cc6b5f", "green": "#9ca474", "yellow": "#c7a26a", "blue": "#8b9fb2", "magenta": "#b08a9e", "cyan": "#8eab9f", "white": "#c9c1b1", "bright-black": "#857f76", "bright-red": "#e08e7f", "bright-green": "#b9c08f", "bright-yellow": "#dfc08a", "bright-blue": "#a9bccd", "bright-magenta": "#cba7b9", "bright-cyan": "#aac6ba", "bright-white": "#f2ece0" },
-        pluto: { "background": "#0b090e", "foreground": "#e2dbcd", "cursor": "#746388", "selection": "#292430", "black": "#1b1917", "red": "#cc6b5f", "green": "#9ca474", "yellow": "#c7a26a", "blue": "#8b9fb2", "magenta": "#b08a9e", "cyan": "#8eab9f", "white": "#c9c1b1", "bright-black": "#857f76", "bright-red": "#e08e7f", "bright-green": "#b9c08f", "bright-yellow": "#dfc08a", "bright-blue": "#a9bccd", "bright-magenta": "#cba7b9", "bright-cyan": "#aac6ba", "bright-white": "#f2ece0" },
-        bacchus: { "background": "#0e0909", "foreground": "#e2dbcd", "cursor": "#93535e", "selection": "#351f23", "black": "#1b1917", "red": "#cc6b5f", "green": "#9ca474", "yellow": "#c7a26a", "blue": "#8b9fb2", "magenta": "#b08a9e", "cyan": "#8eab9f", "white": "#c9c1b1", "bright-black": "#857f76", "bright-red": "#e08e7f", "bright-green": "#b9c08f", "bright-yellow": "#dfc08a", "bright-blue": "#a9bccd", "bright-magenta": "#cba7b9", "bright-cyan": "#aac6ba", "bright-white": "#f2ece0" }
+    /// The colours that change from plate to plate, and of every plate its own in that order
+    readonly property var ofAPlate: ["border-active", "accent", "accent-hover", "accent-pressed", "accent-soft", "accent-text", "focus", "second", "second-soft", "second-text", "error", "syntax-keyword", "syntax-string", "syntax-number", "syntax-type", "syntax-constant", "chart-1", "chart-2", "chart-4", "chart-5", "term-cursor", "term-selection"]
+    readonly property var looks: ({
+        "nocturne/battersea": { dark: ["#c19f66", "#c19f66", "#ceac72", "#b19057", "#231a0b", "#c19f66", "#d4b278", "#7797ae", "#141d23", "#83a3bb", "#ff6b78", "#c19f66", "#a9bd93", "#d59aa6", "#83a3bb", "#c3a6c9", "#c19f66", "#7797ae", "#e9cd9f", "#a8c2d5", "#c19f66", "#2f2513"], light: ["#c19f66", "#c19f66", "#ceac72", "#b19057", "#352b1c", "#c19f66", "#d4b278", "#7797ae", "#252e35", "#83a3bb", "#ff6b78", "#c19f66", "#a9bd93", "#d59aa6", "#83a3bb", "#c3a6c9", "#c19f66", "#7797ae", "#e9cd9f", "#a8c2d5", "#c19f66", "#3f3421"] },
+        "nocturne/trees": { dark: ["#96a76e", "#96a76e", "#a2b47a", "#87985f", "#191e0e", "#96a76e", "#a8ba80", "#799ab1", "#141d23", "#82a3bb", "#ff6b78", "#96a76e", "#cdb98a", "#d99a6c", "#82a3bb", "#c3a6c9", "#96a76e", "#799ab1", "#c3d2a3", "#aac5d8", "#96a76e", "#242917"], light: ["#96a76e", "#96a76e", "#a2b47a", "#87985f", "#2a2f1f", "#96a76e", "#a8ba80", "#799ab1", "#252e35", "#82a3bb", "#ff6b78", "#96a76e", "#cdb98a", "#d99a6c", "#82a3bb", "#c3a6c9", "#96a76e", "#799ab1", "#c3d2a3", "#aac5d8", "#96a76e", "#323825"] },
+        "nocturne/venice": { dark: ["#cf8c6a", "#cf8c6a", "#dc9876", "#bf7d5b", "#28160d", "#cf8c6a", "#e39f7c", "#699ca2", "#101e20", "#75a9af", "#ff6b78", "#cf8c6a", "#cdb98a", "#d59aa6", "#75a9af", "#c3a6c9", "#cf8c6a", "#699ca2", "#f5bca0", "#9dc6cb", "#cf8c6a", "#362116"], light: ["#cf8c6a", "#cf8c6a", "#dc9876", "#bf7d5b", "#3b281e", "#cf8c6a", "#e39f7c", "#699ca2", "#213031", "#75a9af", "#ff6b78", "#cf8c6a", "#cdb98a", "#d59aa6", "#75a9af", "#c3a6c9", "#cf8c6a", "#699ca2", "#f5bca0", "#9dc6cb", "#cf8c6a", "#462f24"] },
+        "nocturne/limehouse": { dark: ["#c39464", "#c39464", "#d0a070", "#b38555", "#25190c", "#c39464", "#d7a776", "#6a9d98", "#111e1d", "#77aaa5", "#ff6b78", "#c39464", "#a9bd93", "#d59aa6", "#77aaa5", "#c3a6c9", "#c39464", "#6a9d98", "#eac29c", "#9ec7c2", "#c39464", "#322314"], light: ["#c39464", "#c39464", "#d0a070", "#b38555", "#372a1d", "#c39464", "#d7a776", "#6a9d98", "#22302e", "#77aaa5", "#ff6b78", "#c39464", "#a9bd93", "#d59aa6", "#77aaa5", "#c3a6c9", "#c39464", "#6a9d98", "#eac29c", "#9ec7c2", "#c39464", "#423222"] },
+        "nocturne/tower": { dark: ["#d5a276", "#d5a276", "#e2af82", "#c59367", "#25180d", "#d5a276", "#e9b588", "#958ab9", "#1c1926", "#a196c6", "#ff6b78", "#d5a276", "#cdb98a", "#d59aa6", "#a196c6", "#c3a6c9", "#d5a276", "#958ab9", "#fcd1ae", "#c0b7df", "#d5a276", "#322315"], light: ["#d5a276", "#d5a276", "#e2af82", "#c59367", "#382a1d", "#d5a276", "#e9b588", "#958ab9", "#2d2a38", "#a196c6", "#ff6b78", "#d5a276", "#cdb98a", "#d59aa6", "#a196c6", "#c3a6c9", "#d5a276", "#958ab9", "#fcd1ae", "#c0b7df", "#d5a276", "#423223"] },
+        "nocturne/weymouth": { dark: ["#5ea2ac", "#5ea2ac", "#6aafb9", "#4f939c", "#0c1f21", "#67abb5", "#71b5bf", "#b8a17e", "#201a11", "#b8a17e", "#ff6b78", "#67abb5", "#a9bd93", "#d59aa6", "#b8a17e", "#c3a6c9", "#5ea2ac", "#b8a17e", "#97ccd4", "#e1ceb1", "#5ea2ac", "#152a2e"], light: ["#5ea2ac", "#5ea2ac", "#6aafb9", "#4f939c", "#1e3033", "#67abb5", "#71b5bf", "#b8a17e", "#322c22", "#b8a17e", "#ff6b78", "#67abb5", "#a9bd93", "#d59aa6", "#b8a17e", "#c3a6c9", "#5ea2ac", "#b8a17e", "#97ccd4", "#e1ceb1", "#5ea2ac", "#243a3d"] },
+        "nocturne/evening": { dark: ["#8c94ca", "#8c94ca", "#98a0d7", "#7d85ba", "#181a28", "#929ad0", "#9ea7de", "#bfa77c", "#211a0f", "#bfa77c", "#ff6b78", "#929ad0", "#a9bd93", "#d99a6c", "#bfa77c", "#c3a6c9", "#8c94ca", "#bfa77c", "#bac1ee", "#e8d4b1", "#8c94ca", "#222536"], light: ["#8c94ca", "#8c94ca", "#98a0d7", "#7d85ba", "#292c3b", "#929ad0", "#9ea7de", "#bfa77c", "#322c20", "#bfa77c", "#ff6b78", "#929ad0", "#a9bd93", "#d99a6c", "#bfa77c", "#c3a6c9", "#8c94ca", "#bfa77c", "#bac1ee", "#e8d4b1", "#8c94ca", "#313446"] },
+        "nocturne/spring": { dark: ["#80ac7b", "#80ac7b", "#8cb987", "#719c6c", "#131f12", "#80ac7b", "#92bf8d", "#7f9cb6", "#151c23", "#85a2bc", "#ff6b78", "#80ac7b", "#cdb98a", "#d99a6c", "#85a2bc", "#c3a6c9", "#80ac7b", "#7f9cb6", "#b2d6ae", "#afc7dd", "#80ac7b", "#1d2b1b"], light: ["#80ac7b", "#80ac7b", "#8cb987", "#719c6c", "#243123", "#80ac7b", "#92bf8d", "#7f9cb6", "#262e35", "#85a2bc", "#ff6b78", "#80ac7b", "#cdb98a", "#d99a6c", "#85a2bc", "#c3a6c9", "#80ac7b", "#7f9cb6", "#b2d6ae", "#afc7dd", "#80ac7b", "#2b3a2a"] },
+        "nocturne/ploughman": { dark: ["#d49970", "#d49970", "#e1a57c", "#c48a61", "#27170d", "#d49970", "#e8ac82", "#74a095", "#121e1b", "#7da99e", "#ff6b78", "#d49970", "#cdb98a", "#d59aa6", "#7da99e", "#c3a6c9", "#d49970", "#74a095", "#fac9a7", "#a6cac1", "#d49970", "#342215"], light: ["#d49970", "#d49970", "#e1a57c", "#c48a61", "#39291d", "#d49970", "#e8ac82", "#74a095", "#23302d", "#7da99e", "#ff6b78", "#d49970", "#cdb98a", "#d59aa6", "#7da99e", "#c3a6c9", "#d49970", "#74a095", "#fac9a7", "#a6cac1", "#d49970", "#443123"] },
+        "nocturne/thun": { dark: ["#c07e9b", "#c07e9b", "#cd8aa7", "#b06f8c", "#27151d", "#ca87a4", "#d490ae", "#beac83", "#201b10", "#beac83", "#f8875a", "#ca87a4", "#a9bd93", "#d99a6c", "#beac83", "#c3a6c9", "#c07e9b", "#beac83", "#e6aec6", "#e8d9b8", "#c07e9b", "#341f28"], light: ["#c07e9b", "#c07e9b", "#cd8aa7", "#b06f8c", "#39262e", "#ca87a4", "#d490ae", "#beac83", "#312c21", "#beac83", "#f8875a", "#ca87a4", "#a9bd93", "#d99a6c", "#beac83", "#c3a6c9", "#c07e9b", "#beac83", "#e6aec6", "#e8d9b8", "#c07e9b", "#442e37"] },
+        "nocturne/pond": { dark: ["#a6a266", "#a6a266", "#b2af72", "#979357", "#1d1c0c", "#a6a266", "#b9b578", "#b78090", "#25171b", "#c48c9c", "#ff6b78", "#a6a266", "#d9a98c", "#d99a6c", "#c48c9c", "#c3a6c9", "#a6a266", "#b78090", "#d1ce9d", "#deafbc", "#a6a266", "#292714"], light: ["#a6a266", "#a6a266", "#b2af72", "#979357", "#2f2e1d", "#a6a266", "#b9b578", "#b78090", "#38282c", "#c48c9c", "#ff6b78", "#a6a266", "#d9a98c", "#d99a6c", "#c48c9c", "#c3a6c9", "#a6a266", "#b78090", "#d1ce9d", "#deafbc", "#a6a266", "#383623"] },
+        "nocturne/sunset": { dark: ["#d98854", "#d98854", "#e79460", "#c87945", "#2b1507", "#d98854", "#ed9b67", "#9985b2", "#1e1925", "#a894c2", "#ff6b78", "#d98854", "#cdb98a", "#d59aa6", "#a894c2", "#9db4cf", "#d98854", "#9985b2", "#fdb990", "#c3b2d8", "#d98854", "#391f0f"], light: ["#d98854", "#d98854", "#e79460", "#c87945", "#3d2718", "#d98854", "#ed9b67", "#9985b2", "#2f2a37", "#a894c2", "#ff6b78", "#d98854", "#cdb98a", "#d59aa6", "#a894c2", "#9db4cf", "#d98854", "#9985b2", "#fdb990", "#c3b2d8", "#d98854", "#492e1d"] }
     })
 }

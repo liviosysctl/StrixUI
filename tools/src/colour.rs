@@ -41,6 +41,12 @@ pub fn contrast(a: &str, b: &str) -> f64 {
     (hi + 0.05) / (lo + 0.05)
 }
 
+/// a mixed with b in sRGB: t = 0 gives a, t = 1 gives b
+pub fn mix(a: &str, b: &str, t: f64) -> String {
+    let (a, b) = (hex2rgb(a).map(f64::from), hex2rgb(b).map(f64::from));
+    rgb2hex(std::array::from_fn(|i| a[i] + (b[i] - a[i]) * t))
+}
+
 /// (L, C, H in degrees)
 pub fn to_oklch(h: &str) -> (f64, f64, f64) {
     let [r, g, b] = hex2rgb(h).map(lin);
@@ -51,6 +57,17 @@ pub fn to_oklch(h: &str) -> (f64, f64, f64) {
     let a = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s;
     let bb = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s;
     (ll, a.hypot(bb), bb.atan2(a).to_degrees().rem_euclid(360.0))
+}
+
+/// How far two colours lie apart for the eye: their distance in OKLab
+pub fn apart(a: &str, b: &str) -> f64 {
+    let lab = |h: &str| {
+        let (l, c, hue) = to_oklch(h);
+        let (sin, cos) = hue.to_radians().sin_cos();
+        [l, c * cos, c * sin]
+    };
+    let (a, b) = (lab(a), lab(b));
+    (0..3).map(|i| (a[i] - b[i]).powi(2)).sum::<f64>().sqrt()
 }
 
 fn oklch_rgb(l: f64, c: f64, h: f64) -> [f64; 3] {
