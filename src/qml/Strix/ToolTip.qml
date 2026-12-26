@@ -6,6 +6,8 @@ import QtQuick.Templates as T
 T.ToolTip {
     id: control
 
+    implicitWidth: Math.ceil(implicitContentWidth + leftPadding + rightPadding)
+    implicitHeight: Math.ceil(implicitContentHeight + topPadding + bottomPadding)
     x: parent ? (parent.width - implicitWidth) / 2 : 0
     y: -implicitHeight - Theme.space2
     delay: Theme.durSlow
