@@ -9,15 +9,7 @@ Column {
     property date today: new Date()
     signal picked(date day)
 
-    readonly property var names: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
-    readonly property var days: {
-        const y = month.getFullYear(), m = month.getMonth()
-        const first = new Date(y, m, 1)
-        const lead = (first.getDay() + 6) % 7
-        const out = []
-        for (let i = 0; i < 42; i++) out.push(new Date(y, m, 1 - lead + i))
-        return out
-    }
+    MonthDays { id: count; month: root.month }
 
     width: 7 * Theme.control
     spacing: Theme.space1
@@ -25,12 +17,12 @@ Column {
     Item {
         width: parent.width
         height: Theme.control
-        Label { text: root.names[root.month.getMonth()] + " " + root.month.getFullYear(); textStyle: "aside"; anchors.verticalCenter: parent.verticalCenter }
+        Label { text: count.title; textStyle: "aside"; anchors.verticalCenter: parent.verticalCenter }
         Row {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            IconButton { iconName: "chevron-left"; onClicked: root.month = new Date(root.month.getFullYear(), root.month.getMonth() - 1, 1) }
-            IconButton { iconName: "chevron-right"; onClicked: root.month = new Date(root.month.getFullYear(), root.month.getMonth() + 1, 1) }
+            IconButton { iconName: "chevron-left"; onClicked: root.month = count.turned(-1) }
+            IconButton { iconName: "chevron-right"; onClicked: root.month = count.turned(1) }
         }
     }
 
@@ -41,7 +33,7 @@ Column {
             Label { width: Theme.control; height: Theme.space5; text: modelData; textStyle: "micro"; color: Theme.textFaint; horizontalAlignment: Text.AlignHCenter }
         }
         Repeater {
-            model: root.days
+            model: count.days
             Rectangle {
                 id: cell
                 readonly property bool out: modelData.getMonth() !== root.month.getMonth()
