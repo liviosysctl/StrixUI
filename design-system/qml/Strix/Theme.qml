@@ -336,10 +336,13 @@ QtObject {
         if (!night) return Qt.point(Math.min(0.9, Math.max(0.1, sky.sun.x)), 0.6)
         return moonUp ? Qt.point(sky.moon.x, sky.moon.y) : Qt.point(0.62, -0.1)
     }
-    readonly property color light: {
-        if (sunAlt > 0) return mix(lightLow, lightDay, Math.min(1, sunAlt / 10))
-        if (!night) return mix(lightDusk, lightLow, 1 + sunAlt / 11)
-        return moonUp ? lightMoon : lightStars
+    readonly property color light: lightOf(sky)
+    /// The light under another sky: that of another hour (DayLight)
+    function lightOf(at) {
+        const sun = at ? at.sun.alt : -30
+        if (sun > 0) return mix(lightLow, lightDay, Math.min(1, sun / 10))
+        if (sun > -11) return mix(lightDusk, lightLow, 1 + sun / 11)
+        return at && at.moon.alt > 0 ? lightMoon : lightStars
     }
     /// How strong it is, 0 to 1: a thin moon gives less than a full one
     readonly property real lightPower: !night ? 1 : moonUp ? 0.62 + 0.38 * sky.moon.lit : 0.5

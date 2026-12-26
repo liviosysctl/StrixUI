@@ -13,8 +13,10 @@ T.AbstractButton {
     HoverHandler { cursorShape: Qt.PointingHandCursor }
 
     property string iconName
-    /// What it switches is on: it lies in the light, and the symbol takes the accent
+    /// What it switches is on: it lies in the light
     property bool on: false
+    /// Something runs right now that one should know of (a recording, a microphone): the accent
+    property bool live: false
     /// What it opened is open: it stays lit
     property bool open: false
     /// Nothing to report (offline, switched off): the symbol and the word step back
@@ -25,8 +27,8 @@ T.AbstractButton {
     default property alias extra: row.data
 
     readonly property bool lit: hovered || visualFocus || open
-    readonly property color ink: on ? Theme.light : faint && !lit ? Theme.textFaint : Theme.text
-    readonly property color symbolInk: on ? Theme.accentText : faint && !lit ? Theme.textFaint : lit ? Theme.text : Theme.textMuted
+    readonly property color ink: live ? Theme.accentText : on ? Theme.light : faint && !lit ? Theme.textFaint : Theme.text
+    readonly property color symbolInk: live ? Theme.accentText : on ? Theme.light : faint && !lit ? Theme.textFaint : lit ? Theme.text : Theme.textMuted
 
     implicitHeight: Theme.control
     implicitWidth: Math.max(Theme.control, row.implicitWidth + 2 * Theme.space2)
@@ -49,7 +51,7 @@ T.AbstractButton {
                 name: control.iconName
                 color: control.symbolInk
                 hovered: control.hovered || control.visualFocus
-                active: control.on
+                active: control.on || control.live
                 anchors.verticalCenter: parent.verticalCenter
             }
             Label {

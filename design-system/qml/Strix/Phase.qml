@@ -13,6 +13,10 @@ Item {
     property real glow: 1
     /// From where it is lit, as an angle: from the left without one
     property real lean: Math.PI + 0.45
+    /// Out of focus: how far its edges run, as a share of its radius
+    property real blur: 0
+    /// How much of its seas is seen; 0 is a plain disc, as the sun is one
+    property real seas: 1
 
     implicitWidth: 18
     implicitHeight: implicitWidth
@@ -25,6 +29,8 @@ Item {
         property real full: root.full
         property real glow: root.glow
         property real lean: root.lean
+        property real blur: root.blur
+        property real seas: root.seas
         property color ink: root.ink
         property color ring: root.ring
         fragmentShader: Qt.resolvedUrl("phase.frag.qsb")

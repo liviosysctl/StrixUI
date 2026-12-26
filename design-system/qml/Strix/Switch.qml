@@ -1,12 +1,17 @@
 // On or off, effective at once. A small moon crosses the track: new at the left, full at the right.
+//   Switch { text: "Night light"; look: "bar" }      // a stroke of light instead, that turns once on its way
 import QtQuick
 import QtQuick.Templates as T
 
 T.Switch {
     id: control
 
-    readonly property int trackWidth: 46
-    readonly property int trackHeight: 26
+    /// "bar": a larger track with a stroke of light that rolls across it (SwitchBar)
+    property string look: ""
+    readonly property bool plain: look !== "bar"
+
+    readonly property int trackWidth: plain ? 46 : Theme.control + Theme.space5
+    readonly property int trackHeight: plain ? 26 : Theme.space5 + Theme.space2
     /// Between the moon and the edge of the track
     readonly property int rim: Theme.space1
 
@@ -16,7 +21,7 @@ T.Switch {
     // The text already leaves room for the indicator at its left (leftPadding of contentItem)
     implicitWidth: text !== "" ? implicitContentWidth : implicitIndicatorWidth
     implicitHeight: trackHeight
-    spacing: Theme.space2
+    spacing: plain ? Theme.space2 : Theme.space3
     padding: 0
     hoverEnabled: true
     opacity: enabled ? 1 : Theme.dimDisabled
@@ -26,9 +31,9 @@ T.Switch {
         implicitWidth: control.trackWidth
         implicitHeight: control.trackHeight
         y: (control.height - height) / 2
-        radius: height / 2
-        color: Theme.alpha(Theme.text, control.hovered ? 0.09 : 0.06)
-        border.width: Theme.lineHair
+        radius: control.plain ? height / 2 : Theme.radiusMd
+        color: !control.plain ? "transparent" : Theme.alpha(Theme.text, control.hovered ? 0.09 : 0.06)
+        border.width: control.plain ? Theme.lineHair : 0
         border.color: Theme.mix(Theme.alpha(Theme.text, 0.16), Theme.alpha(Theme.light, 0.42), track.way)
         Behavior on color { ColorAnimation { duration: Theme.durFast } }
 
@@ -36,8 +41,15 @@ T.Switch {
         property real way: control.checked ? 1 : 0
         Behavior on way { NumberAnimation { duration: Theme.durSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeInOut } }
 
+        Loader {
+            anchors.fill: parent
+            readonly property string file: control.plain ? "" : "SwitchBar.qml"
+            onFileChanged: file ? setSource(file, { control: control }) : source = ""
+        }
+
         // Its light behind it
         Rectangle {
+            visible: control.plain
             anchors.fill: parent
             radius: parent.radius
             opacity: track.way
@@ -48,6 +60,7 @@ T.Switch {
             }
         }
         Phase {
+            visible: control.plain
             width: parent.height - 2 * control.rim
             height: width
             x: control.rim + track.way * (parent.width - width - 2 * control.rim)

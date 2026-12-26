@@ -18,7 +18,7 @@ Every own program of Strix has its back end in Rust and its front end in Quicksh
 - `ThemeFile {}` once in `shell.qml` (and in each app) watches `/run/strix/theme/tokens.json`, which the theme engine rewrites on every switch, and recolours everything at once. Without the engine the built-in Saturnus stays.
 - Tokens: `Theme.<token in camelCase>`, sizes in pixels at scale 1, durations in milliseconds, curves for `Easing.BezierSpline`: `NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut }`. `Theme.order`, `Theme.gods` and `Theme.wallpaper(id)` serve the theme picker.
 - Type: `Label { textStyle: "caption" }`; the fonts ship inside the module.
-- Components build on `QtQuick.Templates`, so keyboard focus, accessibility and Popup handling are Qt's own. Needs Qt 6.8 or newer (QtQuick.Shapes with `fillItem` and the curve renderer, QtQuick.Effects).
+- Components build on `QtQuick.Templates`, so keyboard focus, accessibility and Popup handling are Qt's own. Needs Qt 6.10 or newer (QtQuick.Shapes with `fillItem` and the curve renderer, QtQuick.Effects).
 - Screens are assembled in the shell from the components with Quickshell's own types: `PanelWindow` for the bar, dock, notifications and OSD; an overlay layer for search, the theme picker and the cheat sheet; `WlSessionLock` for the lock screen. Each screen's README says how.
 - `qml/gallery.qml` shows every QML component; `cargo strixui render-qml` renders it for every theme and fails on any QML error.
 

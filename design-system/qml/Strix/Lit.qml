@@ -22,6 +22,8 @@ ShaderEffect {
     property real dust: 1
     /// The dots answer the pointer
     property bool answers: true
+    /// Off: the light is not that of the sky; whoever draws the plate says where it stands (`from`)
+    property bool aimed: true
     /// -1: the plate lies around the outside, its edge looks inwards
     property real turn: 1
 
@@ -44,7 +46,7 @@ ShaderEffect {
     /// middle of the screen, a small one at its upper left
     function aim() {
         const w = root.Window.window
-        if (!w || !root.visible) return
+        if (!w || !root.visible || !root.aimed) return
         const sw = Screen.width, sh = Screen.height, o = root.mapToItem(null, 0, 0)
         const dx = w.width > 0.5 * sw ? (sw - w.width) / 2 : 0, dy = w.height > 0.5 * sh ? (sh - w.height) / 2 : 0
         root.from = Qt.point(Theme.lightAt.x * sw - dx - o.x, Theme.lightAt.y * sh - dy - o.y)
