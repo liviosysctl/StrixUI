@@ -1,6 +1,7 @@
 // A control that shows only a symbol. Give it a ToolTip with its name.
 // `raised` makes it a round key that stands out of its plate and glows while it is pressed.
-// checkable + checked shows the pressed state in accent-text, and the cup ("coffee") steams; danger for the power symbol.
+// checkable + checked shows the pressed state in the light, and the cup ("coffee") steams. danger is for what ends or
+// deletes something: at rest it is as quiet as the others, under the pointer and the keys it is red.
 import QtQuick
 import QtQuick.Templates as T
 
@@ -31,7 +32,7 @@ T.Button {
             active: control.checked
             hovered: control.hovered || control.visualFocus
             tinted: !control.raised
-            color: control.raised && control.down ? Theme.inkOnLight : control.danger || control.checked ? Theme.accentText : control.hovered ? Theme.text : Theme.textMuted
+            color: control.raised && control.down ? Theme.inkOnLight : control.checked ? Theme.light : control.danger && (control.hovered || control.visualFocus) ? Theme.accentText : control.hovered ? Theme.text : Theme.textMuted
         }
     }
 
