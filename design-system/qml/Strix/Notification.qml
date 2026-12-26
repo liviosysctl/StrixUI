@@ -88,8 +88,9 @@ Surface {
         id: col
         x: Theme.space3 + Theme.icon + Theme.space2
         y: Theme.space3
-        width: parent.width - x - Theme.space3 - stamp.implicitWidth - Theme.space2
-        Label { width: parent.width; text: root.title; textStyle: "label"; elide: Text.ElideRight }
+        width: parent.width - x - Theme.space3
+        // Only the title shares its line with the time
+        Label { width: parent.width - Math.max(stamp.implicitWidth, Theme.icon) - Theme.space2; text: root.title; textStyle: "label"; elide: Text.ElideRight }
         Label { width: parent.width; text: root.body; textStyle: "caption"; color: Theme.textMuted; wrapMode: Text.WordWrap; maximumLineCount: 3; elide: Text.ElideRight }
         Row {
             id: buttons
