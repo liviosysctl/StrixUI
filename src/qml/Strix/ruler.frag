@@ -22,7 +22,8 @@ void main() {
     float a = 2.0 + low * w, b = 2.0 + high * w;
     float up = max(rise(x, b), two * rise(x, a)) * (1.0 - still);
     float hh = mix(3.0 + up * (4.0 + 3.0 * swell), size.y * 0.5, still);
-    float on = smoothstep(a - 0.8, a + 0.2, x) * (1.0 - smoothstep(b - 0.2, b + 0.8, x));
+    // Nothing is no stroke: the first one stands at the very beginning, and would be lit at 0 as well
+    float on = smoothstep(a - 0.8, a + 0.2, x) * (1.0 - smoothstep(b - 0.2, b + 0.8, x)) * step(0.0005, high - low);
     float near = mix(0.55 + 0.45 * max(exp(-abs(x - b) / (w * 0.35 + 1.0)), two), 1.0, still);
     float s = bar(p, x, 0.9, hh);
     vec4 c = mix(dim, ink * near, on) * s;

@@ -97,7 +97,7 @@ Item {
                 readonly property real part: Math.max(0, Math.min(1, root.shown * root.steps.length - index))
                 width: (stepRow.width - (root.steps.length - 1) * stepRow.spacing) / root.steps.length
                 spacing: Theme.space1
-                Ruler { width: parent.width; height: Theme.space2; still: 1; pitch: 5; high: step.part > 0 ? step.part : -0.1; ink: root.failed && step.part < 1 ? Theme.error : Theme.light }
+                Ruler { width: parent.width; height: Theme.space2; still: 1; pitch: 5; high: step.part; ink: root.failed && step.part < 1 ? Theme.error : Theme.light }
                 Label {
                     width: parent.width
                     text: step.modelData
