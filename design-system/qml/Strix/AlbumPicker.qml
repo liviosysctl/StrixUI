@@ -1,6 +1,6 @@
 // The theme picker: the albums as a row of slanted cards, the one that is looked at wide in the
 // middle with its lens. Under them a tray: the plates of that album, the name of the plate and who
-// made it, whether the plate is kept, where the lens stands, and the button that applies. Leafing
+// made it, whether the plate is kept, dark or light, and the button that applies. Leafing
 // changes nothing on the desktop; a press on the middle card, the button or Enter applies, and
 // applied() names the album, the plate and the point the new plate spreads from.
 // Left and Right leaf through the albums, Up and Down through the plates, K keeps, L changes
@@ -149,12 +149,6 @@ FocusScope {
                                 color: Theme.textMuted
                             }
                         }
-                    }
-                    Row {
-                        spacing: Theme.space3
-                        anchors.verticalCenter: parent.verticalCenter
-                        Label { anchors.verticalCenter: parent.verticalCenter; text: "Lens"; color: Theme.textMuted }
-                        Segmented { model: ["Centre", "In the picture"]; currentIndex: Theme.lensFollows ? 1 : 0; onActivated: (i) => Theme.lensFollows = i === 1 }
                     }
                     Segmented {
                         anchors.verticalCenter: parent.verticalCenter
