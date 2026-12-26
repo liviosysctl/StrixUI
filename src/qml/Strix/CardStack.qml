@@ -99,8 +99,8 @@ T.Control {
                         Behavior on opacity { NumberAnimation { duration: Theme.durBase } }
                         gradient: Gradient {
                             orientation: Gradient.Horizontal
-                            GradientStop { position: 0; color: Theme.mix(Theme.light, Theme.lightDusk, 0.18) }
-                            GradientStop { position: 1; color: Theme.light }
+                            GradientStop { position: 0; color: Theme.light }
+                            GradientStop { position: 1; color: LightFall.glow }
                         }
                     }
                 }

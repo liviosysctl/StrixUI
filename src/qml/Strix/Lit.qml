@@ -5,7 +5,7 @@
 // It fills its parent, the plate, and draws again only when the light, the plate or the pointer moves;
 // where Qt draws in software it shows nothing.
 //   Rectangle { radius: Theme.radiusMd; Lit { radius: parent.radius } }
-//   Lit { radius: parent.radius; lies: 1.7; dust: 1.4; answers: false }      // a chosen row
+//   Lit { radius: parent.radius; lies: 1.7; dust: 1.4; answers: false; ink: LightFall.glow }      // a chosen row
 import QtQuick
 import QtQuick.Window
 

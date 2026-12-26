@@ -75,6 +75,6 @@ T.ItemDelegate {
         Behavior on color { ColorAnimation { duration: Theme.durFast } }
         // A press nearby runs past it
         Echo { radius: parent.radius }
-        Lit { visible: control.selected && !control.glide; radius: Theme.radiusMd; lies: 1.7; dust: 1.4; answers: false }
+        Lit { visible: control.selected && !control.glide; radius: Theme.radiusMd; lies: 1.7; dust: 1.4; answers: false; ink: LightFall.glow }
     }
 }
