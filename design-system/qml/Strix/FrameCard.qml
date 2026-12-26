@@ -13,6 +13,8 @@ T.AbstractButton {
     property real radius: Theme.radiusLg
     /// The light is out
     property bool lit: hovered || visualFocus
+    /// The second colour of the light: the red of the evening. A quiet one for a mark that stays lit
+    property color second: LightFall.ember
     default property alias content: inner.data
 
     /// How far it has come out: 0 to 1
@@ -38,8 +40,8 @@ T.AbstractButton {
             property real lit: control.rise
             property vector2d fall: Qt.vector2d(LightFall.x, LightFall.y)
             property color ink: Theme.light
-            property color ember: LightFall.ember
-            property color ash: LightFall.ash
+            property color ember: control.second
+            property color ash: Theme.mix(Theme.surface, control.second, 0.24)
             fragmentShader: Qt.resolvedUrl("framecard.frag.qsb")
         }
         // The card itself; its content goes in with it
