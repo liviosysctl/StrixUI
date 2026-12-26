@@ -45,8 +45,11 @@ pub fn tokens(design: &Value, palette: &Palette, gods: &Gods) -> Value {
     let c = |name: &str| {
         if name == "border-active" {
             border_active.clone()
-        } else {
+        } else if palette.colors.contains_key(name) {
             palette.c(name)
+        } else {
+            // What the theme engine derives itself: second and alert with what belongs to them
+            gods::get(&colours[0].1, name).to_string()
         }
     };
     let per_god = |token: &str, base: String| -> Value {
@@ -116,6 +119,18 @@ pub fn tokens(design: &Value, palette: &Palette, gods: &Gods) -> Value {
         out.insert(key.into(), v);
     }
     Value::Object(out)
+}
+
+/// The number of a token of the opacity group
+pub fn opacity(design: &Value, name: &str) -> f64 {
+    design["opacity"]["tokens"]
+        .as_array()
+        .expect("tokens")
+        .iter()
+        .find(|t| t["name"] == name)
+        .and_then(|t| t["value"].as_str())
+        .and_then(|v| v.parse().ok())
+        .unwrap_or_else(|| panic!("no opacity {name}"))
 }
 
 pub fn css(t: &Value, title: &str) -> String {

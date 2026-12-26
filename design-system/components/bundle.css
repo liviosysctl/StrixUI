@@ -23,7 +23,7 @@ body { margin: 0; background: var(--background); color: var(--text); font-family
 
 /* The light of the sky: one light shines on everything. A page has no picture to follow, so the moon shines from the upper
    right; set --light to --light-day, --light-low, --light-dusk or --light-stars for another hour. */
-:root { --light: var(--light-moon); }
+:root { --light: color-mix(in srgb, var(--light-moon), var(--accent-text) calc(var(--light-tint) * 100%)); }
 
 /* surface */
 /* The one plate: the dark sheet of the page, with the light on the edge that looks at it */

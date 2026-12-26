@@ -93,7 +93,16 @@
   "cursor": "#c43a24",
   "selection": "#42170f",
   "border": "#26221f",
-  "error": "#f8875a"
+  "error": "#f8875a",
+  "second": "#8298ab"
+ },
+ "alert": {
+  "alert": "#c43a24",
+  "alert-hover": "#d0432b",
+  "alert-pressed": "#9e2c1b",
+  "alert-soft": "#331410",
+  "alert-text": "#ff8a6b",
+  "on-alert": "#ffffff"
  },
  "fixed": {
   "text": "#f3e9df",

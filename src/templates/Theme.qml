@@ -185,7 +185,8 @@ QtObject {
 
     // ------------------------------------------------------------ the light of the sky
     // One light shines on everything: the sun or the moon of the picture on the desktop (Lit, Phase,
-    // Ruler). What is on, chosen or under the hand is lit by it; the accent is left for "now" and "wrong".
+    // Ruler). What is on, chosen or under the hand is lit by it. It is tinted by the picture, so an
+    // evening in the mountains glows differently from a night at sea; "wrong" is always `alert`.
     /// Where they stand: { sun: { x, y, alt }, moon: { x, y, alt, lit } }, x and y as shares of the
     /// picture, alt in degrees over the horizon, lit the share of the moon that shines. The shell
     /// writes it; without it the stars shine.
@@ -204,7 +205,9 @@ QtObject {
     }
     readonly property color light: lightOf(sky)
     /// The light under another sky: that of another hour (DayLight)
-    function lightOf(at) {
+    function lightOf(at) { return mix(hourLight(at), accentText, lightTint) }
+    /// The same before the picture tints it: the sun, the red of the evening, the moon or the stars
+    function hourLight(at) {
         const sun = at ? at.sun.alt : -30
         if (sun > 0) return mix(lightLow, lightDay, Math.min(1, sun / 10))
         if (sun > -11) return mix(lightDusk, lightLow, 1 + sun / 11)

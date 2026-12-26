@@ -151,7 +151,15 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         ["check"] => {
-            let fails = check::palette(&palette) + check::themes(&gods);
+            let fails = check::palette(&palette)
+                + check::themes(
+                    &gods,
+                    &palette,
+                    tokens::opacity(
+                        &read_json(&src.root.join("design/tokens.json")),
+                        "light-tint",
+                    ),
+                );
             status(fails == 0)
         }
         ["wallpapers", names @ ..] => {

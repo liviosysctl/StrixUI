@@ -41,6 +41,12 @@ pub fn contrast(a: &str, b: &str) -> f64 {
     (hi + 0.05) / (lo + 0.05)
 }
 
+/// a mixed with b in sRGB: t = 0 gives a, t = 1 gives b
+pub fn mix(a: &str, b: &str, t: f64) -> String {
+    let (a, b) = (hex2rgb(a).map(f64::from), hex2rgb(b).map(f64::from));
+    rgb2hex(std::array::from_fn(|i| a[i] + (b[i] - a[i]) * t))
+}
+
 /// (L, C, H in degrees)
 pub fn to_oklch(h: &str) -> (f64, f64, f64) {
     let [r, g, b] = hex2rgb(h).map(lin);

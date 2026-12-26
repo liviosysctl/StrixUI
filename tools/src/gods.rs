@@ -61,6 +61,8 @@ pub struct Gods {
     pub default: String,
     pub gods: Vec<God>,
     base: Tokens,
+    /// Strix red and what belongs to it, the same in every theme
+    alert: Tokens,
     pub fixed: Map<String, Value>,
 }
 
@@ -84,16 +86,19 @@ impl Gods {
                 description: g["description"].as_str().expect("description").into(),
             })
             .collect();
-        let base = data["base"]
-            .as_object()
-            .expect("base")
-            .iter()
-            .map(|(k, v)| (k.clone(), v.as_str().expect("hex").to_string()))
-            .collect();
+        let list = |key: &str| -> Tokens {
+            data[key]
+                .as_object()
+                .unwrap_or_else(|| panic!("{key} is missing"))
+                .iter()
+                .map(|(k, v)| (k.clone(), v.as_str().expect("hex").to_string()))
+                .collect()
+        };
         Gods {
             default: data["default"].as_str().expect("default").into(),
             gods,
-            base,
+            base: list("base"),
+            alert: list("alert"),
             fixed: data["fixed"].as_object().expect("fixed").clone(),
         }
     }
@@ -110,11 +115,21 @@ impl Gods {
             let god = self.gods.iter().find(|g| g.id == id).expect("a god");
             self.derive(&god.accent)
         };
-        let ba = border_active(&t);
-        set(&mut t, "border-active", ba);
-        follow(&mut t);
+        self.finish(&mut t);
         self.keep_error(id, &mut t);
         t
+    }
+
+    /// What every theme has beside the accent and its family: the alert, the text and the ground of
+    /// second, and the tokens that follow the accent
+    fn finish(&self, t: &mut Tokens) {
+        let ba = border_active(t);
+        set(t, "border-active", ba);
+        for (k, v) in &self.alert {
+            set(t, k, v.clone());
+        }
+        second_family(t);
+        follow(t);
     }
 
     /// The default theme names its error by hand, in both variants
@@ -134,26 +149,15 @@ impl Gods {
         for (k, v) in LIGHT_GROUNDS {
             set(&mut t, k, v.to_string());
         }
-        // On the grey grounds a dark accent loses its edge: raised just enough to keep 3:1 there
-        let surface = get(&t, "surface").to_string();
-        if contrast(get(&t, "accent"), &surface) < 3.0 {
-            let (mut la, ca, ha) = to_oklch(get(&t, "accent"));
-            while contrast(&oklch(la, ca, ha), &surface) < 3.0 {
-                la += 0.005;
-            }
-            set(&mut t, "accent", oklch(la, ca, ha));
-            set(&mut t, "accent-hover", oklch(la + 0.04, ca, ha));
-            set(&mut t, "accent-pressed", oklch(la - 0.05, ca, ha));
-        }
+        raise(&mut t, "accent");
+        raise(&mut t, "alert");
+        text_on_raised(&mut t, "alert");
+        second_family(&mut t);
         let cursor = get(&t, "accent").to_string();
         set(&mut t, "cursor", cursor);
+        text_on_raised(&mut t, "accent");
         let (la, ca, ha) = to_oklch(get(&t, "accent"));
         let raised = get(&t, "surface-raised").to_string();
-        set(
-            &mut t,
-            "accent-text",
-            lighten_to(&raised, 5.0, ha, ca.min(0.16), la.max(0.70)),
-        );
         set(&mut t, "focus", lighten_to(&raised, 4.0, ha, ca, la + 0.06));
         let ba = border_active(&t);
         set(&mut t, "border-active", ba);
@@ -165,9 +169,7 @@ impl Gods {
     /// Every theme token for an accent that is not a god's, border-active included (pack)
     pub fn derive_all(&self, accent: &str) -> Tokens {
         let mut t = self.derive(accent);
-        let ba = border_active(&t);
-        set(&mut t, "border-active", ba);
-        follow(&mut t);
+        self.finish(&mut t);
         t
     }
 
@@ -261,15 +263,24 @@ impl Gods {
             &["background", "surface", "surface-raised", "accent-soft"],
             4.5,
         );
+        for (fg, soft) in [("alert-text", "alert-soft"), ("second-text", "second-soft")] {
+            chk(
+                fg,
+                get(t, fg),
+                &["background", "surface", "surface-raised", soft],
+                4.5,
+            );
+        }
         chk("focus", get(t, "focus"), &s, 3.0);
         chk("accent", get(t, "accent"), &["background", "surface"], 3.0);
-        for k in ["accent", "accent-hover", "accent-pressed"] {
-            rows.push((
-                "on-accent".into(),
-                k.into(),
-                contrast(get(t, "on-accent"), get(t, k)),
-                4.5,
-            ));
+        chk("alert", get(t, "alert"), &["background", "surface"], 3.0);
+        chk("second", get(t, "second"), &s, 3.0);
+        for fill in ["accent", "alert"] {
+            for step in ["", "-hover", "-pressed"] {
+                let (on, k) = (format!("on-{fill}"), format!("{fill}{step}"));
+                let ratio = contrast(get(t, &on), get(t, &k));
+                rows.push((on, k, ratio, 4.5));
+            }
         }
         rows.push((
             "term text".into(),
@@ -291,6 +302,51 @@ impl Gods {
         ));
         rows
     }
+}
+
+/// On the grey grounds of the light variant a dark fill loses its edge: raised just enough to keep
+/// 3:1 there, its two steps with it
+fn raise(t: &mut Tokens, fill: &str) {
+    let surface = get(t, "surface").to_string();
+    if contrast(get(t, fill), &surface) >= 3.0 {
+        return;
+    }
+    let (mut l, c, h) = to_oklch(get(t, fill));
+    while contrast(&oklch(l, c, h), &surface) < 3.0 {
+        l += 0.005;
+    }
+    set(t, fill, oklch(l, c, h));
+    set(t, &format!("{fill}-hover"), oklch(l + 0.04, c, h));
+    set(t, &format!("{fill}-pressed"), oklch(l - 0.05, c, h));
+}
+
+/// A fill as text, light enough for the raised ground
+fn text_on_raised(t: &mut Tokens, fill: &str) {
+    let (l, c, h) = to_oklch(get(t, fill));
+    let text = lighten_to(get(t, "surface-raised"), 5.0, h, c.min(0.16), l.max(0.70));
+    set(t, &format!("{fill}-text"), text);
+}
+
+/// What belongs to second: the colour itself at 3:1 or more on the raised ground, its quiet ground
+/// and its text. A theme that names none gets the quiet colour across from its accent
+fn second_family(t: &mut Tokens) {
+    let named = t
+        .iter()
+        .find(|(k, _)| k == "second")
+        .map(|(_, v)| v.clone());
+    let (l, c, h) = match named {
+        Some(own) => to_oklch(&own),
+        None => (0.67, 0.045, (to_oklch(get(t, "accent")).2 + 150.0) % 360.0),
+    };
+    let raised = get(t, "surface-raised").to_string();
+    set(t, "second", lighten_to(&raised, 3.0, h, c, l));
+    set(t, "second-soft", oklch(0.22, (c * 0.35).min(0.06), h));
+    let lightest = max_luminance(&[&raised, get(t, "second-soft"), get(t, "background")]);
+    set(
+        t,
+        "second-text",
+        lighten_to(&lightest, 5.0, h, c.min(0.16), l.max(0.74)),
+    );
 }
 
 /// The first of the colours with the highest luminance, as Python's max(key=luminance)

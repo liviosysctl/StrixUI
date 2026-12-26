@@ -19,6 +19,15 @@
   --accent-text: #ff8a6b;
   --on-accent: #ffffff;
   --focus: #ff8a6b;
+  --second: #8298ab;
+  --second-soft: #161b20;
+  --second-text: #97aec1;
+  --alert: #c43a24;
+  --alert-hover: #d0432b;
+  --alert-pressed: #9e2c1b;
+  --alert-soft: #331410;
+  --alert-text: #ff8a6b;
+  --on-alert: #ffffff;
   --light-day: #f7ead0;
   --light-low: #f0a467;
   --light-dusk: #e07a55;
@@ -81,6 +90,9 @@
   --accent-text: #81a999;
   --on-accent: #050807;
   --focus: #7aa191;
+  --second: #a18da8;
+  --second-soft: #1e181f;
+  --second-text: #b7a2be;
   --error: #ff6b78;
   --syntax-keyword: #81a999;
   --chart-1: #688f7f;
@@ -102,6 +114,9 @@
   --accent-text: #bb9860;
   --on-accent: #090705;
   --focus: #c8a56c;
+  --second: #799bab;
+  --second-soft: #131c20;
+  --second-text: #8eb1c2;
   --error: #ff6b78;
   --syntax-keyword: #bb9860;
   --chart-1: #b5925a;
@@ -122,6 +137,9 @@
   --accent-soft: #29150c;
   --accent-text: #d58966;
   --focus: #b26947;
+  --second: #759e9e;
+  --second-soft: #121d1d;
+  --second-text: #8ab4b4;
   --error: #ff6b78;
   --syntax-keyword: #d58966;
   --chart-1: #9f5836;
@@ -143,6 +161,9 @@
   --accent-text: #9fa375;
   --on-accent: #070705;
   --focus: #999c6e;
+  --second: #8696b2;
+  --second-soft: #171b22;
+  --second-text: #9bacc8;
   --error: #ff6b78;
   --syntax-keyword: #9fa375;
   --chart-1: #878a5d;
@@ -163,6 +184,9 @@
   --accent-soft: #141b22;
   --accent-text: #87a2bc;
   --focus: #657e98;
+  --second: #af8c82;
+  --second-soft: #211815;
+  --second-text: #c5a297;
   --error: #ff6b78;
   --syntax-keyword: #87a2bc;
   --chart-1: #546d85;
@@ -183,6 +207,9 @@
   --accent-soft: #1d1822;
   --accent-text: #a795bd;
   --focus: #86759a;
+  --second: #9d9576;
+  --second-soft: #1d1b12;
+  --second-text: #b3ab8b;
   --error: #ff6b78;
   --syntax-keyword: #a795bd;
   --chart-1: #746388;
@@ -203,6 +230,9 @@
   --accent-soft: #271517;
   --accent-text: #cd8893;
   --focus: #a6646f;
+  --second: #7e9e8c;
+  --second-soft: #141d18;
+  --second-text: #93b4a1;
   --syntax-keyword: #cd8893;
   --chart-1: #93535e;
   --term-background: #0e0909;
@@ -256,6 +286,7 @@
   --lay-field: 0.05;
   --lay-field-over: 0.085;
   --lay-line: 0.09;
+  --light-tint: 0.34;
   --lens-light: 0.38;
   --lens-contrast: 0.12;
   --reach: 260px;

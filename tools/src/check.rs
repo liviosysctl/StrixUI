@@ -1,7 +1,7 @@
 //! strixui check: the contrast of every colour pair of the palette and of every god theme.
 
-use crate::colour::contrast;
-use crate::gods::{BORDER_STRONG, Gods};
+use crate::colour::{contrast, mix};
+use crate::gods::{BORDER_STRONG, Gods, get};
 use crate::tokens::Palette;
 
 const LIGHTS: [&str; 5] = [
@@ -100,7 +100,8 @@ pub fn palette(p: &Palette) -> usize {
     fails
 }
 
-pub fn themes(g: &Gods) -> usize {
+/// Every theme in both variants; `tint` is how far the picture pulls the light of the sky
+pub fn themes(g: &Gods, p: &Palette, tint: f64) -> usize {
     let mut fails = 0;
     for (god, variant) in g
         .gods
@@ -122,6 +123,19 @@ pub fn themes(g: &Gods) -> usize {
             if r < m {
                 fails += 1;
                 println!("   FAIL {fg:<14} on {bg:<14} {r:.2} (min {})", min(*m));
+            }
+        }
+        for l in LIGHTS {
+            let light = mix(&p.c(l), get(&t, "accent-text"), tint);
+            let grounds = ["background", "surface", "surface-raised"];
+            let worst = grounds
+                .iter()
+                .map(|b| contrast(&light, get(&t, b)))
+                .chain([contrast(&p.c("on-light"), &light)])
+                .fold(f64::INFINITY, f64::min);
+            if worst < 4.5 {
+                fails += 1;
+                println!("   FAIL {l} tinted to {light}: {worst:.2} (min 4.5)");
             }
         }
         let lo = rows
