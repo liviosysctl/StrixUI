@@ -25,17 +25,17 @@
       } else err('Wrong password');
     }
   });
-  // a different god at every lock, never the same twice in a row
-  var GODS = {{LOCK_GODS}}, scr = document.getElementById('scr'), last = -1;
+  // a different plate of the album at every lock, never the same twice in a row
+  var P = {{PLATES}}, scr = document.getElementById('scr'), last = -1;
   function pick() {
-    var i; do { i = Math.floor(Math.random() * GODS.length); } while (i === last && GODS.length > 1);
-    last = i; var g = GODS[i];
-    scr.setAttribute('data-theme', g[0]); wall.style.backgroundImage = 'url(' + g[1] + ')';
+    var i; do { i = Math.floor(Math.random() * P.length); } while (i === last && P.length > 1);
+    last = i;
+    scr.setAttribute('data-theme', P[i].id); wall.style.backgroundImage = 'url(' + P[i].wall + ')';
   }
-  // the first lock shows the theme the page shows; the page switching theme starts over from there
+  // the first lock shows the plate the page shows; the page switching it starts over from there
   Kit.onTheme(function (id) {
     scr.removeAttribute('data-theme');
-    for (var i = 0; i < GODS.length; i++) if (GODS[i][0] === id) { last = i; }
+    for (var i = 0; i < P.length; i++) if (P[i].id === id) { last = i; }
   });
   document.getElementById('relock').addEventListener('click', function () { this.style.display = 'none'; pick(); lock.removeAttribute('data-out'); wall.removeAttribute('data-clear'); pw.value = ''; });
 })();

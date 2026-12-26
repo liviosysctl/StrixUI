@@ -1,4 +1,4 @@
-Strix is a NixOS-based system with its own desktop. Its look is a dark study at night: old prints of dusk, weather and Roman gods as the ground, near-black plates with soft corners, and one light on everything, the sun or the moon that stands in the picture. The type is a tall narrow face for names and figures and a plain one for everything that is read. It is dark and quiet; the picture carries it.
+Strix is a NixOS-based system with its own desktop. Its look is a dark study at night: old prints and paintings of dusk, mountains, sea and sky as the ground, near-black plates with soft corners, and one light on everything, the sun or the moon that stands in the picture. The type is a tall narrow face for names and figures and a plain one for everything that is read. It is dark and quiet; the picture carries it.
 
 This system is the single source for that look on every surface: the desktop shell (bar, dock, lock screen, greeter, theme picker, search, notifications), the Linux apps (settings, the store, the graphical installer), the terminal, the boot splash and the text installer. Every own program has its back end in Rust and its front end in Quickshell (QML); an HTML bundle of the same components draws the previews. Surfaces lists what each one takes.
 
@@ -25,7 +25,7 @@ This system is the single source for that look on every surface: the desktop she
 - Numbers carry their unit with a space, in binary units for storage: `7.4 GiB`, `162 GiB of 952 GiB`. Percent has no space: `17%`. Time is 24-hour by default: `21:04`.
 - Dates read "Tuesday, 10 November"; short form "Tue 10 Nov".
 - Greetings and the motto are lowercase: "good evening, livio", "nocte vigilat".
-- Plate captions name the god or the work, then the engraver, the place and the date: "Pluto with his two-pronged fork and Cerberus in his niche. Jacob Binck after Rosso Fiorentino, 1530". Where a likeness is a stand-in, the caption says so.
+- Plate captions name the work, then who made it and when: "Nocturne, Venice. Whistler, 1879 to 1880". Where a source or a date is not certain, the caption says so.
 - Never use emoji, anywhere, including sample text, notifications and terminal output.
 - Never set labels in capitals with letter-spacing, never separate items with a middle dot, never draw a coloured box around a statement, never stripe table rows, and never use green, yellow and red together as a status code.
 - The system's name appears only where a person reads it. Component and class names are neutral (`k-`, `Kit`), so the name can change in one place.
@@ -48,28 +48,22 @@ This system is the single source for that look on every surface: the desktop she
 
 The ten required colours of `theme.toml` have the same names here: `background`, `surface`, `border`, `text`, `text-muted`, `accent`, `on-accent`, `focus`, `error`, `warning`. Every other colour token is an extra colour under the same name. `term-background`, `term-foreground`, `term-cursor`, `term-selection` and the sixteen `term-` colours map to the keys of the `terminal` table without the prefix. All contrast rules of the engine hold: text 4.5:1 on background and surface, focus 3:1, terminal text 4.5:1.
 
-### Themes: one per god
+### Themes: one per album
 
-Strix shows a plate of an album. An album is a set of plates, and each plate names the colour theme it is shown in; the theme picker (Super G) leafs through the albums and their plates, and choosing a plate sets wallpaper and colours at once. Nocturne is the default: twelve prints of dusk and weather, all in Strix red. The eight Roman gods are one album, each plate in the colours of its god. In the tokens the god themes are the colour themes: `saturnus` is the first and the default, and `data-theme="<god>"` on the root (or on any element) switches to another. The desktop changes by itself to another plate of its album every 10 minutes (`theme-cycle`) unless the plate is kept in the theme picker.
+Strix shows a plate of an album. An album is a set of plates and a theme: it has an `accent` and a `second` colour, taken from what its pictures are, and a plate that is something else (a sunset among moonlit rivers) has its own two. The theme picker (Super G) leafs through the albums and their plates, and choosing a plate sets the wallpaper and its colours at once. Nocturne is the first and the default. `data-theme="<album>"` on the root (or on any element) switches to an album in the colours of its first plate, `data-theme="<album>-<plate>"` to one of its plates. The desktop changes by itself to another plate of its album every 10 minutes (`theme-cycle`) unless the plate is kept in the theme picker; the colours turn over with the picture.
 
 On the plate stands the lens: a circle in which the plate is brighter, in the middle of the screen or where the plate puts it. It is the status line of the desktop and its voice: a running job draws on its edge, the assistant listens, thinks and speaks there, and only then does it take the accent. The widgets of the desktop stand on a grid of `grid-cell`; each covers whole cells, can be put on, taken off, moved and sized, and their layout is plain data that the person or the assistant writes.
 
-| God | `accent` | `background` | Colour |
+| Album | `accent` | `second` | Pictures |
 | --- | --- | --- | --- |
-| Saturnus | `#c43a24` | `#0b0a09` | Strix red. Saturn, lord of time and of the night hours; the default. |
-| Janus | `#688f7f` | `#070c09` | Patina, the green of old bronze doors and keys. |
-| Apollo | `#b5925a` | `#0d0a06` | Antique gold, worn brass. |
-| Mars | `#9f5836` | `#0e0907` | Rust, iron and burnt sienna. |
-| Vulcanus | `#878a5d` | `#0a0b06` | Olive, the patina on old bronze from the forge. |
-| Neptunus | `#546d85` | `#070b0e` | Deep water, slate and ink blue. |
-| Pluto | `#746388` | `#0b090e` | Heather, faded plum. |
-| Bacchus | `#93535e` | `#0e0909` | Claret, old wine. |
+| Nocturne | `#c19f66` | `#7797ae` | 12 Dusk and weather in etching, lithotint and mezzotint. |
 
-- A god theme sets only `background`, `surface`, `surface-raised`, `surface-sunken`, `border`, the accent family (`accent`, `accent-hover`, `accent-pressed`, `accent-soft`, `accent-text`, `on-accent`, `focus`, `border-active`) and `term-background`, `term-cursor`, `term-selection`. Grounds keep the default's lightness and take only a faint tint of the god's hue. Everything else is shared, so text, status and syntax read the same under every god.
-- The colours follow dark academia: deep, muted and warm, like leather, brass, ink and old bindings. Every accent but the default's has an OKLCH chroma between 0.05 and 0.11, so none is pure or bright; only the Strix red stays at full strength, as the colour of the brand.
-- The accent of each god is chosen by hand; the rest is derived in OKLCH by `cargo strixui build`, and `cargo strixui check` checks every pair: text 4.5:1 on all grounds, `accent-text` 4.5:1 on grounds and `accent-soft`, `on-accent` 4.5:1 on all three fills, `focus` and the accent fill 3:1.
-- Light accents (Janus, Apollo and Vulcanus) carry near-black text; dark ones (Saturnus, Mars, Neptunus, Pluto and Bacchus) carry white. Use `on-accent`, never a fixed white.
-- `error` stays red under every god. Under Saturnus the error and the accent are both red; that is why status is always a word first.
+- From the two colours of a plate follow the accent family (`accent`, `accent-hover`, `accent-pressed`, `accent-soft`, `accent-text`, `on-accent`, `focus`, `border-active`), `second`, `second-soft` and `second-text`, the keywords, types, strings, numbers and constants of code, four of the five series of a chart, and `term-cursor` and `term-selection`. Everything else is shared, so text, status and the alert read the same on every plate.
+- The grounds (`background`, the surfaces, `border`) follow the album, never the plate: an album may tint them faintly (`ground`, a hue), and a turn of the plates leaves the sheet as it is.
+- The colours are deep and muted, like leather, brass, ink and old bindings, or like the paint of the picture: an OKLCH chroma between 0.05 and 0.13, so none is pure or bright. Only Strix red (`alert`) stays at full strength, and it always means that something is wrong, dangerous or being recorded: an accent keeps its distance from it.
+- The two colours are chosen by hand in `src/design/albums.json`; the rest is derived in OKLCH by `cargo strixui build`, and `cargo strixui check` checks every pair of every plate, dark and light: text 4.5:1 on all grounds, `accent-text`, `second-text` and `alert-text` 4.5:1 on the grounds and on their own quiet ground, `on-accent` 4.5:1 on all three fills, `focus`, `second` and the accent fill 3:1, and that accent, second and alert are three colours to the eye.
+- A light accent carries near-black text, a dark one white. Use `on-accent`, never a fixed white.
+- `error` stays red on every plate; where the accent itself comes near red it turns to vermilion. Status is always a word first.
 
 ## Type
 
@@ -79,13 +73,13 @@ On the plate stands the lens: a circle in which the plate is brighter, in the mi
 - `display`, `clock` and `emblem` are for one or two words that are a name, or a figure. Never a sentence, never a label.
 - Emphasis is weight 600. No italics, no underline, no colour for emphasis.
 - Never set the large face below 25px, and never use it for controls, values, list rows or the second line of a row: that line is `caption`. Nothing that is read is smaller than `micro`.
-- The wordmark is the name in `display` or as `.k-wordmark`. The symbol is the owl: a pen drawing of a horned owl standing a little sideways, cream lines on dark, no ring, its eyes the only colour, in the accent of the theme (`assets/Logo/strix-owl.svg` in the red it was drawn in, `strix-owl-<god>.svg` for every god). Use it as it is; do not draw another symbol or a monogram. Below about 64 pixels the drawing closes up: there `strix-owl-small.svg` takes its place, the same outline with the eyes, the brows, the beak and a few bars.
+- The wordmark is the name in `display` or as `.k-wordmark`. The symbol is the owl: a pen drawing of a horned owl standing a little sideways, cream lines on dark, no ring, its eyes the only colour, in the accent of the theme (`assets/Logo/strix-owl.svg` in the red it was drawn in, `strix-owl-<album>.svg` for every album). Use it as it is; do not draw another symbol or a monogram. Below about 64 pixels the drawing closes up: there `strix-owl-small.svg` takes its place, the same outline with the eyes, the brows, the beak and a few bars.
 - The motto "nocte vigilat" sits under the wordmark in `motto`: lowercase, never spaced out. It appears on the lock screen, the greeter, the splash, About and system info, nowhere else.
 
 ## Ornament
 
 - `.k-rule` is a hair line with a small open lozenge in the middle, as between the parts of an old title page. Use it once in a view to part the mood from the matter: under the wordmark, between the date and the weather, above the update card.
-- `.k-plate` names a picture in one line of `caption`, in the form "Pluto with his two-pronged fork and Cerberus in his niche. Jacob Binck after Rosso Fiorentino, 1530". The screens of the desktop do not show it: where a picture comes from belongs in the repository, not on the screen.
+- `.k-plate` names a picture in one line of `caption`, in the form "Nocturne, Venice. Whistler, 1879 to 1880". The screens of the desktop do not show it: where a picture comes from belongs in the repository, not on the screen.
 - InfoBlock's double-line brackets are the only frame. Use them for system facts, once per view.
 - That is the whole stock of ornament. No flourishes, corner pieces, drop caps or borders made of pattern.
 
@@ -100,12 +94,12 @@ On the plate stands the lens: a circle in which the plate is brighter, in the mi
 
 ## Wallpaper and imagery
 
-- Wallpapers are engravings of Roman gods in neutral ink and paper; the only colour is the god's. The sheet fills the screen and its edge never shows. Every god has two plates. Dark: almost black, with a neutral glow around one fine ring in the `accent` on the head. Light: lit from the middle and falling off to black at the edges, the paper inside the ring takes the `accent`. The ring is a lens over the one picture, never a second crop.
+- Wallpapers are prints and paintings that show a place and its weather. The picture fills the screen and its edge never shows. It is greyed a little and darkened, every plate to the same depth, so glass and text read alike on all of them. The light variant shows the same picture, or a light one of its own where a plate brings it.
 - The frame around the picture is `background`, its inner corners are round, and the light lies on its inner edge as on every plate.
-- The plates are in the Wallpapers asset group, album by album. Nocturne, the default, has twelve: prints by Whistler, Rembrandt, Palmer, Turner, Lalanne, David Lucas after Constable and a charcoal by Appian, from the open-access collection of the Metropolitan Museum of Art (public domain), each darkened to the same depth. The gods have eight, one per god: Saturnus, Janus, Apollo, Mars, Vulcanus, Neptunus, Pluto and Bacchus, from the Rijksmuseum (public domain). The desktop changes to another plate of its album every 10 minutes (`theme-cycle`) unless the plate is kept in the theme picker; the lock screen shows another plate at every lock, never the same twice in a row. The group's README gives title, engraver, date, source and licence for each.
-- Crop to the upper body: head, shoulders, arms. Keep the top 110px and the bottom 90px of a wallpaper dark so the bar and the dock stay readable.
+- The plates are in the Wallpapers asset group, album by album: Nocturne, the default, has twelve prints by Whistler, Rembrandt, Palmer, Turner, Lalanne, David Lucas after Constable and a charcoal by Appian, from the open-access collection of the Metropolitan Museum of Art (public domain). The lock screen shows another plate of the album at every lock, never the same twice in a row. The group's README gives title, maker, date, source and licence for each.
+- Crop so that nothing bright lies along the top 110px and the bottom 90px of a wallpaper: the bar and the dock stay readable.
 - Under the lock screen and the theme picker the wallpaper is dimmed to `dim-wallpaper` and softened slightly.
-- Add further gods only as engravings or etchings in the public domain from a collection that says so, as a theme of their own whose accent is far enough in hue from the others (at most eight god themes), treated the same way, with source and licence written into the README. No photographs, no paintings in colour, no characters, no artwork of other projects.
+- Add an album or a plate only from a collection that states public domain or CC0, treated the same way, with its two colours, source and licence in `src/design/albums.json`. An album is one subject and one mood, and its accent lies far enough in hue from the others to be told from them. No photographs, no characters, no artwork of other projects.
 - `Kit.wallpaper()` still returns the plain star chart drawn with the tokens (cream lines and the disc, no picture). It is the fallback where a picture cannot be shipped: the boot splash and the installer.
 
 ## Help and hotkeys
@@ -162,9 +156,9 @@ An app is made of a handful of jobs, and each job has its component. Pick by the
 ## Using the system in code
 
 - Linux, the shell and every app: Quickshell. Add the `qml/` folder of the repository to the import path and `import Strix`. Every component has a QML type of the same purpose (its README says which), every token is a property of the `Theme` singleton in camelCase (`Theme.textMuted`, `Theme.space3`, `Theme.durBase` with `Theme.easeOut` as `easing.bezierCurve`), and `Label { textStyle: "caption" }` sets a type style. One `ThemeFile {}` from `Strix.Shell` keeps `Theme` on the theme the engine applied.
-- HTML, the previews: load `tokens.css`, then `components/bundle.css`, then `components/bundle.js`. Components are plain HTML with `k-` classes; `Kit.hydrate(root)` wires behaviour and is safe to call again after adding markup. `Kit.theme()` is the theme on `<html data-theme>`, `Kit.onTheme(fn)` follows it, `Kit.god(id)` gives a god's name, plate caption and wallpaper; a `.k-wall[data-follow]` shows the wallpaper of the theme in use.
-- Every back end: Rust, with the crate `strix-design` (`rust/strix-design/` in the repository): the tokens, the eight themes, the albums and their plates, the cycle, the lock screen rotation and the default hotkeys, without dependencies.
-- The theme engine of StrixOS takes the themes as `themes/<god>/theme.toml`. Themes from outside the eight gods live in their own repositories (layout 1, see `strix-theme-template`), made with `cargo strixui pack` from one accent and one public domain engraving; the QML `Theme` shows them with their own wallpaper.
+- HTML, the previews: load `tokens.css`, then `components/bundle.css`, then `components/bundle.js`. Components are plain HTML with `k-` classes; `Kit.hydrate(root)` wires behaviour and is safe to call again after adding markup. `Kit.theme()` is the plate named on `<html data-theme>`, `Kit.onTheme(fn)` follows it, `Kit.plate(id)` gives its name, caption and wallpaper; a `.k-wall[data-follow]` shows the picture in use.
+- Every back end: Rust, with the crate `strix-design` (`rust/strix-design/` in the repository): the tokens, the albums with their themes and plates, the cycle, the lock screen rotation and the default hotkeys, without dependencies.
+- The theme engine of StrixOS takes the themes as `themes/<album>/theme.toml` and the albums as `albums.json`. Themes from outside live in their own repositories (layout 1, see `strix-theme-template`), made with `cargo strixui pack` from one accent and one public domain engraving; the QML `Theme` shows them with their own wallpaper.
 - Read a component's README before using it. Do not restyle a component from outside and do not add colours, radii, durations or curves that are not tokens.
 - Hyprland, Ghostty, the splash and the installer take their values from `tokens.json` or from the theme engine; Surfaces says which.
 - To reduce motion, set `Theme.reducedMotion` in QML or `data-motion="reduced"` on the root element in HTML; in HTML the system setting is respected without it.

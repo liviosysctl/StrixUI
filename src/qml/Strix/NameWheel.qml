@@ -2,7 +2,7 @@
 // MIT License, Copyright (c) byllzz (Bilal Malik)
 // A wheel of names in large letters: the one at the light is chosen, the others stand blurred over and under it. A
 // press goes on to the next one, the wheel of the mouse and Up and Down turn it either way.
-//   NameWheel { names: ["Battersea", "Venice", "Saturnus"]; at: 1; onTurned: index => Theme.show("nocturne", plates[index]) }
+//   NameWheel { names: ["Battersea", "Venice", "Limehouse"]; at: 1; onTurned: index => Theme.show("nocturne", plates[index]) }
 // For a few names that are nice to turn through. Where one looks for something, a Select is quicker.
 import QtQuick
 import QtQuick.Effects

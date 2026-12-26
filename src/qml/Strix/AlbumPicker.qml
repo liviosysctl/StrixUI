@@ -82,7 +82,7 @@ FocusScope {
                 source: Theme.plateFile(modelData, shown.id)
                 name: Theme.albums[modelData].name
                 caption: Theme.albums[modelData].plates.length + " plates"
-                accent: Theme.themes[shown.theme] ? Theme.css(Theme.themes[shown.theme].accent) : Theme.accent
+                accent: shown.accent || Theme.accent
                 lens: Theme.lensFollows ? Qt.point(shown.lens[0], shown.lens[1]) : Qt.point(0.5, 0.5)
                 selected: index === root.at
                 Behavior on x { NumberAnimation { duration: Theme.durSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeInOut } }
@@ -115,6 +115,7 @@ FocusScope {
                     PlateThumb {
                         required property var modelData
                         source: Theme.plateFile(root.album, modelData.id)
+                        accent: modelData.accent || Theme.accent
                         chosen: modelData.id === root.plate
                         current: root.album === Theme.album && modelData.id === Theme.plate
                         onClicked: root.plate = modelData.id
@@ -126,7 +127,24 @@ FocusScope {
                 height: title.height
                 Label { id: title; text: root.plates.length ? root.plates[root.plateAt].title : ""; textStyle: "subtitle" }
                 Label { anchors.left: title.right; anchors.leftMargin: Theme.space3; anchors.baseline: title.baseline; text: root.plates.length ? root.plates[root.plateAt].short : ""; textStyle: "caption"; color: Theme.textMuted }
-                Label { anchors.right: parent.right; anchors.baseline: title.baseline; text: (root.plateAt + 1) + " of " + root.plates.length; textStyle: "caption"; color: Theme.textMuted }
+                Row {
+                    anchors.right: parent.right
+                    anchors.verticalCenter: title.verticalCenter
+                    spacing: Theme.space2
+                    // The two colours the plate brings
+                    Repeater {
+                        model: root.plates.length ? [root.plates[root.plateAt].accent, root.plates[root.plateAt].second].filter(c => c) : []
+                        Rectangle {
+                            required property color modelData
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: Theme.space2 + 2
+                            height: width
+                            radius: width / 2
+                            color: modelData
+                        }
+                    }
+                    Label { leftPadding: Theme.space1; text: (root.plateAt + 1) + " of " + root.plates.length; textStyle: "caption"; color: Theme.textMuted }
+                }
             }
             Rectangle { width: parent.width; height: Theme.lineHair; color: Theme.alpha(Theme.text, 0.1) }
             Item {

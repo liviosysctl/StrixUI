@@ -60,7 +60,7 @@ pub fn remake(src: &Src, albums: &Albums, names: &[String]) {
     for n in names {
         assert!(skies[n]["mask"].is_array(), "{n} has no mask in skies.json");
     }
-    for (_, plate) in albums.made() {
+    for (_, plate) in albums.plates() {
         let name = plate.file.trim_end_matches(".jpg");
         let sky = &skies[name];
         let Some(steps) = sky["mask"].as_array() else {
@@ -69,14 +69,20 @@ pub fn remake(src: &Src, albums: &Albums, names: &[String]) {
         if !(names.is_empty() || names.iter().any(|n| n == name)) {
             continue;
         }
-        let (source, cut) = plate.source.as_ref().expect("a source");
-        let mut grey = wallpapers::grey(&wallpapers::fetch(&cache, &src.repo, source), cut);
+        let cut = &plate.cut;
+        let scan = wallpapers::fetch(&cache, &src.repo, &plate.source);
+        let mut grey = wallpapers::grey(&scan, cut);
         if let Some(eps) = sky["calm"].as_f64() {
             grey = wallpapers::guided(&grey, &grey, SIZE, 4, eps);
         }
+        let colour = sky["colour"].as_f64().unwrap_or(0.0);
+        let mut hue = (colour > 0.0).then(|| wallpapers::hue(&scan, cut));
         if let Some(margin) = sky["margin"].as_array() {
             let [left, right] = [0, 1].map(|k| margin[k].as_u64().expect("a margin") as usize);
             cut_margins(&mut grey, left, right);
+            for channel in hue.iter_mut().flatten() {
+                cut_margins(channel, left, right);
+            }
         }
         let [black, white, gamma] = wallpapers::three(&sky["ink"]);
         let ink: Vec<f64> = grey
@@ -91,7 +97,10 @@ pub fn remake(src: &Src, albums: &Albums, names: &[String]) {
         let dir = src.root.join("skies").join(name);
         fs::create_dir_all(&dir).expect("the folder of the sky");
         let [ink_to, mask_to] = PICTURES.map(|f| dir.join(f));
-        save_ink(&ink, &ink_to);
+        match &hue {
+            Some(hue) => save_tinted(&ink, hue, colour, &ink_to),
+            None => save_ink(&ink, &ink_to),
+        }
         save_mask(&mask, &mask_to);
         let size = |p: &Path| fs::metadata(p).map(|m| m.len() / 1024).unwrap_or(0);
         println!(
@@ -272,6 +281,25 @@ fn save_ink(ink: &[f64], out: &Path) {
     let bytes: Vec<u8> = ink.iter().map(|v| (v * 255.0).round() as u8).collect();
     JpegEncoder::new_with_quality(file(out), 76)
         .encode(&bytes, W, H, ExtendedColorType::L8)
+        .expect("the ink as a JPEG");
+}
+
+/// The ink in the colours of the picture, `colour` of them: every point keeps the brightness of its
+/// ink. A colour that would be brighter than paper pales until it fits
+fn save_tinted(ink: &[f64], hue: &[Vec<f64>; 3], colour: f64, out: &Path) {
+    let mut bytes = Vec::with_capacity(ink.len() * 3);
+    for (i, v) in ink.iter().enumerate() {
+        let away = [0, 1, 2].map(|k| v * (hue[k][i] - 1.0) * colour);
+        let most = away.iter().copied().fold(0.0, f64::max);
+        let fits = if v + most > 1.0 {
+            (1.0 - v) / most
+        } else {
+            1.0
+        };
+        bytes.extend(away.map(|a| ((v + a * fits) * 255.0).round().clamp(0.0, 255.0) as u8));
+    }
+    JpegEncoder::new_with_quality(file(out), 82)
+        .encode(&bytes, W, H, ExtendedColorType::Rgb8)
         .expect("the ink as a JPEG");
 }
 

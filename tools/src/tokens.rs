@@ -1,31 +1,74 @@
 //! tokens.json, the one source of every value, and tokens.css made from it.
 
-use crate::gods::{self, Gods};
+use crate::albums::Albums;
+use crate::colour::{oklch, to_oklch};
+use crate::themes::{self, Tokens, Variant};
 use serde_json::{Map, Value, json};
 
+/// What is the same in every album (src/design/palette.json): text, line, the status colours, the
+/// light of the hours, the alert, the terminal, and the lightness of the grounds
 pub struct Palette {
-    pub colors: Map<String, Value>,
-    pub terminal: Map<String, Value>,
+    shared: Map<String, Value>,
+    /// What the light variant has of its own among them
+    light: Map<String, Value>,
+    terminal: Map<String, Value>,
+    grounds: Map<String, Value>,
+    ground_chroma: Map<String, Value>,
+}
+
+fn colours(table: &Map<String, Value>, prefix: &str) -> Tokens {
+    table
+        .iter()
+        .map(|(k, v)| {
+            let hex = v.as_str().unwrap_or_else(|| panic!("palette.json: {k}"));
+            (format!("{prefix}{k}"), hex.to_string())
+        })
+        .collect()
 }
 
 impl Palette {
     pub fn load(data: &Value) -> Palette {
+        let table = |key: &str| {
+            data[key]
+                .as_object()
+                .unwrap_or_else(|| panic!("palette.json: {key} is missing"))
+                .clone()
+        };
         Palette {
-            colors: data["colors"].as_object().expect("colors").clone(),
-            terminal: data["terminal"].as_object().expect("terminal").clone(),
+            shared: table("shared"),
+            light: table("shared-light"),
+            terminal: table("terminal"),
+            grounds: table("grounds"),
+            ground_chroma: table("ground-chroma"),
         }
     }
-    pub fn c(&self, name: &str) -> String {
-        self.colors[name]
-            .as_str()
-            .unwrap_or_else(|| panic!("colour {name}"))
-            .to_string()
+
+    /// The colours that do not follow the album, the terminal's under `term-`
+    pub fn shared(&self, variant: Variant) -> Tokens {
+        let mut t = colours(&self.shared, "");
+        t.extend(colours(&self.terminal, "term-"));
+        if variant == Variant::Light {
+            for (k, v) in colours(&self.light, "") {
+                themes::set(&mut t, &k, v);
+            }
+        }
+        t
     }
-    pub fn t(&self, name: &str) -> String {
-        self.terminal[name]
-            .as_str()
-            .unwrap_or_else(|| panic!("terminal {name}"))
-            .to_string()
+
+    /// The grounds of a variant, as they are or tinted in a hue
+    pub fn grounds(&self, variant: Variant, hue: Option<f64>) -> Tokens {
+        let steps = self.grounds[variant.id()].as_object().expect("the grounds");
+        colours(steps, "")
+            .into_iter()
+            .map(|(name, hex)| match hue {
+                None => (name, hex),
+                Some(hue) => {
+                    let chroma = self.ground_chroma[&name].as_f64().expect("a chroma");
+                    let tinted = oklch(to_oklch(&hex).0, chroma, hue);
+                    (name, tinted)
+                }
+            })
+            .collect()
     }
 }
 
@@ -33,65 +76,75 @@ pub const ANSI: [&str; 8] = [
     "black", "red", "green", "yellow", "blue", "magenta", "cyan", "white",
 ];
 
-/// The finished tokens.json: static data from src/design/tokens.json, colours per god
-pub fn tokens(design: &Value, palette: &Palette, gods: &Gods) -> Value {
-    let colours: Vec<(String, gods::Tokens)> = gods
-        .gods
+/// The names of every colour token in the order of tokens.json, the terminal's last
+pub fn order(design: &Value) -> Vec<String> {
+    let mut names: Vec<String> = design["color"]["order"]
+        .as_array()
+        .expect("order")
         .iter()
-        .map(|g| (g.id.clone(), gods.colours(&g.id)))
+        .map(|n| n.as_str().expect("name").to_string())
         .collect();
-    let first = &gods.gods[0].id;
-    let border_active = gods::get(&colours[0].1, "border-active").to_string();
-    let c = |name: &str| {
-        if name == "border-active" {
-            border_active.clone()
-        } else if palette.colors.contains_key(name) {
-            palette.c(name)
-        } else {
-            // What the theme engine derives itself: second and alert with what belongs to them
-            gods::get(&colours[0].1, name).to_string()
-        }
-    };
-    let per_god = |token: &str, base: String| -> Value {
-        let mut v = Map::new();
-        v.insert(first.clone(), Value::String(base.clone()));
-        for (gid, t) in &colours[1..] {
-            if let Some((_, value)) = t.iter().find(|(k, _)| k == token)
-                && *value != base
-            {
-                v.insert(gid.clone(), Value::String(value.clone()));
-            }
-        }
-        Value::Object(v)
-    };
-    let meta = &design["color"];
-    let mut colour_tokens = Vec::new();
-    for n in meta["order"].as_array().expect("order") {
-        let n = n.as_str().expect("name");
-        colour_tokens
-            .push(json!({"name": n, "value": per_god(n, c(n)), "usage": meta["usage"][n]}));
-    }
-    let mut term = vec!["background", "foreground", "cursor", "selection"];
-    let bright: Vec<String> = ANSI.iter().map(|a| format!("bright-{a}")).collect();
-    term.extend(ANSI);
-    term.extend(bright.iter().map(String::as_str));
-    for k in term {
-        let value = if matches!(k, "background" | "cursor" | "selection") {
-            per_god(k, palette.t(k))
-        } else {
-            json!({ first.clone(): palette.t(k) })
-        };
-        let usage = meta["term_usage"]
-            .get(k)
-            .and_then(Value::as_str)
-            .map(str::to_string)
-            .unwrap_or_else(|| format!("ANSI {}.", k.replace('-', " ")));
-        colour_tokens.push(json!({"name": format!("term-{k}"), "value": value, "usage": usage}));
-    }
-    let themes: Vec<Value> = gods
-        .gods
+    names.extend(["background", "foreground", "cursor", "selection"].map(|n| format!("term-{n}")));
+    names.extend(ANSI.map(|a| format!("term-{a}")));
+    names.extend(ANSI.map(|a| format!("term-bright-{a}")));
+    names
+}
+
+/// What a plate has of its own beside the colours of its album: name to value
+pub fn own(of_album: &Tokens, of_plate: &Tokens) -> Tokens {
+    of_plate
         .iter()
-        .map(|g| json!({"id": g.id, "name": g.name}))
+        .filter(|(k, v)| themes::get(of_album, k) != v)
+        .cloned()
+        .collect()
+}
+
+/// The finished tokens.json: static data from src/design/tokens.json, the colours of every album and,
+/// under `plates`, what the plates have of their own. A value an album leaves out is that of the first
+pub fn tokens(design: &Value, palette: &Palette, albums: &Albums) -> Value {
+    let dark: Vec<(&str, Tokens)> = albums
+        .albums
+        .iter()
+        .map(|a| (a.id.as_str(), a.colours(palette, Variant::Dark)))
+        .collect();
+    let first = &dark[0].1;
+    let meta = &design["color"];
+    let usage = |name: &str| match name.strip_prefix("term-") {
+        None => meta["usage"][name].clone(),
+        Some(k) => meta["term_usage"]
+            .get(k)
+            .cloned()
+            .unwrap_or_else(|| Value::String(format!("ANSI {}.", k.replace('-', " ")))),
+    };
+    let colour_tokens: Vec<Value> = order(design)
+        .iter()
+        .map(|name| {
+            let of_first = themes::get(first, name);
+            let value: Map<String, Value> = dark
+                .iter()
+                .map(|(id, t)| (*id, themes::get(t, name)))
+                .filter(|(id, v)| *id == dark[0].0 || *v != of_first)
+                .map(|(id, v)| (id.to_string(), Value::String(v.into())))
+                .collect();
+            json!({"name": name, "value": value, "usage": usage(name)})
+        })
+        .collect();
+    let list: Vec<Value> = albums
+        .albums
+        .iter()
+        .map(|a| json!({"id": a.id, "name": a.name}))
+        .collect();
+    let plates: Map<String, Value> = albums
+        .plates()
+        .map(|(a, p)| {
+            let of_album = a.colours(palette, Variant::Dark);
+            let own: Map<String, Value> =
+                own(&of_album, &themes::colours(palette, &p.look, Variant::Dark))
+                    .into_iter()
+                    .map(|(k, v)| (k, Value::String(v)))
+                    .collect();
+            (format!("{}-{}", a.id, p.id), Value::Object(own))
+        })
         .collect();
 
     let mut out = Map::new();
@@ -99,7 +152,7 @@ pub fn tokens(design: &Value, palette: &Palette, gods: &Gods) -> Value {
     out.insert("version".into(), design["version"].clone());
     out.insert(
         "color".into(),
-        json!({"themes": themes, "tokens": colour_tokens}),
+        json!({"themes": list, "plates": plates, "tokens": colour_tokens}),
     );
     for key in [
         "type", "spacing", "radius", "shadow", "line", "size", "duration", "easing", "opacity",
@@ -110,8 +163,8 @@ pub fn tokens(design: &Value, palette: &Palette, gods: &Gods) -> Value {
             for s in v["tokens"].as_array_mut().expect("tokens") {
                 if let Some(text) = s["value"].as_str() {
                     let filled = text
-                        .replace("{background}", &palette.c("background"))
-                        .replace("{focus}", &palette.c("focus"));
+                        .replace("{background}", themes::get(first, "background"))
+                        .replace("{focus}", themes::get(first, "focus"));
                     s["value"] = Value::String(filled);
                 }
             }
@@ -160,6 +213,31 @@ pub fn css(t: &Value, title: &str) -> String {
             if let Some(v) = c["value"].get(id) {
                 out.push(format!("  --{}: {};", s(&c["name"]), s(v)));
             }
+        }
+        out.push("}".into());
+    }
+    // One plate of an album: what is its own, over the colours of the album
+    let plates = t["color"]["plates"].as_object().expect("plates");
+    let varies = |c: &&Value| {
+        c["value"].as_object().is_some_and(|v| v.len() > 1)
+            || plates.values().any(|own| own.get(s(&c["name"])).is_some())
+    };
+    let varying: Vec<&Value> = colours.iter().filter(varies).collect();
+    for (id, own) in plates {
+        let own = own.as_object().expect("colours");
+        let album = themes
+            .iter()
+            .filter_map(|th| th["id"].as_str())
+            .find(|a| id.starts_with(&format!("{a}-")))
+            .expect("the album of a plate");
+        out.push(format!("[data-theme=\"{id}\"] {{"));
+        for c in &varying {
+            let name = s(&c["name"]);
+            let of_album = c["value"].get(album).unwrap_or(&c["value"][first]);
+            out.push(format!(
+                "  --{name}: {};",
+                s(own.get(&name).unwrap_or(of_album))
+            ));
         }
         out.push("}".into());
     }

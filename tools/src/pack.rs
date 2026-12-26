@@ -1,16 +1,16 @@
-//! strixui pack REPO [--check]: builds a theme repository, themes outside the eight gods with the same
-//! colour rules and the same wallpaper treatment.
+//! strixui pack REPO [--check]: builds a theme repository, themes outside the albums with the same
+//! colour rules, each with an engraving.
 //!
 //! A theme repository (layout 1, see the README of strix-theme-template) holds strix-themes.toml and
 //! themes/<id>/ with theme.toml (theme engine format 1), wallpaper.jpg and wallpaper.toml. Its
 //! source.toml is the recipe:
 //!
 //!     [[theme]]
-//!     id = "lucifer"
-//!     name = "Lucifer"
+//!     id = "lantern"
+//!     name = "Lantern"
 //!     description = "One line about the colour."
 //!     accent = [0.55, 0.10, 32]            # OKLCH lightness, chroma, hue; or "#rrggbb"
-//!     accent2 = [0.74, 0.10, 85]           # optional second colour: lines and letters (accent-text, focus) and discs2
+//!     accent2 = [0.74, 0.10, 85]           # optional second colour (second and its family) and that of discs2
 //!     [theme.plate]
 //!     source = "rijks:Tgakd:3200"          # rijks:<Micrio id>:<width>, aic:<IIIF id>, or file:<path in the repository>
 //!     crop = [0.05, 0.42, 0.95]            # x0, y0, x1 of the scan; the height follows from 16:9
@@ -23,11 +23,12 @@
 //!     credit = "Maker, title, date. Collection, number, licence"
 //!     licence = "public domain"            # public domain or CC0 only
 
-use crate::colour::{contrast, oklch, to_oklch};
-use crate::gods::{BORDER_STRONG, Gods, get, lighten_to, max_luminance};
-use crate::targets::{self, REQUIRED, TERMINAL, Table};
+use crate::colour::{oklch, to_oklch};
+use crate::targets;
+use crate::themes::{self, Look, Variant, get};
+use crate::tokens::{self, Palette};
 use crate::wallpapers::{self, Disc, Mode, Print};
-use crate::{Src, py, read, read_json, write};
+use crate::{Src, check, py, read, read_json, write};
 use regex::Regex;
 use serde_json::Value;
 use std::path::Path;
@@ -55,7 +56,7 @@ fn text<'a>(v: &'a Toml, key: &str) -> &'a str {
         .unwrap_or_else(|| panic!("{key} is missing"))
 }
 
-fn accent(v: &Toml) -> String {
+fn colour(v: &Toml) -> String {
     match v.as_str() {
         Some(hex) => hex.to_string(),
         None => {
@@ -65,124 +66,16 @@ fn accent(v: &Toml) -> String {
     }
 }
 
-/// Every colour token of the design system for this theme: the derived ones, the rest as in the default
-/// theme. With accent2 a dual-colour theme: accent fills everything that is filled (buttons, progress, the
-/// first disc), the second colour takes everything that is a line or a letter (accent-text, focus) and the
-/// second disc.
-fn table(spec: &Toml, t: &Value, gods: &Gods) -> Table {
-    let mut derived = gods.derive_all(&accent(&spec["accent"]));
-    if let Some(a2) = spec.get("accent2") {
-        let second = gods.derive_all(&accent(a2));
-        let (l, c, h) = to_oklch(get(&second, "accent"));
-        let lightest = max_luminance(&[
-            get(&derived, "surface-raised"),
-            get(&derived, "accent-soft"),
-        ]);
-        let at = lighten_to(&lightest, 5.0, h, c.min(0.16), l.max(0.70));
-        let focus = lighten_to(get(&derived, "surface-raised"), 4.0, h, c, l + 0.06);
-        crate::gods::set(&mut derived, "accent-text", at);
-        crate::gods::set(&mut derived, "focus", focus);
-        crate::gods::set(&mut derived, "accent-2", get(&second, "accent").to_string());
+/// The colours a recipe picks. One without a second colour gets the quiet one across from its accent
+fn look(spec: &Toml) -> Look {
+    let accent = colour(&spec["accent"]);
+    Look {
+        second: spec
+            .get("accent2")
+            .map_or_else(|| themes::partner(&accent), colour),
+        ground: Some(to_oklch(&accent).2),
+        accent,
     }
-    let first = &gods.gods[0].id;
-    let mut tab = targets::table(t, first, first);
-    for (k, v) in derived {
-        if k == "cursor" || k == "selection" {
-            set(&mut tab.terminal, &k, v);
-        } else if k == "accent-2" || tab.colors.iter().any(|(n, _)| *n == k) {
-            set(&mut tab.colors, &k, v);
-        }
-    }
-    let bg = tab.c("background").to_string();
-    set(&mut tab.terminal, "background", bg);
-    tab
-}
-
-fn set(list: &mut Vec<(String, String)>, k: &str, v: String) {
-    match list.iter_mut().find(|(n, _)| n == k) {
-        Some(e) => e.1 = v,
-        None => list.push((k.to_string(), v)),
-    }
-}
-
-fn checks(id: &str, tab: &Table) -> Vec<String> {
-    let mut fails = Vec::new();
-    let mut need = |what: String, a: &str, b: &str, minimum: f64| {
-        let r = contrast(a, b);
-        if r < minimum {
-            fails.push(format!(
-                "{id}: {what} {r:.2} < {}",
-                if minimum.fract() == 0.0 {
-                    format!("{minimum:.0}")
-                } else {
-                    minimum.to_string()
-                }
-            ));
-        }
-    };
-    for g in ["background", "surface", "surface-raised"] {
-        for (fg, min) in [
-            ("text", 4.5),
-            ("text-muted", 4.5),
-            ("accent-text", 4.5),
-            ("error", 4.5),
-            ("focus", 3.0),
-            ("border-strong", BORDER_STRONG),
-        ] {
-            need(format!("{fg} on {g}"), tab.c(fg), tab.c(g), min);
-        }
-    }
-    for k in ["accent", "accent-hover", "accent-pressed"] {
-        need(
-            format!("on-accent on {k}"),
-            tab.c("on-accent"),
-            tab.c(k),
-            4.5,
-        );
-    }
-    need(
-        "terminal foreground".into(),
-        tab.t("foreground"),
-        tab.t("background"),
-        4.5,
-    );
-    fails
-}
-
-fn theme_toml(spec: &Toml, tab: &Table) -> String {
-    let (name, description) = (text(spec, "name"), text(spec, "description"));
-    let mut o = vec![
-        format!("# {name}. {description}"),
-        "# Made with strixui pack from source.toml. Change source.toml and build again.".into(),
-        "format = 1".into(),
-        format!("name = \"{name}\""),
-        format!(
-            "description = {}",
-            py::json_ascii(&Value::String(description.into()))
-        ),
-        "default-variant = \"dark\"".into(),
-        String::new(),
-        "[variants.dark]".into(),
-        "name = \"Dark\"".into(),
-        "appearance = \"dark\"".into(),
-        String::new(),
-        "[variants.dark.colors]".into(),
-    ];
-    for n in REQUIRED {
-        o.push(format!("{n} = \"{}\"", tab.c(n)));
-    }
-    o.push("# every other token of the design system, under its own name".into());
-    for (n, v) in &tab.colors {
-        if !REQUIRED.contains(&n.as_str()) {
-            o.push(format!("{n} = \"{v}\""));
-        }
-    }
-    o.push(String::new());
-    o.push("[variants.dark.terminal]".into());
-    for n in TERMINAL {
-        o.push(format!("{n} = \"{}\"", tab.t(n)));
-    }
-    o.join("\n") + "\n"
 }
 
 pub fn wallpaper_toml(caption: &str, credit: &str, licence: &str) -> String {
@@ -195,10 +88,10 @@ pub fn wallpaper_toml(caption: &str, credit: &str, licence: &str) -> String {
     )
 }
 
-pub fn build(src: &Src, gods: &Gods, repo: &Path, only_check: bool) -> bool {
+pub fn build(src: &Src, palette: &Palette, repo: &Path, only_check: bool) -> bool {
     let source: Toml =
         toml::from_str(&read(&repo.join("source.toml"))).expect("source.toml is not TOML");
-    let t = read_json(&src.repo.join("design-system/tokens.json"));
+    let order = tokens::order(&read_json(&src.root.join("design/tokens.json")));
     let id_re = Regex::new(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$").expect("regex");
     let cache = src.repo.join("build/engravings");
     let mut fails = Vec::new();
@@ -219,13 +112,27 @@ pub fn build(src: &Src, gods: &Gods, repo: &Path, only_check: bool) -> bool {
         if !LICENCES.contains(&licence) {
             fails.push(format!("{id}: the picture must be public domain or CC0"));
         }
-        let tab = table(spec, &t, gods);
-        fails.extend(checks(id, &tab));
+        let look = look(spec);
+        let variants = Variant::ALL.map(|v| (v, themes::colours(palette, &look, v)));
+        for (variant, t) in &variants {
+            for (fg, bg, r, min) in themes::checks(t).iter().filter(|(_, _, r, min)| r < min) {
+                let (variant, min) = (variant.id(), check::min(*min));
+                fails.push(format!("{id}, {variant}: {fg} on {bg} {r:.2} < {min}"));
+            }
+        }
+        let dark = &variants[0].1;
         if only_check {
             continue;
         }
         let d = repo.join("themes").join(id);
-        write(&d.join("theme.toml"), &theme_toml(spec, &tab));
+        let theme = targets::ThemeToml {
+            name: text(spec, "name"),
+            description: text(spec, "description"),
+            made: "Made with strixui pack from source.toml. Change source.toml and build again.",
+            variants: &variants,
+            plates: &[],
+        };
+        write(&d.join("theme.toml"), &theme.text(&order));
         write(
             &d.join("wallpaper.toml"),
             &wallpaper_toml(text(plate, "caption"), text(plate, "credit"), licence),
@@ -244,33 +151,28 @@ pub fn build(src: &Src, gods: &Gods, repo: &Path, only_check: bool) -> bool {
                 &cache,
             );
         }
-        let more = match tab.colors.iter().find(|(n, _)| n == "accent-2") {
-            Some((_, a2)) => plate
-                .get("discs2")
-                .and_then(Toml::as_array)
-                .unwrap_or(&empty)
-                .iter()
-                .map(|x| {
-                    let n = nums(x);
-                    (
-                        Disc {
-                            x: n[0],
-                            y: n[1],
-                            r: n[2],
-                        },
-                        a2.clone(),
-                    )
-                })
-                .collect(),
-            None => Vec::new(),
-        };
+        let more = plate
+            .get("discs2")
+            .and_then(Toml::as_array)
+            .unwrap_or(&empty)
+            .iter()
+            .map(|x| {
+                let n = nums(x);
+                let disc = Disc {
+                    x: n[0],
+                    y: n[1],
+                    r: n[2],
+                };
+                (disc, get(dark, "second").to_string())
+            })
+            .collect();
         let crop = plate
             .get("crop")
             .map(nums)
             .unwrap_or_else(|| vec![0.0, 0.0, 1.0]);
         let disc = nums(&plate["disc"]);
         let print = Print {
-            accent: tab.c("accent"),
+            accent: get(dark, "accent"),
             more,
         };
         wallpapers::make(
@@ -287,8 +189,8 @@ pub fn build(src: &Src, gods: &Gods, repo: &Path, only_check: bool) -> bool {
         );
         println!(
             "{id}  accent {} on {}",
-            tab.c("accent"),
-            tab.c("background")
+            get(dark, "accent"),
+            get(dark, "background")
         );
     }
     for f in &fails {

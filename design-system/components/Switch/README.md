@@ -11,7 +11,7 @@ On or off, applied at once. Use it for settings that take effect immediately; us
 `import Strix`, then `Switch`.
 
 ```qml
-Switch { text: "Keep this theme"; checked: theme.kept; onToggled: theme.call("keep", { kept: checked }) }
+Switch { text: "Keep this plate"; checked: theme.kept; onToggled: theme.call("keep", { kept: checked }) }
 ```
 
 ## In HTML (the previews)

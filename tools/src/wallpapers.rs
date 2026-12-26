@@ -1,10 +1,11 @@
-//! The engraving wallpapers: two plates per theme, a dark and a light one.
+//! The pictures of the plates, 2560 by 1440.
 //!
-//! The scan comes from an open-access collection (Rijksmuseum, public domain, or Art Institute of
-//! Chicago, CC0) at its full resolution and is cropped at 16:9 so it fills the screen. Ink and
-//! paper are neutral; the only colour is the theme's. The dark plate is almost black with a glow
-//! around a fine ring in the accent on the head of the god. The light plate is lit from the
-//! middle, and the paper inside the ring takes the accent.
+//! An album's plate (`plate`) is the picture itself: cut to the screen, greyed a little and darkened,
+//! so glass and text read alike on all of them. A theme of a theme repository (`make`, for strixui
+//! pack) is an engraving in neutral ink and paper whose only colour is the theme's: the dark plate is
+//! almost black with a glow around a fine ring in the accent, the light one is lit from the middle and
+//! its paper takes the accent inside the ring. The scans come from open-access collections at their
+//! full resolution.
 
 use image::imageops::{self, FilterType};
 use image::{GrayImage, Luma, Rgb, RgbImage};
@@ -15,7 +16,7 @@ use std::process::Command;
 
 pub const W: u32 = 2560;
 pub const H: u32 = 1440;
-/// Ink, paper and hair line of every plate
+/// Ink, paper and hair line of an engraving
 const INK: [f64; 3] = [8.0, 7.0, 7.0];
 const PAPER: [f64; 3] = [186.0, 184.0, 178.0];
 const LINE: [f64; 3] = [214.0, 208.0, 196.0];
@@ -321,6 +322,25 @@ pub fn grey(scan: &Path, cut: &Cut) -> Vec<f64> {
     }
 }
 
+/// The colours of an album's plate without its light: each channel over the brightness, 1 for grey,
+/// and calmed over a few pixels, as the eye sees colour less sharply than light
+pub fn hue(scan: &Path, cut: &Cut) -> [Vec<f64>; 3] {
+    /// Keeps the hue of what is nearly black from running wild
+    const FLOOR: f64 = 5.0;
+    let (img, _) = cut_out(scan, cut);
+    [0, 1, 2].map(|k| {
+        let channel: Vec<f64> = img
+            .pixels()
+            .map(|p| {
+                let c = p.0.map(f64::from);
+                let grey = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+                (c[k] + FLOOR) / (grey + FLOOR)
+            })
+            .collect();
+        window_mean(&channel, W as usize, H as usize, 2)
+    })
+}
+
 /// The guided filter on a picture in colour, guided by its own brightness
 fn smoothed(img: &RgbImage, r: u32, eps: f64) -> RgbImage {
     let size = [img.width() as usize, img.height() as usize];
@@ -390,73 +410,26 @@ fn save(img: &RgbImage, out: &Path) {
         .expect("a JPEG");
 }
 
-/// strixui wallpapers [name ...]: remakes the plates in src/wallpapers/. A name is a god (his dark
-/// and his light plate) or an album (every plate it has of its own); without names, all of them
-pub fn remake(
-    src: &crate::Src,
-    gods: &crate::gods::Gods,
-    albums: &crate::albums::Albums,
-    names: &[String],
-) {
+/// strixui wallpapers [name ...]: remakes the plates in src/wallpapers/, of the albums named or of all
+pub fn remake(src: &crate::Src, albums: &crate::albums::Albums, names: &[String]) {
     let cache = src.repo.join("build/engravings");
-    let is_god = |n: &String| gods.gods.iter().any(|g| g.id == *n);
     for n in names {
         assert!(
-            is_god(n) || albums.albums.iter().any(|a| a.id == *n),
-            "{n} is neither a god nor an album"
+            albums.albums.iter().any(|a| a.id == *n),
+            "there is no album {n}"
         );
     }
-    let god_names: Vec<String> = if names.is_empty() {
-        gods.gods.iter().map(|g| g.id.clone()).collect()
-    } else {
-        names.iter().filter(|n| is_god(n)).cloned().collect()
-    };
-    god_plates(src, gods, &god_names, &cache);
-    for (album, p) in albums.made() {
+    for (album, p) in albums.plates() {
         if !names.is_empty() && !names.contains(&album.id) {
             continue;
         }
-        let (source, cut) = p.source.as_ref().expect("a source");
         let out = src.root.join("wallpapers").join(&p.file);
-        plate(&fetch(&cache, &src.repo, source), cut, &out);
+        plate(&fetch(&cache, &src.repo, &p.source), &p.cut, &out);
         println!(
             "{}  {} bytes  ({})",
             p.file,
             fs::metadata(&out).map(|m| m.len()).unwrap_or(0),
             p.credit
         );
-    }
-}
-
-fn god_plates(src: &crate::Src, gods: &crate::gods::Gods, names: &[String], cache: &Path) {
-    let plates = crate::read_json(&src.root.join("design/plates.json"));
-    for n in names {
-        let p = plates.get(n).unwrap_or_else(|| panic!("no plate for {n}"));
-        let t = gods.colours(n);
-        let [x, y, r] = three(&p["disc"]);
-        let print = Print {
-            accent: crate::gods::get(&t, "accent"),
-            more: Vec::new(),
-        };
-        let scan = fetch(cache, &src.repo, p["source"].as_str().expect("source"));
-        for (mode, file) in [
-            (Mode::Dark, format!("{n}.jpg")),
-            (Mode::Light, format!("{n}-light.jpg")),
-        ] {
-            let out = src.root.join("wallpapers").join(&file);
-            make(
-                &scan,
-                three(&p["crop"]),
-                Disc { x, y, r },
-                &print,
-                mode,
-                &out,
-            );
-            println!(
-                "{file}  {} bytes  ({})",
-                fs::metadata(&out).map(|m| m.len()).unwrap_or(0),
-                p["credit"].as_str().unwrap_or("")
-            );
-        }
     }
 }

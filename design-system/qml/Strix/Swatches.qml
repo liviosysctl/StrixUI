@@ -2,7 +2,7 @@
 // MIT License, Copyright (c) Cobp (Fabio Cobb)
 // Colours in a row, close to one another. The one under the pointer grows and says its name, and its neighbours grow
 // with it. What a press does is the caller's business; `done` is what it then says for a moment:
-//   Swatches { colors: [{ name: "Saturnus", color: "#c43a24" }, …]; done: "Copied"; onPicked: index => copy(colors[index].color) }
+//   Swatches { colors: [{ name: "Nocturne", color: "#c39a5c" }, …]; done: "Copied"; onPicked: index => copy(colors[index].color) }
 // Left and Right walk along the row, Return and Space press. Leave space-6 free over it for the name.
 import QtQuick
 import QtQuick.Templates as T

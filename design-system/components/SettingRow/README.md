@@ -11,7 +11,7 @@ One setting per row: a bold title, one line that says what it does, and the cont
 `import Strix`, then `SettingRow`.
 
 ```qml
-SettingRow { title: "Change theme"; text: "Another god every 10 minutes"; Switch { checked: true } }
+SettingRow { title: "Change plate"; text: "Another plate every 10 minutes"; Switch { checked: true } }
 ```
 
 ## In HTML (the previews)

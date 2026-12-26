@@ -1,8 +1,9 @@
-//! The albums of the theme picker. An album is a set of plates; each plate is a wallpaper and names
-//! the colour theme it is shown in. The gods are one album: one plate per god, each in his colours.
+//! The albums of the theme picker (src/design/albums.json). An album is a set of plates and a theme:
+//! an accent, a second colour, and for every plate that differs its own.
 
-use crate::gods::Gods;
-use crate::wallpapers::{Cut, H, W};
+use crate::themes::{self, Look, Tokens, Variant};
+use crate::tokens::Palette;
+use crate::wallpapers::Cut;
 use serde_json::Value;
 
 pub struct Plate {
@@ -11,21 +12,50 @@ pub struct Plate {
     /// Who made it and when, as short as the picker shows it
     pub short: String,
     pub credit: String,
-    /// The colour theme the plate is shown in: the id of a god
-    pub theme: String,
+    /// The colours the plate is shown in: its own, else those of the album
+    pub look: Look,
     /// File in `assets/Wallpapers/`
     pub file: String,
+    /// It has a second picture for the light variant, `<album>-<plate>-light.jpg`
+    pub light: bool,
     /// Where the lens sits when it follows the picture, as shares of the width and the height
     pub lens: [f64; 2],
-    /// Where the scan comes from and how it is cut; the plates of the gods are made on their own
-    pub source: Option<(String, Cut)>,
+    /// Where the scan comes from
+    pub source: String,
+    pub cut: Cut,
+}
+
+impl Plate {
+    /// What a picture is called where there is one line for it
+    pub fn caption(&self) -> String {
+        format!("{}. {}", self.title, self.short)
+    }
+
+    /// Every file of the plate: the picture, and the one for the light variant
+    pub fn files(&self) -> Vec<String> {
+        let mut files = vec![self.file.clone()];
+        if self.light {
+            files.push(self.file.replace(".jpg", "-light.jpg"));
+        }
+        files
+    }
 }
 
 pub struct Album {
     pub id: String,
     pub name: String,
     pub description: String,
+    pub accent: String,
+    pub second: String,
     pub plates: Vec<Plate>,
+}
+
+impl Album {
+    /// The colours of the theme itself: those of the first plate, which stands wherever one picture
+    /// stands for the album (the boot, the greeter, the installer)
+    pub fn colours(&self, p: &Palette, variant: Variant) -> Tokens {
+        themes::colours(p, &self.plates[0].look, variant)
+    }
 }
 
 pub struct Albums {
@@ -47,91 +77,89 @@ fn numbers<const N: usize>(v: &Value, key: &str) -> [f64; N] {
     std::array::from_fn(|i| a[i].as_f64().expect("a number"))
 }
 
+fn plate(album: &str, look: &Look, p: &Value) -> Plate {
+    let id = s(p, "id");
+    let own =
+        |key: &str, of_album: &String| p.get(key).map_or_else(|| of_album.clone(), themes::colour);
+    Plate {
+        file: format!("{album}-{id}.jpg"),
+        title: s(p, "title"),
+        short: s(p, "short"),
+        credit: s(p, "credit"),
+        look: Look {
+            accent: own("accent", &look.accent),
+            second: own("second", &look.second),
+            ground: look.ground,
+        },
+        light: p["light"].as_bool().unwrap_or(false),
+        lens: numbers(p, "lens"),
+        source: s(p, "source"),
+        cut: Cut {
+            crop: numbers(p, "crop"),
+            anchor: numbers(p, "anchor"),
+            grey: p["grey"].as_f64().expect("grey"),
+            smooth: p["smooth"].as_f64().unwrap_or(0.0),
+        },
+        id,
+    }
+}
+
+fn album(a: &Value) -> Album {
+    let id = s(a, "id");
+    let colour = |key: &str| {
+        themes::colour(
+            a.get(key)
+                .unwrap_or_else(|| panic!("albums.json: {id} has no {key}")),
+        )
+    };
+    let look = Look {
+        accent: colour("accent"),
+        second: colour("second"),
+        ground: a["ground"].as_f64(),
+    };
+    let plates: Vec<Plate> = a["plates"]
+        .as_array()
+        .unwrap_or_else(|| panic!("albums.json: {id} has no plates"))
+        .iter()
+        .map(|p| plate(&id, &look, p))
+        .collect();
+    assert!(!plates.is_empty(), "albums.json: {id} has no plate");
+    Album {
+        name: s(a, "name"),
+        description: s(a, "description"),
+        accent: look.accent,
+        second: look.second,
+        id,
+        plates,
+    }
+}
+
 impl Albums {
     /// The albums in the order of the picker, the default first
-    pub fn load(data: &Value, gods: &Gods, god_plates: &Value) -> Albums {
+    pub fn load(data: &Value) -> Albums {
         let default = s(data, "default");
         let mut albums: Vec<Album> = data["albums"]
             .as_array()
             .expect("albums")
             .iter()
-            .map(|a| {
-                let id = s(a, "id");
-                let plates = if a["gods"].as_bool() == Some(true) {
-                    gods.gods
-                        .iter()
-                        .map(|g| {
-                            let p = &god_plates[&g.id];
-                            let [x, y, _] = crate::wallpapers::three(&p["disc"]);
-                            Plate {
-                                id: g.id.clone(),
-                                title: g.name.clone(),
-                                short: s(p, "short"),
-                                credit: s(p, "credit"),
-                                theme: g.id.clone(),
-                                file: format!("{}.jpg", g.id),
-                                lens: [x / f64::from(W), y / f64::from(H)],
-                                source: None,
-                            }
-                        })
-                        .collect()
-                } else {
-                    let theme = s(a, "theme");
-                    assert!(
-                        gods.gods.iter().any(|g| g.id == theme),
-                        "albums.json: {id} names the theme {theme}, which is no god"
-                    );
-                    a["plates"]
-                        .as_array()
-                        .expect("plates")
-                        .iter()
-                        .map(|p| {
-                            let pid = s(p, "id");
-                            Plate {
-                                file: format!("{id}-{pid}.jpg"),
-                                id: pid,
-                                title: s(p, "title"),
-                                short: s(p, "short"),
-                                credit: s(p, "credit"),
-                                theme: theme.clone(),
-                                lens: numbers(p, "lens"),
-                                source: Some((
-                                    s(p, "source"),
-                                    Cut {
-                                        crop: numbers(p, "crop"),
-                                        anchor: numbers(p, "anchor"),
-                                        grey: p["grey"].as_f64().expect("grey"),
-                                        smooth: p["smooth"].as_f64().unwrap_or(0.0),
-                                    },
-                                )),
-                            }
-                        })
-                        .collect()
-                };
-                Album {
-                    name: s(a, "name"),
-                    description: s(a, "description"),
-                    id,
-                    plates,
-                }
-            })
+            .map(album)
             .collect();
         let first = albums
             .iter()
             .position(|a| a.id == default)
             .unwrap_or_else(|| panic!("albums.json: the default album {default} is not listed"));
-        albums.swap(0, first);
-        for a in &albums {
-            assert!(!a.plates.is_empty(), "albums.json: {} has no plate", a.id);
-        }
+        albums[..=first].rotate_right(1);
         Albums { albums }
     }
 
-    /// Every plate that is made from a scan of its own, with the id of its album
-    pub fn made(&self) -> impl Iterator<Item = (&Album, &Plate)> {
+    pub fn default(&self) -> &Album {
+        &self.albums[0]
+    }
+
+    /// Every plate with its album
+    pub fn plates(&self) -> impl Iterator<Item = (&Album, &Plate)> {
         self.albums
             .iter()
             .flat_map(|a| a.plates.iter().map(move |p| (a, p)))
-            .filter(|(_, p)| p.source.is_some())
     }
 }

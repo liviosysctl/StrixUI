@@ -15,7 +15,7 @@
 </style></head>
 <body>
 <div class="k-screen" id="scr">
-  <div class="k-wall" data-follow data-dim id="wall" style="background-image:url(../../assets/Wallpapers/saturnus.jpg);background-position:center"></div>
+  <div class="k-wall" data-follow data-dim id="wall" style="background-image:url(../../assets/Wallpapers/nocturne-battersea.jpg);background-position:center"></div>
   <div id="lock">
     <div class="col">
       <div class="clock" id="hh">21</div><div class="clock" id="mm">04</div>
@@ -63,17 +63,17 @@ Kit.hydrate(document);
       } else err('Wrong password');
     }
   });
-  // a different god at every lock, never the same twice in a row
-  var GODS = [["saturnus", "../../assets/Wallpapers/saturnus.jpg", "Saturnus devours one of his children, his scythe beside him in the niche. Jacob Binck after Rosso Fiorentino, 1530"], ["janus", "../../assets/Wallpapers/janus.jpg", "Janus with both faces opens the door of the year. Engraved by Robert van Audenaerd after Carlo Maratta"], ["apollo", "../../assets/Wallpapers/apollo.jpg", "Apollo with his laurel wreath on the chariot of the sun, in his niche. Jacob Binck after Rosso Fiorentino"], ["mars", "../../assets/Wallpapers/mars.jpg", "Mars with helmet, shield and sword, seen from behind in his niche. Jacob Binck after Rosso Fiorentino, 1530"], ["vulcanus", "../../assets/Wallpapers/vulcanus.jpg", "Vulcanus swings his hammers over the anvil in his niche. Jacob Binck after Rosso Fiorentino, 1530"], ["neptunus", "../../assets/Wallpapers/neptunus.jpg", "Neptunus with trident and hippocamp in his niche. Jacob Binck after Rosso Fiorentino, 1530"], ["pluto", "../../assets/Wallpapers/pluto.jpg", "Pluto with his two-pronged fork and Cerberus in his niche. Jacob Binck after Rosso Fiorentino, 1530"], ["bacchus", "../../assets/Wallpapers/bacchus.jpg", "Bacchus with drinking bowl and vines, a small satyr at his feet, in his niche. Jacob Binck after Rosso Fiorentino, 1530"]], scr = document.getElementById('scr'), last = -1;
+  // a different plate of the album at every lock, never the same twice in a row
+  var P = [{"id": "nocturne-battersea", "name": "Nocturne", "short": "Whistler, 1878", "wall": "../../assets/Wallpapers/nocturne-battersea.jpg", "accent": "#c19f66"}, {"id": "nocturne-trees", "name": "The Three Trees", "short": "Rembrandt, 1643", "wall": "../../assets/Wallpapers/nocturne-trees.jpg", "accent": "#96a76e"}, {"id": "nocturne-venice", "name": "Nocturne, Venice", "short": "Whistler, 1879 to 1880", "wall": "../../assets/Wallpapers/nocturne-venice.jpg", "accent": "#cf8c6a"}, {"id": "nocturne-limehouse", "name": "Limehouse", "short": "Whistler, 1878", "wall": "../../assets/Wallpapers/nocturne-limehouse.jpg", "accent": "#c39464"}, {"id": "nocturne-tower", "name": "The Lonely Tower", "short": "Palmer, 1879", "wall": "../../assets/Wallpapers/nocturne-tower.jpg", "accent": "#d5a276"}, {"id": "nocturne-weymouth", "name": "Weymouth Bay", "short": "Lucas after Constable, 1830", "wall": "../../assets/Wallpapers/nocturne-weymouth.jpg", "accent": "#5ea2ac"}, {"id": "nocturne-evening", "name": "Summer Evening", "short": "Lucas after Constable, 1829", "wall": "../../assets/Wallpapers/nocturne-evening.jpg", "accent": "#8c94ca"}, {"id": "nocturne-spring", "name": "Spring", "short": "Lucas after Constable, 1829", "wall": "../../assets/Wallpapers/nocturne-spring.jpg", "accent": "#80ac7b"}, {"id": "nocturne-ploughman", "name": "The Early Ploughman", "short": "Palmer, before 1861", "wall": "../../assets/Wallpapers/nocturne-ploughman.jpg", "accent": "#d49970"}, {"id": "nocturne-thun", "name": "Lake of Thun", "short": "Turner, 1808", "wall": "../../assets/Wallpapers/nocturne-thun.jpg", "accent": "#c07e9b"}, {"id": "nocturne-pond", "name": "A Pond with a Fisherman", "short": "Appian, 1868 to 1870", "wall": "../../assets/Wallpapers/nocturne-pond.jpg", "accent": "#a6a266"}, {"id": "nocturne-sunset", "name": "Sunset", "short": "Lalanne, 1882", "wall": "../../assets/Wallpapers/nocturne-sunset.jpg", "accent": "#d98854"}], scr = document.getElementById('scr'), last = -1;
   function pick() {
-    var i; do { i = Math.floor(Math.random() * GODS.length); } while (i === last && GODS.length > 1);
-    last = i; var g = GODS[i];
-    scr.setAttribute('data-theme', g[0]); wall.style.backgroundImage = 'url(' + g[1] + ')';
+    var i; do { i = Math.floor(Math.random() * P.length); } while (i === last && P.length > 1);
+    last = i;
+    scr.setAttribute('data-theme', P[i].id); wall.style.backgroundImage = 'url(' + P[i].wall + ')';
   }
-  // the first lock shows the theme the page shows; the page switching theme starts over from there
+  // the first lock shows the plate the page shows; the page switching it starts over from there
   Kit.onTheme(function (id) {
     scr.removeAttribute('data-theme');
-    for (var i = 0; i < GODS.length; i++) if (GODS[i][0] === id) { last = i; }
+    for (var i = 0; i < P.length; i++) if (P[i].id === id) { last = i; }
   });
   document.getElementById('relock').addEventListener('click', function () { this.style.display = 'none'; pick(); lock.removeAttribute('data-out'); wall.removeAttribute('data-clear'); pw.value = ''; });
 })();
