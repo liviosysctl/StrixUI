@@ -20,8 +20,9 @@ T.AbstractButton {
 
     property bool finished: false
     property real share: 0
-    readonly property bool hand: down || enter
-    property bool enter: false
+    /// Held by the pointer or by a key, and there to be seen: a window that closes lets go as well
+    readonly property bool hand: (down || key !== 0) && visible && (!Window.window || Window.window.visible)
+    property int key: 0
     readonly property bool hot: finished || share > 0.45
 
     onHandChanged: {
@@ -31,14 +32,19 @@ T.AbstractButton {
         if (hand) fill.start()
         else back.start()
     }
-    onActiveFocusChanged: if (!activeFocus) enter = false
+    onActiveFocusChanged: if (!activeFocus) key = 0
+    onVisibleChanged: if (!visible) key = 0
+    // Space too, not left to the button: a held key repeats, and every repeat would begin again. Any other key,
+    // Escape before all, lets go and goes on to whoever it is for
+    function holds(event) { return [Qt.Key_Space, Qt.Key_Return, Qt.Key_Enter].includes(event.key) }
     Keys.onPressed: event => {
-        if (event.key !== Qt.Key_Return && event.key !== Qt.Key_Enter) { event.accepted = false; return }
-        if (!event.isAutoRepeat) enter = true
+        event.accepted = holds(event)
+        if (!event.accepted) key = 0
+        else if (!event.isAutoRepeat) key = event.key
     }
     Keys.onReleased: event => {
-        if (event.key !== Qt.Key_Return && event.key !== Qt.Key_Enter) { event.accepted = false; return }
-        if (!event.isAutoRepeat) enter = false
+        event.accepted = holds(event)
+        if (event.accepted && !event.isAutoRepeat) key = 0
     }
 
     NumberAnimation {
