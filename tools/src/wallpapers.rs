@@ -276,6 +276,8 @@ pub fn three(v: &serde_json::Value) -> [f64; 3] {
 /// `turn` is how many quarter turns to the right a picture needs that lies on its side in the scan.
 /// `beside` [left, right] is how much of the width stays beside a sheet that is upright: it is filled
 /// with the plain sky of the sheet's own edge, and nothing is drawn there.
+/// `mend` covers damage of the sheet (a rubbed spot, a hair), never a part of the drawing: each
+/// [x, y, r, from x, from y] in pixels of the plate lays the plain sky from the second place over a disc.
 /// `tone` is the treatment of a painting that keeps its colours (tone.rs) and takes the place of
 /// `grey` and of the depth below.
 pub struct Cut {
@@ -285,6 +287,7 @@ pub struct Cut {
     pub smooth: f64,
     pub turn: u64,
     pub beside: [f64; 2],
+    pub mend: Vec<[f64; 5]>,
     pub tone: Option<Tone>,
 }
 
@@ -320,6 +323,7 @@ fn cut_out(scan: &Path, cut: &Cut) -> (RgbImage, f64) {
     let part = imageops::crop_imm(&scan_img, x as u32, y as u32, w as u32, h as u32).to_image();
     let part = imageops::resize(&part, wide, H, FilterType::Lanczos3);
     let mut img = with_sky_beside(part, left, right);
+    cut.mend.iter().for_each(|m| mend(&mut img, *m));
     let mut sum = 0.0;
     for p in img.pixels_mut() {
         let c = p.0.map(f64::from);
@@ -333,6 +337,28 @@ fn cut_out(scan: &Path, cut: &Cut) -> (RgbImage, f64) {
     (img, (DEPTH / mean).clamp(0.3, 0.8))
 }
 
+/// Lays what stands around the second place over the disc around the first, with a soft edge
+fn mend(img: &mut RgbImage, [x, y, r, from_x, from_y]: [f64; 5]) {
+    let whole = img.clone();
+    let reach = r as i32;
+    for dy in -reach..=reach {
+        for dx in -reach..=reach {
+            let t = ((r - f64::from(dx).hypot(f64::from(dy))) / (0.4 * r)).clamp(0.0, 1.0);
+            let at = |x: f64, y: f64| {
+                let [x, y] = [x as i32 + dx, y as i32 + dy];
+                (
+                    x.clamp(0, W as i32 - 1) as u32,
+                    y.clamp(0, H as i32 - 1) as u32,
+                )
+            };
+            let (to, from) = (at(x, y), at(from_x, from_y));
+            let [old, new] = [to, from].map(|(x, y)| whole.get_pixel(x, y).0.map(f64::from));
+            let c = [0, 1, 2].map(|k| (old[k] + (new[k] - old[k]) * t).round() as u8);
+            img.put_pixel(to.0, to.1, Rgb(c));
+        }
+    }
+}
+
 /// Over how many pixels a picture passes into the plain sky beside it
 const SEAM: u32 = 60;
 
@@ -343,42 +369,40 @@ fn with_sky_beside(part: RgbImage, left: u32, right: u32) -> RgbImage {
     }
     let last = part.width() - 1;
     let sides = [
-        (left > 0).then(|| plain_sky(&part, 0)),
-        (right > 0).then(|| plain_sky(&part, last + 1 - SEAM)),
+        (left > 0).then(|| bare_sky(&part, 0)),
+        (right > 0).then(|| bare_sky(&part, last + 1 - SEAM)),
     ];
     RgbImage::from_fn(W, H, |px, y| {
         let inside = f64::from(px) - f64::from(left);
         let at = inside.clamp(0.0, f64::from(last));
-        let mut c = part.get_pixel(at as u32, y).0.map(f64::from);
+        let mut c = part.get_pixel(at as u32, y).0;
         for (sky, depth) in sides.iter().zip([inside, f64::from(last) - inside]) {
-            if let Some(sky) = sky {
-                let t = (depth / f64::from(SEAM)).clamp(0.0, 1.0);
-                let t = t * t * (3.0 - 2.0 * t);
-                c = [0, 1, 2].map(|k| sky[k][y as usize] * (1.0 - t) + c[k] * t);
+            // The nearer to the sky beside it, the more of its points are of that sky
+            if let Some(sky) = sky
+                && tone::chance(px, y, 3) >= depth / f64::from(SEAM)
+            {
+                let row = f64::from(y) + (tone::chance(px, y, 4) - 0.5) * 80.0;
+                let row = &sky[row.clamp(0.0, f64::from(H - 1)) as usize];
+                c = row[(tone::chance(px, y, 5) * (row.len() - 1) as f64) as usize];
             }
         }
-        // Rounded up or down by chance, so that no step shows where the sheet has its own grain
-        let up = tone::chance(px, y, 3);
-        Rgb(c.map(|v| (v + up) as u8))
+        Rgb(c)
     })
 }
 
-/// The bare sky of every line in the strip of a picture that begins at `from`: the mean of what
-/// stands there without its stars, calmed along the height
-fn plain_sky(part: &RgbImage, from: u32) -> [Vec<f64>; 3] {
-    [0, 1, 2].map(|k| {
-        let lines: Vec<f64> = (0..H)
-            .map(|y| {
-                let mut line: Vec<u8> = (from..from + SEAM)
-                    .map(|x| part.get_pixel(x, y).0[k])
-                    .collect();
-                line.sort_unstable();
-                let bare = &line[line.len() / 5..line.len() * 3 / 5];
-                bare.iter().map(|v| f64::from(*v)).sum::<f64>() / bare.len() as f64
-            })
-            .collect();
-        window_mean(&lines, 1, H as usize, 50)
-    })
+/// The points of the bare sky of every line in the strip of a picture that begins at `from`, those of
+/// the stars left out: strewn anew they give a sky with the grain of the sheet and nothing drawn on it
+fn bare_sky(part: &RgbImage, from: u32) -> Vec<Vec<[u8; 3]>> {
+    (0..H)
+        .map(|y| {
+            let mut line: Vec<[u8; 3]> = (from..from + SEAM)
+                .map(|x| part.get_pixel(x, y).0)
+                .collect();
+            line.sort_by_key(|c| c.iter().map(|v| u32::from(*v)).sum::<u32>());
+            line.truncate(line.len() * 9 / 10);
+            line
+        })
+        .collect()
 }
 
 /// The plate of an album: the picture itself, filling the screen, greyed a little and darkened

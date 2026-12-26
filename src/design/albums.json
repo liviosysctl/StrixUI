@@ -445,8 +445,8 @@
       0.6,
       0.2
      ],
-     "accent": "#6fc4b8",
-     "second": "#e07a52"
+     "accent": "#62c6b6",
+     "second": "#e5764a"
     },
     {
      "id": "eclipse",
@@ -466,8 +466,9 @@
      ],
      "smooth": 0.0006,
      "tone": {
-      "black": 0.08,
-      "depth": 0.15
+      "black": 0.09,
+      "depth": 0.15,
+      "saturation": 1.6
      },
      "lens": [
       0.5,
@@ -477,8 +478,8 @@
       0.5,
       0.5
      ],
-     "accent": "#a9c0a4",
-     "second": "#d58a80"
+     "accent": "#b4cbb0",
+     "second": "#de8a86"
     },
     {
      "id": "comet",
@@ -499,7 +500,8 @@
      "smooth": 0.0006,
      "tone": {
       "black": 0.09,
-      "depth": 0.11
+      "depth": 0.115,
+      "saturation": 2
      },
      "lens": [
       0.5,
@@ -509,8 +511,8 @@
       0.75,
       0.5
      ],
-     "accent": "#8fa9cf",
-     "second": "#d9b36c"
+     "accent": "#8fadd9",
+     "second": "#e0bb70"
     },
     {
      "id": "moonlight",
@@ -543,8 +545,8 @@
       0.4,
       0.3
      ],
-     "accent": "#e8764a",
-     "second": "#a7b4b0"
+     "accent": "#f0704a",
+     "second": "#a9b9b4"
     },
     {
      "id": "aurora",
@@ -576,8 +578,8 @@
       0.5,
       0.75
      ],
-     "accent": "#d98f7f",
-     "second": "#9dbcab"
+     "accent": "#e0907f",
+     "second": "#9cc3a5"
     },
     {
      "id": "saturn",
@@ -612,8 +614,8 @@
       0.5,
       0.5
      ],
-     "accent": "#d9c28e",
-     "second": "#93a3b8"
+     "accent": "#d8c593",
+     "second": "#8fa3c0"
     },
     {
      "id": "milky-way",
@@ -631,10 +633,20 @@
       0.5,
       1
      ],
+     "mend": [
+      [
+       1741,
+       976,
+       90,
+       1741,
+       1126
+      ]
+     ],
      "smooth": 0.0006,
      "tone": {
       "black": 0.11,
-      "depth": 0.11
+      "depth": 0.12,
+      "saturation": 1.9
      },
      "lens": [
       0.5,
@@ -644,8 +656,8 @@
       0.5,
       0.4
      ],
-     "accent": "#86b7b2",
-     "second": "#cfc6a2"
+     "accent": "#7fb6cf",
+     "second": "#d6c8a0"
     },
     {
      "id": "moon",
@@ -667,10 +679,28 @@
       0.3,
       0.06
      ],
+     "mend": [
+      [
+       818,
+       130,
+       48,
+       900,
+       60
+      ],
+      [
+       834,
+       256,
+       24,
+       900,
+       60
+      ]
+     ],
      "smooth": 0.0006,
      "tone": {
-      "black": 0.045,
-      "depth": 0.12
+      "black": 0.052,
+      "depth": 0.12,
+      "contrast": 0.85,
+      "saturation": 1.3
      },
      "lens": [
       0.5,
@@ -680,8 +710,8 @@
       0.62,
       0.35
      ],
-     "accent": "#c9784f",
-     "second": "#d8cbb0"
+     "accent": "#cf8450",
+     "second": "#ddd0b2"
     },
     {
      "id": "flames",
@@ -699,10 +729,11 @@
       0.5,
       0.3
      ],
-     "smooth": 0.0006,
+     "smooth": 0.0001,
      "tone": {
-      "black": 0.14,
-      "depth": 0.13,
+      "black": 0.12,
+      "depth": 0.16,
+      "contrast": 1.15,
       "saturation": 1.15
      },
      "lens": [
@@ -713,8 +744,8 @@
       0.5,
       0.9
      ],
-     "accent": "#f08a5c",
-     "second": "#c98f9b"
+     "accent": "#ee7f86",
+     "second": "#c9a27c"
     },
     {
      "id": "orion",
@@ -723,19 +754,20 @@
      "credit": "Étienne Léopold Trouvelot, The Great Nebula in Orion, from a study made in the years 1875 to 1876, plate XV of The Trouvelot Astronomical Drawings, chromolithograph, Charles Scribner's Sons, New York, 1882. The New York Public Library, Rare Book Division, public domain",
      "source": "commons:Trouvelot-_The_great_nebula_in_Orion_-_1875.jpg",
      "crop": [
-      0.07,
-      0.077,
-      0.934,
+      0.2,
+      0.16,
+      0.87,
       0.9
      ],
      "anchor": [
       0.5,
-      0.6
+      0.7
      ],
      "smooth": 0.0006,
      "tone": {
-      "black": 0.09,
-      "depth": 0.085
+      "black": 0.1,
+      "depth": 0.09,
+      "saturation": 1.9
      },
      "lens": [
       0.5,
@@ -745,8 +777,8 @@
       0.55,
       0.55
      ],
-     "accent": "#9ab8a0",
-     "second": "#b9a7c9"
+     "accent": "#a6c0a4",
+     "second": "#c3a6cf"
     },
     {
      "id": "meteors",
@@ -777,8 +809,8 @@
       0.5,
       0.2
      ],
-     "accent": "#d8b98a",
-     "second": "#8fb3ad"
+     "accent": "#e0bd7c",
+     "second": "#8fb9c9"
     },
     {
      "id": "crater",
