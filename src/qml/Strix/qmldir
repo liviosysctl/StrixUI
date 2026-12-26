@@ -117,3 +117,4 @@ Raised 1.0 Raised.qml
 internal Ray Ray.qml
 internal ButtonFace ButtonFace.qml
 internal ButtonWords ButtonWords.qml
+BinButton 1.0 BinButton.qml
