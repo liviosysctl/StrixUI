@@ -23,8 +23,9 @@ pub fn min(x: f64) -> String {
     }
 }
 
-/// The light of every hour as the picture tints it: ink on the grounds, and what is written on it
-fn lights(t: &Tokens, tint: f64) -> Vec<(String, String, f64, f64)> {
+/// The light of every hour as the picture tints it, and `glow`, the plate of what is chosen, further into its
+/// colour: ink on the grounds, and what is written on it
+fn lights(t: &Tokens, tint: f64, glow: f64) -> Vec<(String, String, f64, f64)> {
     let mut rows = Vec::new();
     for name in LIGHTS {
         let light = mix(get(t, name), get(t, "accent-text"), tint);
@@ -34,19 +35,22 @@ fn lights(t: &Tokens, tint: f64) -> Vec<(String, String, f64, f64)> {
         }
         let r = contrast(get(t, "on-light"), &light);
         rows.push(("on-light".into(), format!("tinted {name}"), r, 4.5));
+        let plate = mix(&light, get(t, "accent-text"), glow);
+        let r = contrast(get(t, "on-light"), &plate);
+        rows.push(("on-light".into(), format!("glow of {name}"), r, 4.5));
     }
     rows
 }
 
 /// Prints a line for every plate and variant and every row that fails; returns the number of failures.
-/// `tint` is how far the picture pulls the light of the sky
-pub fn albums(albums: &Albums, p: &Palette, tint: f64) -> usize {
+/// `tint` is how far the picture pulls the light of the sky, `glow` how much further that of a chosen plate
+pub fn albums(albums: &Albums, p: &Palette, tint: f64, glow: f64) -> usize {
     let mut fails = 0;
     for (album, plate) in albums.plates() {
         for variant in Variant::ALL {
             let t = themes::colours(p, &plate.look, variant);
             let mut rows = themes::checks(&t);
-            rows.extend(lights(&t, tint));
+            rows.extend(lights(&t, tint, glow));
             let lowest = rows
                 .iter()
                 .min_by(|a, b| (a.2 / a.3).total_cmp(&(b.2 / b.3)))
