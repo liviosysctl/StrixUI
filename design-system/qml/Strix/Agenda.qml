@@ -65,7 +65,7 @@ Item {
                             Item {
                                 width: day.width
                                 height: Theme.space3
-                                Label { x: Theme.space2; width: 44; anchors.verticalCenter: parent.verticalCenter; text: root.now; font.family: Theme.mono; font.pixelSize: 11; font.weight: Font.Medium; color: Theme.accentText }
+                                Label { x: Theme.space2; width: 44; anchors.verticalCenter: parent.verticalCenter; text: root.now; textStyle: "micro"; color: Theme.accentText }
                                 Rectangle { x: Theme.space2 + 44 + Theme.space2; width: parent.width - x - Theme.space2; height: Theme.lineHair; anchors.verticalCenter: parent.verticalCenter; color: Theme.accent }
                                 Rectangle { x: Theme.space2 + 44 + Theme.space2 - 3; width: 5; height: 5; radius: 2.5; anchors.verticalCenter: parent.verticalCenter; color: Theme.accent }
                             }

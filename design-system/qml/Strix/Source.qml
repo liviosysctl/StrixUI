@@ -42,5 +42,5 @@ Row {
         color: root.ink
         anchors.verticalCenter: parent.verticalCenter
     }
-    Label { visible: root.status !== "live"; text: root.time; textStyle: "code"; font.pixelSize: 12; color: Theme.textFaint; anchors.verticalCenter: parent.verticalCenter }
+    Label { visible: root.status !== "live"; text: root.time; textStyle: "micro"; color: Theme.textFaint; anchors.verticalCenter: parent.verticalCenter }
 }

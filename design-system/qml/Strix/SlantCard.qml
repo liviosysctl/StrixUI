@@ -1,6 +1,6 @@
 // The tall slanted card of the theme picker: the plate of an album cut as a parallelogram with
-// rounded corners. selected: it comes to full light and shows the name in serif italic with a
-// caption, and the lens where it would stand on the desktop.
+// rounded corners. selected: it comes to full light and shows the name with a caption, and the lens
+// where it would stand on the desktop.
 // lift, from 0 to 1, is how far it has widened into the chosen card. It follows `selected` at once;
 // a carousel binds it to its own position, so all its cards move as one however fast it is turned.
 import QtQuick

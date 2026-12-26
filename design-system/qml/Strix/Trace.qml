@@ -42,7 +42,7 @@ Item {
     Rectangle { y: root.height - 1; width: root.width; height: Theme.lineHair; color: Theme.alpha(root.color, 0.18) }
 
     Repeater {
-        model: root.hatched ? Math.floor(root.width / Theme.hatch) + 1 : 0
+        model: root.hatched ? Math.max(0, Math.floor(root.width / Theme.hatch) + 1) : 0
         Rectangle {
             required property int index
             readonly property real v: root.at(root.width - index * Theme.hatch)

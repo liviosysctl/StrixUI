@@ -8,7 +8,7 @@ import Strix
 Rectangle {
     id: board
 
-    width: 1280
+    width: 1360
     height: picker.y + picker.height + 40
     color: Theme.background
 
@@ -19,23 +19,27 @@ Rectangle {
 
     component Caption: Label { textStyle: "caption"; color: Theme.textMuted }
 
-    Wallpaper { x: 880; y: 0; width: 400; height: 300; dim: true }
+    // The moon of a clear night, up on the left: everything on the board stands in its light
+    Binding { target: Theme; property: "sky"; value: ({ sun: { x: 0.8, y: 1.2, alt: -40 }, moon: { x: 0.41, y: 0.18, alt: 50, lit: 0.93 } }) }
+
+    Wallpaper { x: 928; y: 0; width: 432; height: 300; dim: true }
     Column {
-        x: 900; y: 20
+        x: 952; y: 20
         spacing: 6
         Wordmark { }
         Plate { width: 360; wrapMode: Text.WordWrap; text: Theme.plateCaption }
     }
 
     Row {
+        id: controls
         x: 32
         y: 28
-        spacing: 48
+        spacing: 56
 
         // ------------------------------------------------------------ column 1
         Column {
             spacing: 18
-            width: 320
+            width: 360
 
             Caption { text: "Buttons" }
             Row {
@@ -74,12 +78,20 @@ Rectangle {
             }
             Segmented { model: ["Dark", { text: "Light", enabled: false }, "Auto"]; currentIndex: 0 }
             Slider { width: 280; iconName: "volume-2"; value: 0.62 }
+
+            Caption { text: "The light of the sky" }
+            Row {
+                spacing: 14
+                Repeater { model: [0, 0.25, 0.5, 0.75, 1]; Phase { required property real modelData; width: 28; height: 28; full: modelData } }
+            }
+            Ruler { width: 320; low: 0.25; high: 0.7; two: 1 }
+            Ticker { textStyle: "clock"; text: "21:40"; layer.enabled: true; layer.effect: Letters { at: Qt.point(0.2, 0.7) } }
         }
 
         // ------------------------------------------------------------ column 2
         Column {
             spacing: 18
-            width: 320
+            width: 424
 
             Caption { text: "Progress" }
             ProgressBar { width: 300; value: 0.62; label: "Downloading"; valueText: "62%" }
@@ -104,27 +116,27 @@ Rectangle {
 
             Caption { text: "List" }
             Item {
-                width: 320
+                width: 400
                 height: rows.height
                 Glide { target: first }
                 Column {
                     id: rows
-                    width: 320
-                    ListRow { id: first; width: 320; text: "Ghostty"; iconName: "terminal"; detail: "Super Return"; selected: true; glide: true }
-                    ListRow { width: 320; text: "Files"; iconName: "folder"; detail: "Super E"; glide: true }
-                    ListRow { width: 320; text: "Settings"; iconName: "settings"; glide: true; Entrance { delay: Theme.stagger } }
+                    width: 400
+                    ListRow { id: first; width: 400; text: "Ghostty"; iconName: "terminal"; detail: "Super Return"; selected: true; glide: true }
+                    ListRow { width: 400; text: "Files"; iconName: "folder"; detail: "Super E"; glide: true }
+                    ListRow { width: 400; text: "Settings"; iconName: "settings"; glide: true; Entrance { delay: Theme.stagger } }
                 }
             }
 
             Caption { text: "Search" }
             Surface {
-                width: 320
-                height: 92
+                width: 424
+                height: 96
                 elevation: "panel"
                 Column {
                     x: 4; y: 6
-                    SearchHit { width: 312; text: "Theme picker"; iconName: "palette"; hits: [0, 1, 2, 3, 4]; path: ["Style", "Theme"]; keys: "Super G"; selected: true }
-                    SearchHit { width: 312; text: "strix-theme set janus"; kind: "command"; iconName: "square-terminal"; path: ["Command"] }
+                    SearchHit { width: 416; text: "Theme picker"; iconName: "palette"; hits: [0, 1, 2, 3, 4]; path: ["Style", "Theme"]; keys: "Super G"; selected: true }
+                    SearchHit { width: 416; text: "strix-theme set janus"; kind: "command"; iconName: "square-terminal"; path: ["Command"] }
                 }
             }
         }
@@ -148,8 +160,9 @@ Rectangle {
     }
 
     Row {
+        id: larger
         x: 32
-        y: 880
+        y: controls.y + controls.height + 40
         spacing: 32
 
         Column {
@@ -213,24 +226,24 @@ Rectangle {
                     ListRow { width: parent.width; text: "Headset" }
                 }
             }
-            HotkeyRow { width: 480; action: "Theme picker"; target: "Themes and wallpapers"; keys: "Super G"; tail: "reset" }
+            HotkeyRow { width: 440; action: "Theme picker"; target: "Themes and wallpapers"; keys: "Super G"; tail: "reset" }
         }
     }
 
     // ------------------------------------------------------------ patterns: one component for each job of an app
-    Rectangle { x: 32; y: 1300; width: 1216; height: Theme.lineHair; color: Theme.border }
+    Rectangle { x: 32; y: larger.y + larger.height + 32; width: 1296; height: Theme.lineHair; color: Theme.border }
     Column {
         id: patterns
         x: 32
-        y: 1324
+        y: larger.y + larger.height + 56
         spacing: 32
 
         Row {
-            spacing: 40
+            spacing: 60
 
             Column {
                 spacing: 14
-                width: 520
+                width: 540
 
                 Caption { text: "Table" }
                 Table {
@@ -337,8 +350,8 @@ Rectangle {
             spacing: 14
             Caption { text: "Log stream" }
             LogStream {
-                width: 1216
-                height: 200
+                width: 1296
+                height: 220
                 title: "git-01, journal"
                 lines: ListModel {
                     ListElement { time: "11:41:52"; host: "forgejo"; level: "info"; text: "Mirror of strix-plan updated, 3 commits" }
@@ -353,13 +366,13 @@ Rectangle {
     }
 
     // ------------------------------------------------------------ the desktop: plate, lens, widgets on their grid
-    Rectangle { x: 32; y: patterns.y + patterns.height + 28; width: 1216; height: Theme.lineHair; color: Theme.border }
+    Rectangle { x: 32; y: patterns.y + patterns.height + 28; width: 1296; height: Theme.lineHair; color: Theme.border }
     Caption { x: 32; y: patterns.y + patterns.height + 44; text: "Desktop: the plate, the lens and the widgets on their grid, while they are arranged: a dial, a load, a battery, a signal, a cover" }
     Item {
         id: desk
         x: 32
         y: patterns.y + patterns.height + 72
-        width: 1216
+        width: 1296
         height: 696
         clip: true
         Wallpaper { id: wall; anchors.fill: parent }
@@ -457,7 +470,7 @@ Rectangle {
         id: picker
         x: 32
         y: desk.y + desk.height + 28
-        width: 1216
+        width: 1296
         height: 660
         clip: true
         Wallpaper { anchors.fill: parent; dim: true }

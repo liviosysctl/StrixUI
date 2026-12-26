@@ -15,7 +15,7 @@ Item {
     property bool rising: true
 
     readonly property var s: Theme.styles[textStyle] || Theme.styles.body
-    /// A large serif sets its first line in a box taller than its line height: the ticker keeps to
+    /// A large face sets its first line in a box taller than its line height: the ticker keeps to
     /// the line height, with the figures in its middle, so stacked tickers sit as close as lines do
     readonly property real rest: (s.lineHeight - now.implicitHeight) / 2
 

@@ -137,13 +137,16 @@ Surface {
 
     Rectangle {
         visible: root.urgency === "critical"
+        // Between the bends of the corners
+        readonly property real run: root.width - 2 * root.radius
+        x: root.radius
         anchors.bottom: parent.bottom
-        height: Theme.lineHair
+        height: Theme.lineBold
         color: Theme.accent
-        width: parent.width
+        width: run
         NumberAnimation on width {
             running: root.urgency === "critical" && root.visible
-            from: root.width
+            from: root.width - 2 * root.radius
             to: 0
             duration: root.timeout
         }

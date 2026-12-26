@@ -1,7 +1,7 @@
 // One number that matters, with its line over the last hour:
 //   Metric { label: "Memory, ai-01"; value: "13.1"; unit: "GiB"; values: [9.8, 10.2, 11.0, 12.4, 13.1]; limit: 12
 //            warning: true; note: "Over 12 GiB for 9 minutes" }
-// The value is mono and the line stays muted; warning turns line and note to the warning colour, and the note says it
+// The line stays muted; warning turns line and note to the warning colour, and the note says it
 // in words. The line draws itself in when the metric appears.
 import QtQuick
 import QtQuick.Shapes
@@ -33,8 +33,8 @@ Item {
         id: figure
         y: head.height + 2
         spacing: 3
-        Label { id: big; text: root.value; font.family: Theme.mono; font.pixelSize: 22; font.weight: Font.Medium; color: Theme.text }
-        Label { text: root.unit; textStyle: "code"; color: Theme.textMuted; anchors.baseline: big.baseline }
+        Label { id: big; text: root.value; textStyle: "subtitle" }
+        Label { text: root.unit; textStyle: "caption"; color: Theme.textMuted; anchors.baseline: big.baseline }
     }
     Item {
         id: spark

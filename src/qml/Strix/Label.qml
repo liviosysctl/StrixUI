@@ -2,7 +2,8 @@
 import QtQuick
 
 Text {
-    /// body, label, value, heading, caption, micro, clock (mono); title-lg, title, subtitle, aside, motto, display, emblem (serif)
+    /// To read: body, label, value, heading, caption, micro, motto, code. Large (Theme.serif): display, clock, emblem,
+    /// title-lg, title, subtitle, aside
     property string textStyle: "body"
     readonly property var s: Theme.styles[textStyle] || Theme.styles.body
 

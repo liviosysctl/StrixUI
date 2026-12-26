@@ -65,8 +65,7 @@ Rectangle {
                 visible: root.pending && root.seconds > 0
                 anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                 text: Math.floor(root.remaining / 60) + ":" + String(root.remaining % 60).padStart(2, "0") + " left"
-                textStyle: "code"
-                font.pixelSize: 12
+                textStyle: "micro"
                 color: Theme.textMuted
             }
         }
@@ -97,9 +96,12 @@ Rectangle {
     }
 
     Rectangle {
+        // Between the bends of the corners
+        readonly property real run: parent.width - 2 * root.radius
+        x: root.radius
         anchors.bottom: parent.bottom
         height: Theme.lineBold
-        width: root.seconds > 0 ? parent.width * root.remaining / root.seconds : parent.width
+        width: root.seconds > 0 ? run * root.remaining / root.seconds : run
         color: Theme.accent
         opacity: root.pending ? 1 : 0
         Behavior on width { NumberAnimation { duration: Theme.durSlow } }

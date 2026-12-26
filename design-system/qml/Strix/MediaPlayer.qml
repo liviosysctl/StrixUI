@@ -1,4 +1,4 @@
-// What is playing: cover, title in serif italic, artist, the three controls and the position.
+// What is playing: cover, title, artist, the three controls and the position.
 // With Quickshell, bind it to Mpris.players (Quickshell.Services.Mpris).
 import QtQuick
 

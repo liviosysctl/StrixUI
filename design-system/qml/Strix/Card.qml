@@ -1,4 +1,4 @@
-// A framed block with a serif title and one line of text. interactive: it lights up under the pointer
+// A framed block with a large title and one line of text. interactive: it lights up under the pointer
 // where it stands, a band of light following the pointer across it. It is a well on the plate it
 // stands on, not a plate of its own.
 import QtQuick

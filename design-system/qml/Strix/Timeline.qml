@@ -63,7 +63,7 @@ Item {
                             color: Theme.textMuted
                             wrapMode: Text.WordWrap
                         }
-                        Label { id: when; anchors.right: parent.right; text: entry.modelData.time ?? ""; textStyle: "code"; font.pixelSize: 12; color: Theme.textFaint }
+                        Label { id: when; anchors.right: parent.right; text: entry.modelData.time ?? ""; textStyle: "micro"; color: Theme.textFaint }
                     }
                     Rectangle {
                         visible: entry.kind === "comment" && (entry.modelData.body ?? "") !== ""

@@ -63,7 +63,7 @@ T.ItemDelegate {
             spacing: Theme.space2
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
             Label { visible: control.enterText !== "" && control.selected; text: control.enterText; textStyle: "micro"; color: Theme.textMuted; anchors.verticalCenter: parent.verticalCenter }
-            KeyCaps { id: caps; keys: control.keys; ink: Theme.textFaint; anchors.verticalCenter: parent.verticalCenter }
+            KeyCaps { id: caps; keys: control.keys; ink: control.selected ? Theme.text : Theme.textFaint; anchors.verticalCenter: parent.verticalCenter }
         }
     }
 

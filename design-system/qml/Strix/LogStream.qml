@@ -48,17 +48,17 @@ Rectangle {
         Rectangle {
             anchors { right: parent.right; rightMargin: Theme.space1; verticalCenter: parent.verticalCenter }
             width: 200
-            height: 24
+            height: 28
             radius: Theme.radiusSm
             color: Theme.surfaceSunken
             border.width: Theme.lineHair
             border.color: search.activeFocus ? Theme.focus : Theme.border
-            Icon { id: lens; x: Theme.space2; anchors.verticalCenter: parent.verticalCenter; name: "search"; size: 13; color: Theme.textFaint }
+            Icon { id: lens; x: Theme.space2; anchors.verticalCenter: parent.verticalCenter; name: "search"; size: 14; color: Theme.textFaint }
             TextInput {
                 id: search
                 anchors { left: lens.right; leftMargin: Theme.space1; right: parent.right; rightMargin: Theme.space2; verticalCenter: parent.verticalCenter }
                 font.family: Theme.sans
-                font.pixelSize: 12
+                font.pixelSize: Theme.styles.caption.pixelSize
                 color: Theme.text
                 selectionColor: Theme.termSelection
                 clip: true
