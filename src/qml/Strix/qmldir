@@ -113,3 +113,4 @@ Select 1.0 Select.qml
 FileTree 1.0 FileTree.qml
 Diff 1.0 Diff.qml
 CommitLine 1.0 CommitLine.qml
+Gauge 1.0 Gauge.qml
