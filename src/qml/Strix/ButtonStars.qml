@@ -38,7 +38,8 @@ ButtonFace {
         // It comes nearer, and pressed it goes back
         scale: Theme.reducedMotion ? 1 : 1 + 0.08 * face.up * (1 - face.push)
 
-        Loop { id: round; duration: 2 * Theme.durLoop }
+        // It goes round only while the button is meant
+        Loop { id: round; running: face.awake; duration: 2 * Theme.durLoop }
         ShaderEffect {
             anchors.fill: parent
             anchors.margins: -air
