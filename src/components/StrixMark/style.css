@@ -1,0 +1,6 @@
+.marks { color: var(--light, var(--text)); display: flex; align-items: center; gap: var(--space-5); }
+.marks i { display: block; line-height: 0; flex: none; }
+.marks svg { width: 100%; height: auto; }
+.signs { flex-wrap: wrap; gap: var(--space-4) var(--space-3); }
+.signs span { display: grid; grid-template-columns: 44px 1fr; align-items: end; gap: var(--space-1); width: 104px; }
+.signs b { grid-column: 1 / 3; font-weight: inherit; }

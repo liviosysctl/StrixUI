@@ -66,6 +66,12 @@
   "height": 130
  },
  {
+  "name": "StrixMark",
+  "kind": "component",
+  "group": "Feedback",
+  "height": 520
+ },
+ {
   "name": "Badge",
   "kind": "component",
   "group": "Feedback",

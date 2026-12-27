@@ -124,7 +124,12 @@ What it costs: the cut of Engrave is a shader on the graphics card (`engrave.fra
 | Lock screen | lock | the plate of the machine and its colours; wallpaper dims and softens; the column is cut in from the owl while its parts rise in turn | `dur-reveal`, `dur-slow` | `ease-out` | finishes |
 | Lock screen | unlock | column fades and moves 24px left; wallpaper sharpens | `dur-slow`, `dur-reveal` | `ease-in`, `ease-out` | finishes |
 | Lock screen | wrong password | field shakes; message appears | `dur-slow` | `ease-out` | restarts |
-| Owl on the lock screen | after the column arrives, then every 6 to 12 s, and at a wrong password | blinks: half closed, closed, half closed | 40ms, `dur-instant` + 40ms, 40ms | steps | finishes |
+| Owl on the lock screen | after the column arrives, then every 6 to 12 s, and at a wrong password | both lids close and open; at a wrong password the beak turns red | 40ms, `dur-instant` + 40ms, 40ms; the beak `dur-fast` | steps | finishes |
+| Owl (`StrixMark`) | how far something is | the line between whole and points moves to the new place; the points stand still and grow or shrink where they are | `dur-slow` | `ease-out` | goes on from where it is |
+| Owl | waiting, nobody knows how long | the line runs to the right, a second one follows it and leaves points behind, and it comes in again from the left | four times `dur-loop`, repeating | slow at both ends | ends its round |
+| Owl | the first start of an app (`once`) | the points grow, the line comes in, the lids open | 1.7 times `dur-loop` | slow at both ends | finishes |
+| Owl | turns into a sign, or a sign into another | its parts move there, never a cross-fade: the beak first, the eyes after it, what grows out of them last. `points`: the line leaves to the left and all of it changes as points. `blink`: the lids close and open as something else | 0.64 times `dur-loop`; `points` 1.07, `blink` 0.71 | a little too far and back | goes on from where it is |
+| Sign | has arrived, or `act()` | its gesture, once: the gear turns, the bell swings, the shackle of the lock snaps in. The thing moves, the eye stays calm | 0.79 times `dur-loop` | each its own | the next change goes on from it |
 | Visualizer | sound | bar heights | `dur-fast` | linear | follows |
 | Cursor in a terminal | idle | blink | 1.1s | steps | none |
 | Badge, count | new number | bumps to 125% and settles | `dur-slow` | `ease-spring` | restarts |
@@ -141,8 +146,8 @@ What it costs: the cut of Engrave is a shader on the graphics card (`engrave.fra
 | Workspace | switch | windows slide sideways 20% with a fade | `dur-slow` | `ease-in-out` | retargets |
 | Special workspace | toggle | slides vertically with a fade | `dur-slow` | `ease-out` | reverses |
 | Shell layers | appear, disappear | fade | `dur-fast` | `ease-out` | reverses |
-| Boot splash | start, shut down | the piece in the accent runs along the line | `dur-loop`, repeating | `ease-in-out` | none |
-| Boot splash owl | start, shut down | fades in, blinks after 1.4s and then every 8s | 0.6s fade, 180ms blink | `ease-out`, steps | none |
+| Boot splash | start | the owl fades in all in points, and the line between whole and points moves as far as the start is | 0.5s fade, then with the start | `ease-out` | none |
+| Boot splash | shut down | the owl closes its lids | 0.4s | steps | none |
 
 ## Symbols
 

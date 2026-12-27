@@ -44,6 +44,10 @@
    "Ring",
    "Ring { value: 0.24; label: \"RAM\" }"
   ],
+  "StrixMark": [
+   "StrixMark, WaitOwl",
+   "StrixMark { width: 44 }\nStrixMark { width: 64; height: 64; sign: \"update\"; progress: update.part }\nStrixMark { width: 200; waiting: !app.ready }\nWaitOwl { once: true; onDone: window.enter() }"
+  ],
   "Badge": [
    "Badge, Dot",
    "Badge { text: \"3\"; kind: \"count\" }\nDot { live: true }"

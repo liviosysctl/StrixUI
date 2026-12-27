@@ -1,7 +1,10 @@
-
 .splash { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.splash .owl { position: relative; width: 160px; height: 100px; margin-bottom: var(--space-5); color: var(--light, var(--text)); overflow: hidden; --at: 0.5; }
+.splash .owl i { position: absolute; left: 0; top: -30px; width: 160px; line-height: 0; }
+.splash .owl svg { width: 100%; height: auto; }
+.splash .whole { clip-path: inset(0 calc(100% - 100% * var(--at)) 0 0); }
+.splash .points { clip-path: inset(0 0 0 calc(100% * var(--at))); }
+.splash[data-state="off"] .whole, .splash[data-state="off"] .points, .splash:not([data-state="off"]) .asleep { display: none; }
 .splash .slot { height: 60px; margin-top: 36px; display: flex; flex-direction: column; align-items: center; }
 .splash[data-state="boot"] #pass, .splash[data-state="off"] #pass { display: none; }
-.splash[data-state="pass"] #run, .splash[data-state="wrong"] #run { display: none; }
-.splash #run { width: 180px; }
 .splash .k-help { text-align: center; }

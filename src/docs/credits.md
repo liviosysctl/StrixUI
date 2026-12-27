@@ -33,7 +33,6 @@ Some effects of StrixUI follow an element from [Uiverse.io](https://uiverse.io):
 | `WaitBars` | [silent-lion-21](https://uiverse.io/aryamitra06/silent-lion-21) | Copyright (c) aryamitra06 (Aryamitra Chaudhuri) |
 | `WaitCells` | [ugly-shrimp-50](https://uiverse.io/JkHuger/ugly-shrimp-50) | Copyright (c) JkHuger (JkHuger) |
 | `WaitEclipse` | [rare-cow-16](https://uiverse.io/terenceodonoghue/rare-cow-16) | Copyright (c) terenceodonoghue (Terence O'Donoghue) |
-| `WaitOwl` | [pretty-treefrog-77](https://uiverse.io/SelfMadeSystem/pretty-treefrog-77) | Copyright (c) SelfMadeSystem (SelfMadeSystem) |
 | `WaitRaised` | [slimy-gecko-94](https://uiverse.io/gogo_3618/slimy-gecko-94) | Copyright (c) gogo_3618 (HACKER) |
 | `WaitRing` | [lucky-falcon-75](https://uiverse.io/xXJollyHAKERXx/lucky-falcon-75) | Copyright (c) xXJollyHAKERXx |
 | `WaitWell` | [polite-earwig-72](https://uiverse.io/elijahgummer/polite-earwig-72) | Copyright (c) elijahgummer (Elijah W Gummer) |

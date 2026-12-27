@@ -9,7 +9,7 @@ Every own program of Strix has its back end in Rust and its front end in Quicksh
 | Theme engine | none | Rust (`strix-theme`) | `themes/<album>/theme.toml`, one per album, and `albums.json` |
 | Compositor | Hyprland | | Window geometry, `border-active` and the animation block in the Motion section |
 | Terminal | Ghostty | | `term-` colours, `mono` at 13px with 20px line height, a block cursor in `term-cursor`, the plate on the desktop as `background-image` at `background-image-opacity = 0.06`, the prompt `›` in the accent |
-| Boot splash | Plymouth | theme engine | `background`, `text`, `text-muted`, `line`, `accent`, `error`; the wordmark in `display`; the lozenge rule; the running line |
+| Boot splash | Plymouth | theme engine | `background`, `text`, `text-muted`, `line`, `accent`, `error`; the wordmark in `display`; the owl, whole and points cropped against each other (`assets/Logo/strix-owl-whole.svg`, `strix-owl-points.svg`), asleep on the way down |
 | Text installer | console | | `term-` colours with colour 0 as `background` and colour 7 as `term-foreground`; the accent for the current step and the logo, white only for what the person types |
 
 ## Quickshell: the shell and the Linux apps
