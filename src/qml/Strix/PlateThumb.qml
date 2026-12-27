@@ -26,12 +26,13 @@ T.AbstractButton {
             visible: false
             layer.enabled: true
             layer.smooth: true
-            Image { anchors.fill: parent; source: root.source; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize: Qt.size(0, 120) }
+            Image { id: picture; anchors.fill: parent; source: root.source; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize: Qt.size(0, 120) }
         }
         Shape {
             anchors.fill: parent
             preferredRendererType: Shape.CurveRenderer
-            opacity: root.chosen ? 1 : root.hovered ? 0.95 : 0.8
+            // It comes once the picture is there
+            opacity: picture.status !== Image.Ready ? 0 : root.chosen ? 1 : root.hovered ? 0.95 : 0.8
             Behavior on opacity { NumberAnimation { duration: Theme.durFast } }
             ShapePath {
                 fillItem: art

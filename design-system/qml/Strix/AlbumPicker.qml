@@ -26,6 +26,10 @@ FocusScope {
     signal closed()
 
     readonly property int at: Math.max(0, Theme.albumOrder.indexOf(album))
+    /// The card that stands in the middle, in between while the row glides. Every card takes its place and
+    /// its width from this one number, so they move as one however fast one leafs
+    property real place: at
+    Behavior on place { SmoothedAnimation { velocity: -1; duration: Theme.durSlow } }
     readonly property var plates: Theme.albums[album] ? Theme.albums[album].plates : []
     readonly property int plateAt: Math.max(0, plates.findIndex(p => p.id === root.plate))
     readonly property bool inUse: album === Theme.album && plate === Theme.plate
@@ -62,7 +66,7 @@ FocusScope {
     // A press beside the picker closes it. The cards and the tray let a press through to here
     TapHandler { onTapped: at => { if (!root.taken(at.position.x, at.position.y)) root.closed() } }
 
-    // The albums: the row glides so the card that is looked at stands in the middle
+    // The albums: the row glides so the card that is looked at stands in the middle, over the others
     Item {
         id: row
         anchors.horizontalCenter: parent.horizontalCenter
@@ -76,17 +80,17 @@ FocusScope {
                 required property string modelData
                 required property int index
                 readonly property var shown: Theme.plateOf(modelData, index === root.at ? root.plate : modelData === Theme.album ? Theme.plate : "")
-                // Every card before the middle one is narrow, so the place of a card follows from its index
-                x: row.width / 2 - width / 2 + (index - root.at) * (narrow + Theme.space3 - skew) + (index > root.at ? 1 : index < root.at ? -1 : 0) * (wide - narrow) / 2
+                /// How far it stands to the right of the middle, in cards
+                readonly property real off: index - root.place
+                x: (row.width - wide) / 2 + off * (narrow + Theme.space3 - skew) + Math.max(0, Math.min(1, off)) * (wide - narrow)
+                z: lift
+                lift: Math.max(0, 1 - Math.abs(off))
                 anchors.verticalCenter: parent.verticalCenter
                 source: Theme.plateFile(modelData, shown.id)
                 name: Theme.albums[modelData].name
                 caption: Theme.albums[modelData].plates.length + " plates"
                 accent: shown.accent || Theme.accent
                 lens: Theme.lensFollows ? Qt.point(shown.lens[0], shown.lens[1]) : Qt.point(0.5, 0.5)
-                selected: index === root.at
-                Behavior on x { NumberAnimation { duration: Theme.durSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeInOut } }
-                Behavior on lift { NumberAnimation { duration: Theme.durSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeInOut } }
                 onClicked: index === root.at ? root.apply(mapToItem(root, width / 2, height / 2)) : root.look(index)
             }
         }
@@ -107,18 +111,32 @@ FocusScope {
             y: tray.inset
             width: parent.width - 2 * tray.inset
             spacing: Theme.space3
-            Row {
-                spacing: Theme.space2 - 2
+            // The plates of every album are there from the start: none is empty when one leafs to it
+            Item {
+                width: parent.width
                 height: 40 + Theme.space2
                 Repeater {
-                    model: root.plates
-                    PlateThumb {
-                        required property var modelData
-                        source: Theme.plateFile(root.album, modelData.id)
-                        accent: modelData.accent || Theme.accent
-                        chosen: modelData.id === root.plate
-                        current: root.album === Theme.album && modelData.id === Theme.plate
-                        onClicked: root.plate = modelData.id
+                    model: Theme.albumOrder
+                    Row {
+                        id: strip
+                        required property string modelData
+                        readonly property bool shown: modelData === root.album
+                        spacing: Theme.space2 - 2
+                        enabled: shown
+                        opacity: shown ? 1 : 0
+                        visible: opacity > 0
+                        Behavior on opacity { NumberAnimation { duration: Theme.durFast } }
+                        Repeater {
+                            model: Theme.albums[strip.modelData].plates
+                            PlateThumb {
+                                required property var modelData
+                                source: Theme.plateFile(strip.modelData, modelData.id)
+                                accent: modelData.accent || Theme.accent
+                                chosen: strip.shown && modelData.id === root.plate
+                                current: strip.modelData === Theme.album && modelData.id === Theme.plate
+                                onClicked: root.plate = modelData.id
+                            }
+                        }
                     }
                 }
             }
