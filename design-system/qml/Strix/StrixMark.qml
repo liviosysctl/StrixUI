@@ -9,9 +9,9 @@
 // With another `sign` its parts, the eyes, the pupils and the beak, move to where they lie in that one, from wherever
 // they are; then it does its gesture, once. The names of the signs are those of src/logo/signs.json: start, login,
 // locked, terminal, homelab, git, backup, update, settings, search, files, albums, network, music, notifications,
-// passwords and power. Any size: it stands in the middle. The owl alone may lie in a flat place, 1.72 wide to 1 high,
-// a sign needs a square. Up to 28 pixels wide there is no room for points and the right side is a tone, up to 64 the
-// points are coarse. It draws only while something changes.
+// passwords and power. Any size: it stands in the middle. The owl may lie in a flat place, 1.72 wide to 1 high; a sign
+// needs a square, but for start, login and passwords. Up to 28 pixels wide there is no room for points and the right
+// side is a tone, up to 64 the points are coarse. It draws only while something changes.
 import QtQuick
 import QtQuick.Shapes
 import "mark.js" as Mark
