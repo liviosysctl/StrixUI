@@ -334,7 +334,7 @@ pub fn build(src: &Src, out: &Path, albums: &Albums, palette: &tokens::Palette) 
         let html = format!(
             "<!-- @dsCard {attrs} -->\n<!doctype html>\n<html lang=\"en\">\n<head><meta charset=\"utf-8\"><title>{} — preview</title>{style}</head>\n<body>\n{}\n<script>\nKit.hydrate(document);\n{}\n</script>\n</body>\n</html>\n",
             c.name,
-            c.html.trim(),
+            logo::inline(src, c.html.trim()),
             c.js.trim()
         );
         assert!(html.len() < 256_000);

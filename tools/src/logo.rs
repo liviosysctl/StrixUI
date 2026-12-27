@@ -46,6 +46,8 @@ pub fn take(src: &Src, folder: &Path) {
             let v: f64 = c[0].parse().expect("a number");
             format!("{}", (v * 100.0).round() / 100.0)
         });
+        // Without a size of their own some programs show them tiny
+        let svg = svg.replacen("<svg ", r#"<svg width="1000" height="1000" "#, 1);
         write(&logo.join(to), &svg);
     };
     for (there, here) in OWL {
@@ -68,25 +70,11 @@ pub fn take(src: &Src, folder: &Path) {
     println!("src/logo: the owl and {count} signs");
 }
 
-/// A sign without what can be worked out from its paths and without what it does not have
+/// A sign with its exact paths, and without what it does not have
 fn slim(sign: &Value) -> Value {
     let mut out = Map::new();
     for (short, name) in PARTS {
-        // A gear is kept whole and cut by its lid where it is drawn, because it turns below it
-        if sign["gears"].get(short).is_none() {
-            out.insert(name.into(), sign["path"][short].clone());
-        }
-    }
-    if let Some(gears) = sign.get("gears").and_then(Value::as_object) {
-        let mut all = Map::new();
-        for (short, name) in PARTS {
-            if let Some(gear) = gears.get(short) {
-                let mut g = gear["lid"].as_object().expect("a lid").clone();
-                g.insert("d".into(), gear["d"].clone());
-                all.insert(name.into(), Value::Object(g));
-            }
-        }
-        out.insert("gears".into(), Value::Object(all));
+        out.insert(name.into(), sign["path"][short].clone());
     }
     let list = |key: &str| sign[key].as_array().filter(|l| !l.is_empty());
     if let Some(lines) = list("lines") {
@@ -96,15 +84,21 @@ fn slim(sign: &Value) -> Value {
         out.insert("lines".into(), lines.collect());
     }
     if let Some(pieces) = list("pieces") {
-        let pieces = pieces.iter().map(|p| json!({"d": p["d"], "gap": p["gap"]}));
-        out.insert("pieces".into(), pieces.collect());
+        out.insert(
+            "pieces".into(),
+            pieces.iter().map(|p| p["d"].clone()).collect(),
+        );
     }
     if let Some(holes) = list("holes") {
         out.insert("holes".into(), Value::Array(holes.clone()));
     }
-    for key in ["gap", "rightAccent", "ring"] {
-        if sign[key] != json!(0) && sign[key] != json!(false) {
-            out.insert(key.into(), sign[key].clone());
+    for (there, here) in [
+        ("holesGrowFrom", "holesFrom"),
+        ("roomL", "roomLeft"),
+        ("roomB", "roomBeak"),
+    ] {
+        if let Some(value) = sign.get(there).filter(|v| **v != json!(0)) {
+            out.insert(here.into(), value.clone());
         }
     }
     Value::Object(out)
@@ -120,6 +114,24 @@ pub fn write_data(src: &Src, module: &Path) {
             "// The signs of Strix, written from src/logo/signs.json by `cargo strixui build`\n.pragma library\n\nconst SIGNS = {text}\n"
         ),
     );
+}
+
+/// The drawings a preview names as {{mark:strix-owl-mid}} or {{mark:signs/git}}, as elements of the page, so that they
+/// take the colours of the theme it shows
+pub fn inline(src: &Src, html: &str) -> String {
+    let name = Regex::new(r"\{\{mark:([\w/-]+)\}\}").expect("regex");
+    let id = Regex::new(r##"(id="|url\(#)"##).expect("regex");
+    let mut n = 0;
+    name.replace_all(html, |c: &Captures| {
+        n += 1;
+        let svg = read(&src.root.join(format!("logo/{}.svg", &c[1])));
+        id.replace_all(&svg, format!("${{1}}m{n}"))
+            .replacen(r#" width="1000" height="1000""#, "", 1)
+            .replace(BEAK, "var(--accent)")
+            .trim()
+            .to_string()
+    })
+    .into_owned()
 }
 
 /// The colours a drawing is given: the name they add to the file, ink and beak
