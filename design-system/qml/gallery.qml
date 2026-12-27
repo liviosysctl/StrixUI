@@ -365,13 +365,43 @@ Rectangle {
         }
     }
 
-    // ------------------------------------------------------------ the desktop: plate, lens, widgets on their grid
+    // ------------------------------------------------------------ the owl and its signs
     Rectangle { x: 32; y: patterns.y + patterns.height + 28; width: 1296; height: Theme.lineHair; color: Theme.border }
-    Caption { x: 32; y: patterns.y + patterns.height + 44; text: "Desktop: the plate, the lens and the widgets on their grid, while they are arranged: a dial, a load, a battery, a signal, a cover" }
+    Column {
+        id: marks
+        x: 32
+        y: patterns.y + patterns.height + 44
+        spacing: 14
+        Caption { text: "The owl: as it stands, asleep, wide open, something wrong, a third done, and its signs" }
+        Row {
+            spacing: 36
+            StrixMark { width: 200 }
+            StrixMark { width: 96; anchors.verticalCenter: parent.verticalCenter }
+            StrixMark { width: 44; anchors.verticalCenter: parent.verticalCenter }
+            StrixMark { width: 20; anchors.verticalCenter: parent.verticalCenter }
+            StrixMark { width: 96; open: 0; anchors.verticalCenter: parent.verticalCenter }
+            StrixMark { width: 96; wide: 1; anchors.verticalCenter: parent.verticalCenter }
+            StrixMark { width: 96; bad: true; anchors.verticalCenter: parent.verticalCenter }
+            StrixMark { width: 96; progress: 0.33; anchors.verticalCenter: parent.verticalCenter }
+            WaitOwl { width: 96; running: false; anchors.verticalCenter: parent.verticalCenter }
+        }
+        Row {
+            spacing: 32
+            Repeater {
+                model: ["start", "login", "locked", "terminal", "homelab", "git", "backup", "update", "settings", "search", "files", "albums", "network", "music", "notifications", "passwords", "power"]
+                StrixMark { required property string modelData; width: 44; height: 44; sign: modelData }
+            }
+        }
+        Contours { width: 640; height: 260; sign: "search"; title: "Nothing matches"; text: "Another word finds it."; action: "Show all" }
+    }
+
+    // ------------------------------------------------------------ the desktop: plate, lens, widgets on their grid
+    Rectangle { x: 32; y: marks.y + marks.height + 28; width: 1296; height: Theme.lineHair; color: Theme.border }
+    Caption { x: 32; y: marks.y + marks.height + 44; text: "Desktop: the plate, the lens and the widgets on their grid, while they are arranged: a dial, a load, a battery, a signal, a cover" }
     Item {
         id: desk
         x: 32
-        y: patterns.y + patterns.height + 72
+        y: marks.y + marks.height + 72
         width: 1296
         height: 696
         clip: true

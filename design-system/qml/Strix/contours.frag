@@ -1,4 +1,5 @@
-// Lines of height, as on a map: brightest near the light, gone at the lower edge, and dim behind the words.
+// Lines of height, as on a map: brightest near the light, gone at the lower edge and around a sign, and dim behind the
+// words.
 // Compiled with: qsb --qt6 -o contours.frag.qsb contours.frag
 #version 440
 layout(location = 0) in vec2 qt_TexCoord0;
@@ -8,6 +9,7 @@ layout(std140, binding = 0) uniform buf {
     vec2 size;      // in pixels
     vec2 from;      // where the light stands, as shares of the size
     vec4 words;     // the middle of the words and half their size, in pixels
+    vec3 mark;      // the middle of a sign and how far the lines keep away from it, in pixels; 0 without one
     float power;    // how strong it is
     vec4 ink;
 };
@@ -24,6 +26,7 @@ void main() {
     float near = max(0.0, 1.0 - length((uv - from) * vec2(1.15, 1.0)) / 0.95) * (1.0 - max(0.0, uv.y - 0.42) * 1.7) * min(1.0, uv.y / 0.24);
     vec2 w = max(abs(p - words.xy) - words.zw, 0.0);
     near *= 1.0 - 0.62 * exp(-dot(w, w) / 1500.0);
+    if (mark.z > 0.0) near *= smoothstep(mark.z, 1.7 * mark.z, length(p - mark.xy));
     float a = line * smoothstep(0.0, 0.06, near) * (0.05 + 0.66 * near) * power * qt_Opacity;
     fragColor = vec4(ink.rgb * a, a);
 }

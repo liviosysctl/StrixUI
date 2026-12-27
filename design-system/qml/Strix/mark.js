@@ -43,7 +43,7 @@ function flat(path) {
         case "V": to(x, a[0]); break
         case "Q": for (let i = 1; i <= 16; i++) { const t = i / 16, s = 1 - t; to(s * s * x0 + 2 * s * t * a[0] + t * t * a[2], s * s * y0 + 2 * s * t * a[1] + t * t * a[3]) } break
         case "C": for (let i = 1; i <= 32; i++) { const t = i / 32, s = 1 - t, p = s * s * s, q = 3 * s * s * t, r = 3 * s * t * t, z = t * t * t; to(p * x0 + q * a[0] + r * a[2] + z * a[4], p * y0 + q * a[1] + r * a[3] + z * a[5]) } break
-        case "A": arc(a[0], a[3] > 0, a[4] > 0, x0, y0, a[5], a[6], to); break
+        case "A": { const k = a[0] / a[1]; arc(a[0], a[3] > 0, a[4] > 0, x0, y0 * k, a[5], a[6] * k, (u, v) => to(u, v / k)); break }
         }
     }
     // Closed is closed: the first point is not said again
@@ -51,6 +51,7 @@ function flat(path) {
     if (/Z\s*$/.test(path) && Math.abs(first[0] - last[0]) + Math.abs(first[1] - last[1]) < 0.01) line.pop()
     return line
 }
+/// An arc of a circle; one of an ellipse is given as a circle, stretched, and squeezed again by `to`
 function arc(r, large, sweep, x0, y0, x1, y1, to) {
     const dx = (x1 - x0) / 2, dy = (y1 - y0) / 2, half = Math.sqrt(dx * dx + dy * dy)
     r = Math.max(r, half)
@@ -164,7 +165,7 @@ function owl(open, wide) {
     }
     return {
         sharp: { left: eye(-1), leftPupil: pupils.leftPupil, right: eye(1), rightPupil: pupils.rightPupil, beak: pupils.beak },
-        gap: 0, room: 0, fade: 0.66, high: FLAT, lines: [], pieces: [], holes: []
+        roomLeft: 0, roomBeak: 0, fade: 0.66, high: FLAT, lines: [], pieces: [], holes: []
     }
 }
 /// The owl between two forms, when it blinks: its lids shut, its pupils gone below them
@@ -176,14 +177,14 @@ function sign(name) {
     const s = Signs.SIGNS[name]
     if (!s) return null
     if (FORMS[name]) return FORMS[name]
-    const sharp = {}, closed = d => { const line = flat(d); return { line: line, from: s.middle || middle(line) } }
+    const sharp = {}, closed = (d, from) => { const line = flat(d); return { line: line, from: from || middle(line) } }
     for (const part of PARTS) sharp[part] = flat(s[part])
     const low = PARTS.every(part => sharp[part].every(p => Math.abs(p[1] - 100) <= 100 * FLAT + 0.5)) && !s.lines && !s.pieces
     return FORMS[name] = {
-        sharp: sharp, gap: s.gap || 0, room: s.room || 0, fade: 0.52, high: low ? FLAT : 1,
+        sharp: sharp, roomLeft: s.roomLeft || 0, roomBeak: s.roomBeak || 0, fade: 0.52, high: low ? FLAT : 1,
         lines: (s.lines || []).map(l => ({ line: flat(l.d), width: l.width })),
-        pieces: (s.pieces || []).map(d => { const line = flat(d); return { line: line, from: middle(line) } }),
-        holes: (s.holes || []).map(closed)
+        pieces: (s.pieces || []).map(d => closed(d)),
+        holes: (s.holes || []).map(d => closed(d, s.holesFrom))
     }
 }
 function isSign(name) { return !!Signs.SIGNS[name] }
@@ -200,7 +201,7 @@ function parts(of) {
 const WHEN = { beak: [0, 0.72], left: [0.08, 0.84], leftPupil: [0.1, 0.86], right: [0.16, 0.92], rightPupil: [0.18, 0.94] }
 
 /// How a form stands, still
-function still(of) { return { of: of, even: null, gap: of.gap, room: of.room, fade: of.fade, high: of.high, more: [{ of: of, size: 1 }], away: 0 } }
+function still(of) { return { of: of, even: null, roomLeft: of.roomLeft, roomBeak: of.roomBeak, fade: of.fade, high: of.high, more: [{ of: of, size: 1 }], away: 0 } }
 /// How it stands on the way from one state to a form
 function bent(from, to, t) {
     if (t <= 0) return from
@@ -213,7 +214,8 @@ function bent(from, to, t) {
     for (const m of from.more) { if (m.of === to) had = m.size; else more.push({ of: m.of, size: m.size * (1 - inOut(t / 0.5)), act: m.act }) }
     more.push({ of: to, size: mix(had, 1, inOut((t - 0.34) / 0.6)) })
     return {
-        of: null, even: now, gap: mix(from.gap, to.gap, half), room: mix(from.room, to.room, half), fade: mix(from.fade, to.fade, half),
+        of: null, even: now, fade: mix(from.fade, to.fade, half),
+        roomLeft: mix(from.roomLeft, to.roomLeft, half), roomBeak: mix(from.roomBeak, to.roomBeak, half),
         high: mix(from.high, to.high, half), more: more.filter(m => m.size > 0.01), away: 0
     }
 }
@@ -252,19 +254,19 @@ const ACTS = {
     "locked": u => ({ beak: [0, u < 0.4 ? -7 * inOut(u / 0.4) : -7 * (1 - beyond((u - 0.4) / 0.35, 5))] }),
     "terminal": u => ({ beak: (u * 3) % 1 > 0.5 && u < 0.99 ? [0, 0, 0, 173, 149, 0.001] : null }),
     "homelab": u => ({ leftPupil: [look(u) * 5, 0], beak: [0, 0, 0, 114, 66, 1 - 0.75 * hop(u), 1] }),
-    "git": u => ({ beak: [0, u < 0.5 ? -118 * Math.sin(u * Math.PI) : 62 * (1 - beyond((u - 0.5) / 0.5, 0.8))] }),
+    "git": u => ({ beak: [0, 0, 0, 178, 62, 1 + 0.22 * hop(u * 2) + 0.14 * hop(u * 2 - 1)] }),
     "backup": u => { const back = [0, 0, -2 * Math.PI * inOut(u), 106, 100]; return { right: back, rightPupil: back, holes: back, beak: back } },
-    "update": u => { const up = [0, u < 0.3 ? 7 * inOut(u / 0.3) : 7 * (1 - beyond((u - 0.3) / 0.5, 5))]; return { right: up, rightPupil: up, left: up, leftPupil: up, beak: [0, 0, 0, 100, 180, 1 - 0.18 * hop(u * 1.4), 1] } },
+    "update": u => ({ right: [0, u < 0.3 ? 12 * inOut(u / 0.3) : 12 * (1 - beyond((u - 0.3) / 0.5, 5))], beak: [0, 0, 0, 149, 173, 1 - 0.25 * hop(u * 1.4), 1] }),
     "settings": u => { const round = [0, 0, 2 * Math.PI * inOut(u), 100, 100]; return { right: round, rightPupil: round, beak: round } },
     "search": u => { const a = u * 2 * Math.PI, w = Math.sin(u * Math.PI), up = (Math.cos(a) - 1) * w; return { all: [Math.sin(a) * 11 * w, 7 * up], leftPupil: [Math.sin(a) * 15 * w, 9 * up] } },
-    "files": u => ({ leftPupil: [look(u) * 5, 0], beak: [0, -7 * hop(u * 1.6)] }),
+    "files": u => ({ leftPupil: [look(u) * 5, 0], beak: [0, 0, 0, 118, 58, 1 - 0.55 * hop(u * 1.3)] }),
     "albums": u => { const down = [0, 78 * (u < 0.35 ? inOut(u / 0.35) : 1 - beyond((u - 0.35) / 0.65, 0.5))]; return { left: down, leftPupil: down } },
     "network": u => {
         const pulse = from => 0.09 * hop((u - from) / 0.28) + 0.09 * hop((u - from - 0.45) / 0.28), bow = size => [0, 0, 0, 100, 150, size]
         return { beak: bow(1 + pulse(0.05)), right: bow(1 + pulse(0.18) - 0.02 * hop((u - 0.18) / 0.28)) }
     },
     "music": u => {
-        const beat = (k, p) => 1 - 0.55 * Math.abs(Math.sin(u * Math.PI * k + p) - Math.sin(p)) * Math.pow(Math.max(0, Math.sin(u * Math.PI)), 0.4)
+        const beat = (k, p) => 1 - 0.3 * Math.abs(Math.sin(u * Math.PI * k + p) - Math.sin(p)) * Math.pow(Math.max(0, Math.sin(u * Math.PI)), 0.4)
         return { right: [0, 0, 0, 117, 100, 1, beat(4, 0.4)], beak: [0, 0, 0, 147, 100, 1, 1 + 0.7 * Math.abs(Math.sin(u * Math.PI * 3)) * (1 - u * 0.4)], pieces: [0, 0, 0, 177, 100, 1, beat(5, 1)] }
     },
     "notifications": u => { const a = wave(u, 2.5) * 0.13, bell = [0, 0, a, 100, 20]; return { right: bell, rightPupil: bell, beak: [0, 0, a * 2, 100, 20] } },
@@ -292,11 +294,11 @@ function draw(at, act) {
     put(right, INK)
     put(rightPupil, CUT)
     for (const m of at.more) {
-        for (const h of m.of.holes) put(moved(grown(h.line, h.from, m.size), by(m, "holes")), CUT)
         for (const p of m.of.pieces) put(moved(grown(p.line, p.from, m.size), by(m, "pieces")), INK)
+        for (const h of m.of.holes) put(moved(grown(h.line, h.from, m.size), by(m, "holes")), CUT)
     }
-    top(left, INK, at.room)
+    top(left, INK, at.roomLeft)
     put(leftPupil, CUT)
-    top(beak, ACCENT, at.gap)
+    top(beak, ACCENT, at.roomBeak)
     return out
 }
