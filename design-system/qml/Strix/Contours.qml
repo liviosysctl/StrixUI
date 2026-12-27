@@ -36,8 +36,8 @@ Item {
         id: sign
         active: root.sign !== "" && root.visible
         anchors.horizontalCenter: parent.horizontalCenter
-        width: 64
-        height: 64
+        width: 96
+        height: 96
         // Between the brightest lines and the words
         y: Math.max(Theme.space2, Math.min(0.3 * root.height - height / 2, said.y - height - Theme.space3))
         sourceComponent: StrixMark { ink: Theme.text; sign: root.sign; arrive: true }

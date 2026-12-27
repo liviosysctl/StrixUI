@@ -10,6 +10,8 @@ Surface {
     id: root
 
     property string iconName: "bell"
+    /// How much room the symbol has. More where something larger stands in its place, a sign of the owl
+    property real symbol: Theme.icon
     property string title
     property string body
     property string time
@@ -60,14 +62,14 @@ Surface {
     }
 
     implicitWidth: 320
-    implicitHeight: col.implicitHeight + 2 * Theme.space3
+    implicitHeight: Math.max(col.implicitHeight, root.symbol) + 2 * Theme.space3
     elevation: "panel"
     borderColor: urgency === "critical" ? Theme.alert : Theme.glassEdge
     clip: true
 
     // The symbol plays its motion once when the message has slid in (the bell rings), and again under the pointer.
     Icon {
-        id: symbol
+        id: icon
         x: Theme.space3
         y: Theme.space3 + (Theme.styles.label.lineHeight - Theme.icon) / 2
         name: root.iconName
@@ -82,16 +84,17 @@ Surface {
             if (!buttons.visible || !buttons.contains(at)) root.dismissed()
         }
     }
-    Timer { interval: Theme.durSlow; running: true; onTriggered: if (!Theme.reducedMotion) symbol.play() }
+    Timer { interval: Theme.durSlow; running: true; onTriggered: if (!Theme.reducedMotion) icon.play() }
 
     Column {
         id: col
-        x: Theme.space3 + Theme.icon + Theme.space2
-        y: Theme.space3
+        x: Theme.space3 + root.symbol + Theme.space2
+        // Few words stand in the middle beside a large symbol
+        y: Theme.space3 + Math.max(0, (root.symbol - implicitHeight) / 2)
         width: parent.width - x - Theme.space3
         // Only the title shares its line with the time
         Label { width: parent.width - Math.max(stamp.implicitWidth, Theme.icon) - Theme.space2; text: root.title; textStyle: "label"; elide: Text.ElideRight }
-        Label { width: parent.width; text: root.body; textStyle: "caption"; color: Theme.textMuted; wrapMode: Text.WordWrap; maximumLineCount: 3; elide: Text.ElideRight }
+        Label { visible: text !== ""; width: parent.width; text: root.body; textStyle: "caption"; color: Theme.textMuted; wrapMode: Text.WordWrap; maximumLineCount: 3; elide: Text.ElideRight }
         Row {
             id: buttons
             visible: root.actions.length > 0
@@ -108,7 +111,7 @@ Surface {
         id: stamp
         anchors.right: parent.right
         anchors.rightMargin: Theme.space3
-        y: Theme.space3
+        y: col.y
         text: root.time
         textStyle: "micro"
         color: Theme.textFaint
@@ -118,7 +121,7 @@ Surface {
     Icon {
         anchors.right: parent.right
         anchors.rightMargin: Theme.space3
-        y: Theme.space3 + (Theme.styles.label.lineHeight - Theme.icon) / 2
+        y: col.y + (Theme.styles.label.lineHeight - Theme.icon) / 2
         name: "x"
         tinted: false
         color: Theme.text
