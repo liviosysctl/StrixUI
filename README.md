@@ -18,14 +18,15 @@ Strix shows a plate of an album: a picture, and the two colours it is shown in. 
 | `design-system/surfaces.md` | Which surface uses which stack and takes what; how Quickshell front ends talk to Rust back ends; the HTML of the previews |
 | `design-system/albums.json` | The albums and their plates as data: id, title, who and when, accent and second, file and where the lens sits. The theme engine turns the plates from it |
 | `design-system/tokens.json`, `tokens.css` | Every token: colours (with the terminal colours) of every album and what its plates have of their own, type, spacing, radius, shadow, line, size, duration, easing, opacity |
-| `design-system/qml/` | QML module `Strix` for Quickshell (Theme, Icons and 90 components) and `Strix.Shell` (ThemeFile, Backend), the fonts, `gallery.qml` |
+| `design-system/qml/` | QML module `Strix` for Quickshell (Theme, Icons and 147 components) and `Strix.Shell` (ThemeFile, Backend), the fonts, `gallery.qml` |
 | `design-system/rust/strix-design/` | Rust crate for every back end: tokens, the albums with their themes and plates, the theme cycle and lock rotation, the default hotkeys. No dependencies |
 | `design-system/themes/` | One `theme.toml` per album in format 1 of the StrixOS theme engine |
 | `design-system/components/` | For the previews: `bundle.css` and `bundle.js` (plain HTML with `k-` classes and a small script, `window.Kit`), and for each component and screen a `README.md` (with its QML and HTML use) and a live `preview.html` |
 | `design-system/fonts/` | Barlow, Big Shoulders Display, IBM Plex Mono (all SIL Open Font License) |
+| `design-system/assets/Logo/` | The owl for every album, in one colour and in three sizes, and its signs (`signs/`), for pictures and surfaces without QML |
 | `design-system/assets/Wallpapers/` | The plates of the albums (`<album>-<plate>.jpg`) and the star chart, with sources and licences |
 | `design-system/assets/Skies/` | For every plate whether the sun and the moon can move in its sky, with the horizon, the drawing and the mask of what stands before the sky |
-| `src/` | Sources: `bundle.css`, `bundle.js`, the QML components (`src/qml/`), the hand-written Rust (`src/rust/`), fonts, the Lucide symbols in use (ISC), the wallpapers and the skies of those the sun and the moon move in |
+| `src/` | Sources: `bundle.css`, `bundle.js`, the QML components (`src/qml/`), the hand-written Rust (`src/rust/`), fonts, the Lucide symbols in use (ISC), the owl and its signs as drawings and as data (`src/logo/`), the wallpapers and the skies of those the sun and the moon move in |
 | `src/design/`, `src/components/`, `src/docs/`, `src/templates/` | The data the build reads: the albums with their colours and plates, the palette they share, every other token, the skies, the hotkeys; each component's preview, style and script; the texts; the templates of the generated Rust and QML |
 | `tools/` | `strixui`, the tools of the design system in Rust (`cargo strixui` from the repository): build, contrast check, wallpapers, skies, theme repositories, renders |
 | `docs/renders/` | Renderings of the shell of StrixOS and of the previews |
@@ -37,6 +38,7 @@ cargo strixui check                         # contrast of every colour pair of e
 cargo strixui wallpapers                    # remakes the plates in src/wallpapers/ (cargo strixui wallpapers nocturne: one album)
 cargo strixui sheet                         # lays all plates out on docs/renders/Albums.jpg, a row for each album
 cargo strixui skies                         # remakes the drawing and the mask of every sky in src/skies/ (cargo strixui skies nocturne-venice: one plate)
+cargo strixui logo drawings/                # takes the owl and its signs from a folder of drawings into src/logo/
 cargo strixui build                         # writes design-system/ and build/preview/
 xdg-open build/preview/index.html           # every preview in the browser
 cargo strixui render                        # PNG of every preview into build/renders/ (headless Chromium)
