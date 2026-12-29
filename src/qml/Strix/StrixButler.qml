@@ -310,7 +310,9 @@ Item {
         height: Butler.CELLS.rows
         blending: false
         property var form: whole
-        property var shut: closing.item || whole
+        // Nothing until there is one, and never `whole` in its place: an effect that has one source twice and then gives
+        // up one of them no longer hears of either, and his points would stay behind
+        property var shut: closing.item
         property real grain: whole.side
         property real pitch: root.net.pitch
         property real firstRow: root.net.firstRow
