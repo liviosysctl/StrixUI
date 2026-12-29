@@ -191,8 +191,8 @@ Item {
         /// Two pictures of the page, but for the edges of what is on them
         function alike(a, b) {
             let off = 0
-            for (let x = 2; x < page.width; x += 5) for (let y = 2; y < page.height; y += 5) if (Math.abs(a.red(x, y) - b.red(x, y)) + Math.abs(a.blue(x, y) - b.blue(x, y)) > 160) off++
-            return off < 12
+            for (let x = 1; x < page.width; x += 2) for (let y = 1; y < page.height; y += 2) if (Math.abs(a.red(x, y) - b.red(x, y)) + Math.abs(a.blue(x, y) - b.blue(x, y)) > 160) off++
+            return off < 10
         }
 
         function test_he_is_as_loud_as_he_is_told() {
