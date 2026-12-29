@@ -46,6 +46,7 @@ cargo strixui render LockScreen --scale 2   # one preview at scale 2
 cargo strixui render-qml                    # the QML gallery for every album into build/renders/ (nocturne:venice: one plate), fails on any QML error
 (cd design-system/rust/strix-design && cargo test && cargo clippy --all-targets -- -D warnings)
 (cd tools && cargo test && cargo clippy --all-targets -- -D warnings)
+qmltestrunner -input tools/tests -import design-system/qml   # what StrixButler does; needs a display with OpenGL, llvmpipe will do
 ```
 
 `cargo strixui` is an alias in `.cargo/config.toml` for the `strixui` binary in `tools/`; the build needs only Rust (with `rustfmt` on the path it also formats the generated Rust). `render` needs Chromium or Chrome on the path, or `CHROME` set to one. `render-qml` needs Qt's `qml` tool (Qt 6.8 or newer) on the path or in `QML`; without a display Qt draws in software and shadows and blur are missing. `wallpapers` and `pack` download the scans with `curl` from the collections they come from into `build/engravings/` the first time.
