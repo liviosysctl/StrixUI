@@ -321,24 +321,33 @@ function melted(x, y, t) { const from = 1.15 + Math.hypot(x - GLASS.x, y - GLASS
 /// Out of the dark the dust circles the glass and sits down, every grain on its place in the net, a trail behind it
 /// while it flies
 function flight(t, points, pitch) {
-    const some = [], G = GLASS
-    let i = 0
-    for (const [column, row, size, accent] of points) {
-        const x = NET.x + (column + 0.5) * pitch, y = NET.y + (row + 0.5) * pitch, z = chance(++i), z2 = chance(i + 0.37)
-        const far = Math.hypot(x - G.x, y - G.y), from = Math.atan2(y - G.y, x - G.x), begins = far / 170 * 0.62 + z * 0.3, v = (t - begins) / 0.95
+    const some = []
+    for (const g of flown(points, pitch)) {
+        const v = (t - g.begins) / 0.95
         if (v <= 0) continue
-        const place = v => {
-            const left = Math.pow(1 - within(v), 3.4), a = from - left * (1.9 + z2 * 1.5), r = far * (1 + left * 0.1) + left * (14 + z * 34)
-            return [G.x + r * Math.cos(a), G.y + r * Math.sin(a) * (1 - 0.22 * left)]
-        }
-        const sits = v > 0.8, [X, Y] = place(v), swells = part(t, begins + 0.76, begins + 1.12)
-        const r = (x < 100 ? 1 - soft(part(melted(x, y, t), 0.5, 1)) : 1) * size * Math.min(1, v * 3.2) * (sits ? 1 + 0.32 * Math.sin(swells * Math.PI) : 0.72) * within((Math.min(X, Y, 200 - X, 200 - Y) + RIM - 7) / 30)
+        const melts = g.x < 100 ? 1 - soft(part(melted(g.x, g.y, t), 0.5, 1)) : 1
+        if (melts === 0) continue
+        const sits = v > 0.8, at = v < 1 ? place(g, v) : g, X = at.x, Y = at.y, swells = part(t, g.begins + 0.76, g.begins + 1.12)
+        const r = melts * g.size * Math.min(1, v * 3.2) * (sits ? 1 + 0.32 * Math.sin(swells * Math.PI) : 0.72) * within((Math.min(X, Y, 200 - X, 200 - Y) + RIM - 7) / 30)
         if (r < 0.1) continue
-        if (sits) { some.push(grain(X, Y, 2 * r, 2 * r, 0, !accent, 1)); continue }
-        const [px, py] = place(v - 0.03), thick = Math.max(1, Math.round(r * 2.4)) / 1.2
-        some.push(grain((X + px) / 2, (Y + py) / 2, Math.hypot(X - px, Y - py) + thick, thick, Math.atan2(Y - py, X - px), false, 0.9))
+        if (sits) { some.push(grain(X, Y, 2 * r, 2 * r, 0, !g.accent, 1)); continue }
+        const was = place(g, v - 0.03), thick = Math.max(1, Math.round(r * 2.4)) / 1.2
+        some.push(grain((X + was.x) / 2, (Y + was.y) / 2, Math.hypot(X - was.x, Y - was.y) + thick, thick, Math.atan2(Y - was.y, X - was.x), false, 0.9))
     }
     return some
+}
+const flights = {}
+/// What stays the same for every grain: its place in the net, as seen from the glass, when it begins and how it flies
+function flown(points, pitch) {
+    if (flights[pitch]) return flights[pitch]
+    return flights[pitch] = points.map(([column, row, size, accent], i) => {
+        const x = NET.x + (column + 0.5) * pitch, y = NET.y + (row + 0.5) * pitch, z = chance(i + 1), far = Math.hypot(x - GLASS.x, y - GLASS.y)
+        return { x: x, y: y, size: size, accent: accent, far: far, from: Math.atan2(y - GLASS.y, x - GLASS.x), begins: far / 170 * 0.62 + z * 0.3, turns: 1.9 + chance(i + 1.37) * 1.5, wide: 14 + z * 34 }
+    })
+}
+function place(g, v) {
+    const left = Math.pow(1 - within(v), 3.4), a = g.from - left * g.turns, r = g.far * (1 + left * 0.1) + left * g.wide
+    return { x: GLASS.x + r * Math.cos(a), y: GLASS.y + r * Math.sin(a) * (1 - 0.22 * left) }
 }
 
 // ---------------------------------------------------------------- his voice

@@ -225,7 +225,7 @@ Item {
             pieces = between ? extra.pieces : form([lid, small ? lid : 0])
             if (!between && !small && lid > 0.01) { winked = true; closed = form([1, 1]) }
         }
-        grains = small ? [] : flying ? Butler.flight(shown, net.points, net.pitch) : between ? Butler.dust(turning, turned) : grains.length ? [] : grains
+        grains = flying && !small ? Butler.flight(shown, net.points, net.pitch) : between ? Butler.dust(turning, turned) : grains.length ? [] : grains
         if (pose.talk > 0) {
             // The glass stays lit where nothing is to flicker
             if (Theme.reducedMotion) { loud = 0.5; rays = Butler.hush(); return }
@@ -358,34 +358,42 @@ Item {
     // The gold dust, there only while it flies
     Loader {
         anchors.centerIn: plate
-        active: root.flying || root.turning !== ""
+        active: root.grains.length > 0 || root.turning !== ""
         sourceComponent: Item {
             id: dust
-            readonly property real unit: plate.width / Butler.BOX
             property int most: 0
             readonly property var grains: root.grains
-            onGrainsChanged: most = Math.max(most, grains.length)
+            onGrainsChanged: lay()
+            Component.onCompleted: lay()
             width: plate.width
             height: width
             clip: true
-            Repeater {
-                model: dust.most
-                Rectangle {
-                    required property int index
-                    readonly property var grain: dust.grains[index] || null
+            // Hundreds of them in every frame: they are laid in one go, as a binding for each would cost more than all
+            // of the rest
+            function lay() {
+                most = Math.max(most, grains.length)
+                // Called once before they are made, and again when they are
+                if (dots.count < most) return
+                const unit = plate.width / Butler.BOX, pixel = 1 / Screen.devicePixelRatio
+                for (let i = 0; i < most; i++) {
+                    const dot = dots.itemAt(i), grain = grains[i]
+                    dot.visible = grain !== undefined
+                    if (!grain) continue
                     // One thinner than a pixel is a pixel wide and so much weaker
-                    readonly property real thick: grain ? grain.thick * dust.unit : 0
-                    readonly property real thin: Math.max(thick, 1 / Screen.devicePixelRatio)
-                    visible: grain !== null
-                    width: grain ? grain.long * dust.unit + thin - thick : 0
-                    height: thin
-                    x: grain ? (grain.x + Butler.RIM) * dust.unit - width / 2 : 0
-                    y: grain ? (grain.y + Butler.RIM) * dust.unit - height / 2 : 0
-                    rotation: grain ? grain.angle * 180 / Math.PI : 0
-                    radius: height / 2
-                    antialiasing: true
-                    color: grain ? Theme.alpha(grain.ink ? root.ink : root.accent, grain.light * thick / thin * (grain.long > grain.thick ? 1 : thick / thin)) : "transparent"
+                    const thick = grain.thick * unit, high = Math.max(thick, pixel), wide = grain.long * unit + high - thick, weak = thick / high
+                    dot.width = wide
+                    dot.height = high
+                    dot.radius = high / 2
+                    dot.x = (grain.x + Butler.RIM) * unit - wide / 2
+                    dot.y = (grain.y + Butler.RIM) * unit - high / 2
+                    dot.rotation = grain.angle * 180 / Math.PI
+                    dot.color = Theme.alpha(grain.ink ? root.ink : root.accent, grain.light * weak * (grain.long > grain.thick ? 1 : weak))
                 }
+            }
+            Repeater {
+                id: dots
+                model: dust.most
+                Rectangle { antialiasing: true }
             }
         }
     }
