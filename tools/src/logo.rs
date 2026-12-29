@@ -104,7 +104,7 @@ fn slim(sign: &Value) -> Value {
     Value::Object(out)
 }
 
-/// The signs for `StrixMark`, qml/Strix/signs.js
+/// The signs for `StrixMark`, qml/Strix/signs.js, and the parts of the butler for `StrixButler`, qml/Strix/butlerform.js
 pub fn write_data(src: &Src, module: &Path) {
     let signs = read_json(&src.root.join("logo/signs.json"));
     let text = serde_json::to_string_pretty(&signs).expect("signs as JSON");
@@ -112,6 +112,15 @@ pub fn write_data(src: &Src, module: &Path) {
         &module.join("signs.js"),
         &format!(
             "// The signs of Strix, written from src/logo/signs.json by `cargo strixui build`\n.pragma library\n\nconst SIGNS = {text}\n"
+        ),
+    );
+    // As it is written there: its points are laid out by the rows of the net
+    let form = read(&src.root.join("logo/butler.json"));
+    write(
+        &module.join("butlerform.js"),
+        &format!(
+            "// The parts of the butler, written from src/logo/butler.json by `cargo strixui build`: the half on the left of\n// the middle, as he is and as the owl, and his points as [column, row, size, 1 for the accent]\n.pragma library\n\nconst FORM = {}\n",
+            form.trim_end()
         ),
     );
 }
