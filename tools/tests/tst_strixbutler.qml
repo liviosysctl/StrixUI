@@ -188,6 +188,59 @@ Item {
             verify(alike(last, grabImage(page)))
             verify(!alike(butler, last))
         }
+        // On his own clock, frame by frame: his points must go along whatever he did before
+        function test_never_half_of_each_data() { return [{ tag: "rest" }, { tag: "greeting" }, { tag: "asleep" }, { tag: "arrives", arrive: true }] }
+        function test_never_half_of_each(did) {
+            const still = stands({ running: false, owl: true }), owl = grabImage(page)
+            still.owl = false
+            through(still, 3)
+            const butler = grabImage(page)
+            still.destroy()
+            wait(50)
+            const b = stands({ way: "swing", arrive: did.arrive === true })
+            if (!did.arrive) b.mood = did.tag
+            tryVerify(() => !b.moves, 5000)
+            b.mood = "rest"
+            tryVerify(() => !b.moves, 1000)
+            b.owl = true
+            tryVerify(() => !b.moves, 4000)
+            verify(alike(owl, grabImage(page)))
+            b.owl = false
+            tryVerify(() => !b.moves, 4000)
+            verify(alike(butler, grabImage(page)))
+        }
+        function test_another_size_is_another_drawing() {
+            const pictures = {}
+            for (const size of [20, 64, 200]) {
+                const still = stands({ running: false, width: size })
+                pictures[size] = grabImage(page)
+                still.destroy()
+                wait(50)
+            }
+            const b = stands()
+            b.mood = "done"
+            tryVerify(() => !b.moves, 4000)
+            for (const size of [20, 200, 64, 20, 64, 200]) {
+                b.width = size
+                wait(60)
+                verify(alike(pictures[size], grabImage(page)), size + " pixels")
+            }
+        }
+        function test_hidden_on_the_way_he_is_whole_when_he_comes_back() {
+            const still = stands({ running: false, owl: true }), owl = grabImage(page)
+            still.destroy()
+            wait(50)
+            const b = stands({ way: "trick" })
+            b.owl = true
+            wait(900)
+            verify(b.turned > 0 && b.turned < 1)
+            b.visible = false
+            compare(b.turned, 1)
+            wait(100)
+            b.visible = true
+            wait(100)
+            verify(alike(owl, grabImage(page)))
+        }
         /// Two pictures of the page, but for the edges of what is on them
         function alike(a, b) {
             let off = 0
