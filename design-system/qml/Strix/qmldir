@@ -122,6 +122,7 @@ WaitRaised 1.0 WaitRaised.qml
 WaitWell 1.0 WaitWell.qml
 StrixMark 1.0 StrixMark.qml
 WaitOwl 1.0 WaitOwl.qml
+StrixButler 1.0 StrixButler.qml
 WaitWindow 1.0 WaitWindow.qml
 WaitCells 1.0 WaitCells.qml
 WaitBars 1.0 WaitBars.qml
