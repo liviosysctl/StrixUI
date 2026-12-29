@@ -48,6 +48,10 @@
    "StrixMark, WaitOwl",
    "StrixMark { width: 44 }\nStrixMark { width: 64; height: 64; sign: \"update\"; progress: update.part }\nStrixMark { width: 200; waiting: !app.ready }\nWaitOwl { once: true; onDone: window.enter() }"
   ],
+  "StrixButler": [
+   "StrixButler",
+   "StrixButler { width: 64; mood: chat.waiting ? \"thinking\" : \"rest\" }\nStrixButler { width: 200; arrive: true; mood: voice.speaks ? \"talking\" : \"listening\"; loudness: voice.level }\nStrixButler { width: 44; owl: !butler.present; onOver: what => { if (what === \"butler\") mood = \"greeting\" } }"
+  ],
   "Badge": [
    "Badge, Dot",
    "Badge { text: \"3\"; kind: \"count\" }\nDot { live: true }"

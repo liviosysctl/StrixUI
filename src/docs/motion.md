@@ -130,6 +130,12 @@ What it costs: the cut of Engrave is a shader on the graphics card (`engrave.fra
 | Owl | the first start of an app (`once`) | the points grow, the line comes in, the lids open | 1.7 times `dur-loop` | slow at both ends | finishes |
 | Owl | turns into a sign, or a sign into another | its parts move there, never a cross-fade: the beak first, the eyes after it, what grows out of them last. `points`: the line leaves to the left and all of it changes as points. `blink`: the lids close and open as something else | 0.64 times `dur-loop`; `points` 1.07, `blink` 0.71 | a little too far and back | goes on from where it is |
 | Sign | has arrived, or `act()` | its gesture, once: the gear turns, the bell swings, the shackle of the lock snaps in. The thing moves, the eye stays calm | 0.79 times `dur-loop` | each its own | the next change goes on from it |
+| Butler (`StrixButler`) | greets, has done something, something went wrong | once: he raises his hat; he bows; the monocle falls out on its cord, swings and is put back | 2.2s, 2s, 4.7s | each its own | the next mood goes on from it |
+| Butler | listens, thinks, talks | the points on his right only: they pull towards the glass; a light goes around in them; his monocle glows and rays run out of his edge as loud as the voice is | until the next mood, there and back `dur-slow` | linear, the loudness smoothed over 60ms | goes over into the next |
+| Butler | falls asleep | the hat sinks over his eyes, then nothing moves | 1.1s | slow at both ends | goes over into the next |
+| Butler | appears | gold dust circles the monocle and sits down on the net, then the left melts into the whole | 3.2s | `ease-out` for each grain | finishes |
+| Butler | becomes the owl, or comes back | one of three, out of a shuffled bag: the brim swings up into the ears; the head turns once around under the hat; the hat drops over the face and rises from another one | 1.9s, 2.1s, 2.5s | a little too far and back | runs back the way it came |
+| Butler | `breathes`, and only then | the points swell and sink, he blinks, a streak of light crosses the glass | repeating | slow at both ends | stops |
 | Visualizer | sound | bar heights | `dur-fast` | linear | follows |
 | Cursor in a terminal | idle | blink | 1.1s | steps | none |
 | Badge, count | new number | bumps to 125% and settles | `dur-slow` | `ease-spring` | restarts |

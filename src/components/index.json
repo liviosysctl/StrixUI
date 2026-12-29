@@ -72,6 +72,12 @@
   "height": 520
  },
  {
+  "name": "StrixButler",
+  "kind": "component",
+  "group": "Feedback",
+  "height": 260
+ },
+ {
   "name": "Badge",
   "kind": "component",
   "group": "Feedback",

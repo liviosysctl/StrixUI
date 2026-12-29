@@ -392,6 +392,32 @@ Rectangle {
                 StrixMark { required property string modelData; width: 44; height: 44; sign: modelData }
             }
         }
+        Caption { text: "The butler: as he stands, in his sizes, and in every mood; the last one is the owl he becomes" }
+        Row {
+            spacing: 36
+            StrixButler { width: 200 }
+            StrixButler { width: 96; anchors.verticalCenter: parent.verticalCenter }
+            StrixButler { width: 64; anchors.verticalCenter: parent.verticalCenter }
+            StrixButler { width: 30; anchors.verticalCenter: parent.verticalCenter }
+            StrixButler { width: 20; anchors.verticalCenter: parent.verticalCenter }
+        }
+        Row {
+            spacing: 36
+            Repeater {
+                // Each held in the middle of what he does
+                model: [["greeting", 1.1], ["listening", 1], ["thinking", 1], ["talking", 1.24], ["done", 1.1], ["fault", 2.5], ["asleep", 2]]
+                StrixButler {
+                    id: held
+                    required property var modelData
+                    width: 96
+                    running: false
+                    loudness: 0.8
+                    // A mood that happens once begins when he is seen
+                    Timer { interval: 200; running: true; onTriggered: { held.mood = held.modelData[0]; held.tick(held.modelData[1]) } }
+                }
+            }
+            StrixButler { width: 96; owl: true }
+        }
         Contours { width: 640; height: 260; sign: "search"; title: "Nothing matches"; text: "Another word finds it."; action: "Show all" }
     }
 
